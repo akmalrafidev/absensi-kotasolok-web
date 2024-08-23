@@ -14,11 +14,14 @@ return new class extends Migration
     public function up()
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
+            $table->uuid('id')->primary();
+            $table->uuid('office_id');
+            $table->string('user_nip')->unique();
+            $table->string('user_password');
+            $table->string('user_first_name');
+            $table->string('user_last_name');
+            $table->string('user_job_title');
+            $table->enum('user_role', ['Admin', 'Kasubag', 'Pegawai']);
             $table->rememberToken();
             $table->timestamps();
         });
