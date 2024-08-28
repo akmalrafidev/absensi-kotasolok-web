@@ -21,6 +21,7 @@ return new class extends Migration
             $table->string('user_first_name');
             $table->string('user_last_name');
             $table->string('user_job_title');
+            $table->string('user_photo_url');
             $table->enum('user_role', ['Admin', 'Kasubag', 'Pegawai']);
             $table->rememberToken();
             $table->timestamps();
