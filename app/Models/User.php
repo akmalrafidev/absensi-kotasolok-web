@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Support\Str;
 
 class User extends Authenticatable
 {
@@ -17,10 +18,32 @@ class User extends Authenticatable
      *
      * @var array<int, string>
      */
+
+     protected static function boot()
+     {
+         parent::boot();
+ 
+         // Assign a UUID when a new user is created
+         static::creating(function ($user) {
+             if (empty($user->user_id)) {
+                 $user->user_id = (string) Str::uuid();
+             }
+         });
+     }
+
     protected $fillable = [
-        'name',
-        'email',
-        'password',
+        'user_nip',
+        'user_password',
+        'user_first_name',
+        'user_last_name',
+        'user_email',
+        'user_phone_number',
+        'user_job_title',
+        'user_work_unit',
+        'user_work_period',
+        'user_photo_url',
+        'user_role',
+        'user_is_on_leave',
     ];
 
     /**
@@ -29,7 +52,7 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     protected $hidden = [
-        'password',
+        'user_password',
         'remember_token',
     ];
 

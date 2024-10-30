@@ -1,0 +1,42 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::create('leave_histories', function (Blueprint $table) {
+            $table->uuid("leave_history_id")->primary();
+            $table->uuid("user_id");
+            $table->string("leave_history_description");
+            $table->dateTime("leave_history_from");
+            $table->dateTime("leave_history_to");
+            $table->enum("leave_history_type", ["Sick", "Maternity", "Yearly", "Important Reasons", "Major", "Other"]);
+            $table->string("leave_history_address");
+            $table->string("leave_history_phone");
+            $table->enum("leave_history_status", ["In Review", "Rejected", "Approved"]);
+            $table->string("leave_history_approved_by");
+            $table->timestamps();
+
+            // $table->foreign('user_id')->references('user_id')->on('users');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::dropIfExists('leave_histories');
+    }
+};
