@@ -14,17 +14,25 @@ return new class extends Migration
     public function up()
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->uuid('id')->primary();
-            $table->uuid('office_id');
+            $table->uuid('user_id')->primary()->nullable(true);
+            $table->uuid('office_id')->nullable();
             $table->string('user_nip')->unique();
             $table->string('user_password');
             $table->string('user_first_name');
             $table->string('user_last_name');
-            $table->string('user_job_title');
-            $table->string('user_photo_url');
-            $table->enum('user_role', ['Admin', 'Kasubag', 'Pegawai']);
+            $table->string('user_email');
+            $table->string('user_phone_number')->nullable();
+            $table->string('user_job_title')->nullable();
+            $table->string('user_work_unit')->nullable();
+            $table->string('user_work_period')->nullable();
+            $table->string('user_photo_url')->nullable();
+            $table->enum('user_role', ['Admin', 'Secretary', 'Head of Unit' ,'Employee']);
+            $table->boolean("user_is_on_leave")->default(false);
             $table->rememberToken();
             $table->timestamps();
+
+            
+            // $table->foreign('office_id')->references('office_id')->on('offices');
         });
     }
 
