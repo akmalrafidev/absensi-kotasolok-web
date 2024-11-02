@@ -14,8 +14,8 @@ return new class extends Migration
     public function up()
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->uuid('user_id')->primary()->nullable(true);
-            $table->uuid('office_id')->nullable();
+            $table->id('user_id');
+            $table->unsignedBigInteger('office_id');
             $table->string('user_nip')->unique();
             $table->string('user_password');
             $table->string('user_first_name');
@@ -26,7 +26,6 @@ return new class extends Migration
             $table->string('user_work_unit')->nullable();
             $table->string('user_work_period')->nullable();
             $table->string('user_photo_url')->nullable();
-            $table->enum('user_role', ['Admin', 'Secretary', 'Head of Unit' ,'Employee']);
             $table->boolean("user_is_on_leave")->default(false);
             $table->rememberToken();
             $table->timestamps();

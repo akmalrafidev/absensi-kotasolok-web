@@ -14,10 +14,10 @@ return new class extends Migration
     public function up()
     {
         Schema::create('attendances', function (Blueprint $table) {
-            $table->uuid('attendances_id')->primary();
-            $table->uuid('user_id');
-            $table->uuid('qr_code_id');
-            $table->uuid('leave_history_id');
+            $table->id('attendances_id');
+            $table->unsignedBigInteger('user_id');
+            $table->unsignedBigInteger('qr_code_id');
+            $table->unsignedBigInteger('leave_history_id');
             $table->enum('attendance_entry_status', ['On Time', 'Late', 'On Hold', 'Invalid']);
             $table->enum('attendance_exit_status', ['On Time', 'Early Exit', 'Invalid']);
             $table->string('attendance_entry_description');
