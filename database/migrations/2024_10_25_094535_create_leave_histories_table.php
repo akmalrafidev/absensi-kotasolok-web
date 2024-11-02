@@ -14,8 +14,8 @@ return new class extends Migration
     public function up()
     {
         Schema::create('leave_histories', function (Blueprint $table) {
-            $table->uuid("leave_history_id")->primary();
-            $table->uuid("user_id");
+            $table->id("leave_history_id");
+            $table->unsignedBigInteger("user_id");
             $table->string("leave_history_description");
             $table->dateTime("leave_history_from");
             $table->dateTime("leave_history_to");

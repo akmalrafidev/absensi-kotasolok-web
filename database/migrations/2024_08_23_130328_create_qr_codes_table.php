@@ -14,7 +14,7 @@ return new class extends Migration
     public function up()
     {
         Schema::create('qr_codes', function (Blueprint $table) {
-            $table->uuid('qr_code_id')->primary();
+            $table->id('qr_code_id');
             $table->string('qr_code_session_unique_code')->unique();
             $table->dateTime('qr_code_valid_by', precision: 0);
             $table->dateTime('qr_code_valid_until', precision: 0);
