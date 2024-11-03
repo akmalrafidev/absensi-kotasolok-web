@@ -25,7 +25,8 @@ class DatabaseSeeder extends Seeder
             JobTitleSeeder::class,
             WorkUnitSeeder::class,
             OfficeSeeder::class,
-            UserSeeder::class
+            UserSeeder::class,
+            QRCodeSeeder::class
         ]);
     }
 }

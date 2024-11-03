@@ -19,20 +19,9 @@ class User extends Authenticatable
      * @var array<int, string>
      */
 
-     protected static function boot()
-     {
-         parent::boot();
- 
-         // Assign a UUID when a new user is created
-         static::creating(function ($user) {
-             if (empty($user->user_id)) {
-                 $user->user_id = (string) Str::uuid();
-             }
-         });
-     }
-
     protected $fillable = [
         'user_nip',
+        'office_id',
         'user_password',
         'user_first_name',
         'user_last_name',
@@ -42,7 +31,6 @@ class User extends Authenticatable
         'user_work_unit',
         'user_work_period',
         'user_photo_url',
-        'user_role',
         'user_is_on_leave',
     ];
 
