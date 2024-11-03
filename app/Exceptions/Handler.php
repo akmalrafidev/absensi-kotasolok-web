@@ -2,7 +2,9 @@
 
 namespace App\Exceptions;
 
+use Dotenv\Exception\ValidationException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Validation\ValidationException as ValidationValidationException;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -46,5 +48,34 @@ class Handler extends ExceptionHandler
         $this->reportable(function (Throwable $e) {
             //
         });
+    }
+
+    public function render($request, Throwable $exception)
+    {
+        // if ($exception instanceof ValidationValidationException) {
+        //     return response()->json([
+        //         'errors' => $exception->errors(),
+        //     ], 422);
+        // }
+    
+        // return parent::render($request, $exception);
+
+        if ($exception instanceof ValidationValidationException) {
+            $errors = $exception->errors();
+            
+            // Reformat the errors to use a "message" key
+            $formattedErrors = [];
+            foreach ($errors as $field => $messages) {
+                $formattedErrors[] = [
+                    'message' => $messages[0] // Take the first error message for simplicity
+                ];
+            }
+    
+            return response()->json([
+                'errors' => $formattedErrors
+            ], 422);
+        }
+    
+        return parent::render($request, $exception);
     }
 }
