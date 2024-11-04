@@ -24,7 +24,9 @@ use Illuminate\Support\Facades\Route;
 Route::post("/user/register", [RegisterController::class, "store"]);
 
 // Attendance
-Route::post('/attendance', [AttendanceController::class, "qrCodeValidation"]);
+Route::post('/attendance/qrcode-check', [AttendanceController::class, "qrCodeValidation"]);
+Route::post('/attendance', [AttendanceController::class, "store"]);
 
 Route::middleware('auth:sanctum')->group(function () {
 });
+
