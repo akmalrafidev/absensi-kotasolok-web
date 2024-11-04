@@ -17,8 +17,8 @@ class QRCodeSeeder extends Seeder
     public function run()
     {
         // Define the valid times for tonight
-        $validBy = now()->setTime(21, 35); // 9:20 PM
-        $validUntil = now()->setTime(21, 45); // 9:25 PM
+        $validBy = now()->setTime(20, 35); // 9:20 PM
+        $validUntil = now()->setTime(20, 45); // 9:25 PM
 
         // Create valid QR codes
         DB::table('qr_codes')->insert([
