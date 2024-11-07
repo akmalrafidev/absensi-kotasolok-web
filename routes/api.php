@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Attendance\AttendanceController;
+use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -20,13 +21,18 @@ use Illuminate\Support\Facades\Route;
 //     return $request->user();
 // });
 
+Route::get("/login", function () {
+    return "Login page";
+})->name('login');
 
-Route::post("/user/register", [RegisterController::class, "store"]);
+Route::post("/login", [LoginController::class, "store"]);
 
-// Attendance
-Route::post('/attendance/qrcode-check', [AttendanceController::class, "qrCodeValidation"]);
-Route::post('/attendance', [AttendanceController::class, "store"]);
 
 Route::middleware('auth:sanctum')->group(function () {
-});
+    // Attendance
+    Route::post('/attendance/qrcode-check', [AttendanceController::class, "qrCodeValidation"]);
+    Route::post('/attendance', [AttendanceController::class, "store"]);
 
+    // User Management
+    Route::post("/user/register", [RegisterController::class, "store"]);
+});
