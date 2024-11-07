@@ -48,6 +48,7 @@ class AttendanceController extends Controller
             $currentDateTime = $request->input('attendance_time') ?
                 \Carbon\Carbon::parse($request->input('attendance_time')) : now();
 
+            // dd($qrCodeSession);
             // Use qrCodeValidation function and return error if invalid
             if (!$this->qrCodeValidation($qrCodeSession, $currentDateTime)) {
                 return response()->json(['message' => 'Attendance is not valid. Please check the QR code time window.'], 403);
@@ -77,6 +78,7 @@ class AttendanceController extends Controller
             ]);
 
             return response()->json([
+                'status' => 201,
                 'data' => $attendance,
             ], 201);
         } catch (Exception $e) {
@@ -137,9 +139,18 @@ class AttendanceController extends Controller
 
     public function qrCodeValidation($qrCodeSession, $currentDateTime)
     {
-        $getQrCodeData = QrCode::where('qr_code_session_unique_code', $qrCodeSession)->where('qr_code_valid_check', true)->first();
+        if (is_null($qrCodeSession) || is_null($currentDateTime)) {
+            // Provide a more informative error for debugging
+            throw new \InvalidArgumentException("qrCodeValidation requires both qrCodeSession and currentDateTime arguments.");
+        }
 
-        // dd($getQrCodeData);
+        $getQrCodeData = QrCode::where('qr_code_session_unique_code', $qrCodeSession)
+            ->where('qr_code_valid_check', true)
+            ->first();
+
+        if (!$getQrCodeData) {
+            throw new \Exception("QR code session not found or invalid.");
+        }
 
         $validBy = $getQrCodeData->qr_code_valid_by;
         $validUntil = $getQrCodeData->qr_code_valid_until;
@@ -147,48 +158,4 @@ class AttendanceController extends Controller
         // Check if the current time is within the valid range
         return $currentDateTime->greaterThanOrEqualTo($validBy) && $currentDateTime->lessThanOrEqualTo($validUntil);
     }
-
-    // public function qrCodeValidation(Request $request)
-    // {
-    //     // Validate the request
-    //     // WIP buat full attendance data handling
-    //     $request->validate([
-    //         'qr_code_session_unique_code' => 'required|string',
-    //         'attendance_time' => 'nullable|date', // Optional
-    //     ]);
-
-    //     // Get the authenticated user - need to work more from this
-    //     // $user = Auth::user();
-    //     // if (!$user) {
-    //     //     return response()->json(['error' => 'Unauthorized.'], 401);
-    //     // }
-
-    //     // Fetch the QR code session
-    //     $qrCodeSession = QrCode::where('qr_code_session_unique_code', $request->input('qr_code_session_unique_code'))->first();
-
-    //     if (!$qrCodeSession) {
-    //         return response()->json(['error' => 'Invalid QR code.'], 404);
-    //     }
-
-    //     // Get the current time if not provided in the request
-    //     $currentDateTime = $request->input('attendance_time') ?
-    //         \Carbon\Carbon::parse($request->input('attendance_time')) : now(); // How to get this variable print on the cmd/vs code terminal on php artisan serve section
-
-
-    //     // dd('Current DateTime:', $currentDateTime);
-
-    //     $validBy = $qrCodeSession->qr_code_valid_by;
-    //     $validUntil = $qrCodeSession->qr_code_valid_until;
-
-    //     // Check if the current time is within the valid range
-    //     if ($currentDateTime->greaterThanOrEqualTo($validBy) && $currentDateTime->lessThanOrEqualTo($validUntil)) {
-    //         // Logic to log the attendance
-    //         // Example: Attendance::create(['user_id' => $user->id, 'qr_code_session_id' => $qrCodeSession->id, ...]);
-
-    //         return response()->json(['message' => 'Attendance logged successfully.'], 201);
-    //         // return true;
-    //     } else {
-    //         return response()->json(['message' => 'Attendance is not valid. Please check the QR code time window.'], 403);
-    //     }
-    // }
 }

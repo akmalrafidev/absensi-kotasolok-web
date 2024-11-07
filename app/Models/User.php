@@ -19,6 +19,9 @@ class User extends Authenticatable
      * @var array<int, string>
      */
 
+
+    protected $primaryKey = 'user_id';
+
     protected $fillable = [
         'user_nip',
         'office_id',
@@ -43,6 +46,12 @@ class User extends Authenticatable
         'user_password',
         'remember_token',
     ];
+
+    // Customize the password field to match your table’s column name
+    public function getAuthPassword()
+    {
+        return $this->user_password;
+    }
 
     /**
      * The attributes that should be cast.
