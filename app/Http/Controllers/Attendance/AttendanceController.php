@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Attendance;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Attendance\AttendanceHistoryRequest;
 use App\Http\Requests\Attendance\AttendanceRequest;
 use App\Http\Requests\Attendance\AttendanceWithInterferenceRequest;
 use App\Models\Attendance;
@@ -91,7 +92,7 @@ class AttendanceController extends Controller
     }
 
     /**
-     * Presensi dengan kendala.
+     * Presensi dengan kendala dan dinas di luar kota   .
      *
      * @param  int  $id
      * @return \Illuminate\Http\Response
@@ -128,6 +129,37 @@ class AttendanceController extends Controller
             return response()->json([
                 'status' => 'Error',
                 'message' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    public function userAttendanceHistory(AttendanceHistoryRequest $request): JsonResponse
+    {
+
+        try {
+            // Get the authenticated user (employee)
+            $user = Auth::user();
+
+            // Retrieve the user details along with their attendance history
+            $attendanceHistory = $user->attendances()->with([
+                // You can also load the related QR code data or other relationships if needed
+            ])->get();
+
+            // Return the response with attendance history
+            return response()->json([
+                'status' => 'success',
+                'data' => [
+                    'nip' => $user->user_nip,
+                    'name' => $user->user_first_name . ' ' . $user->user_last_name,
+                    'job_title' => $user->user_job_title,
+                    'work_unit' => $user->user_work_unit,
+                    'attendance_history' => $attendanceHistory
+                ]
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
             ], 500);
         }
     }

@@ -33,6 +33,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/attendance/qrcode-check', [AttendanceController::class, "qrCodeValidation"]);
     Route::post('/attendance', [AttendanceController::class, "store"]);
     Route::post('/attendance-with-interference', [AttendanceController::class, "attendanceWithInterference"]);
+    Route::get('/attendance-history', [AttendanceController::class, "userAttendanceHistory"]);
 
     // User Management
     Route::post("/user/register", [RegisterController::class, "store"]);
