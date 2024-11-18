@@ -18,7 +18,7 @@ class QRCodeSeeder extends Seeder
     {
         // Define the valid times for tonight
         $validBy = now()->setTime(20, 35); // 9:20 PM
-        $validUntil = now()->setTime(20, 45); // 9:25 PM
+        $validUntil = now()->setTime(22, 45); // 9:25 PM
 
         // Create valid QR codes
         DB::table('qr_codes')->insert([
@@ -54,7 +54,7 @@ class QRCodeSeeder extends Seeder
         do {
             // Generate a random string of length 5 to 8
             $length = rand(5, 8); // Random length between 5 and 8
-            $code = Str::random($length); 
+            $code = Str::random($length);
         } while (DB::table('qr_codes')->where('qr_code_session_unique_code', $code)->exists());
 
         return $code;

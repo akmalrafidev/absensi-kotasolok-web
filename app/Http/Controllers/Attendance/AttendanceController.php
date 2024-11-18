@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Attendance;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Attendance\AttendanceRequest;
+use App\Http\Requests\Attendance\AttendanceWithInterferenceRequest;
 use App\Models\Attendance;
 use App\Models\QrCode;
 use Exception;
+use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -85,6 +87,48 @@ class AttendanceController extends Controller
             return response()->json([
                 'error' => $e->getMessage(),
             ], 400);
+        }
+    }
+
+    /**
+     * Presensi dengan kendala.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function attendanceWithInterference(AttendanceWithInterferenceRequest $request)
+    {
+        try {
+
+            // Handle file upload
+            $filePath = null;
+            if ($request->hasFile('attendance_file_evidence')) {
+                $filePath = $request->file('attendance_file_evidence')->store('attendance_files', 'public');
+            }
+
+            // Create attendance record
+            $attendance = Attendance::create([
+                'user_id' => auth()->id(),
+                'attendance_entry_status' => $request->attendance_entry_status,
+                'attendance_entry_description' => $request->attendance_entry_description,
+                'attendance_entry_time' => $request->attendance_entry_time,
+                'attendance_entry_lat_record' => $request->attendance_entry_lat_record,
+                'attendance_entry_long_record' => $request->attendance_entry_long_record,
+                'attendance_file_evidence' => $filePath,
+                'attendance_approved_by' => $request->attendance_approved_by,
+                'attendance_encrypted_device_id' => $request->attendance_encrypted_device_id,
+            ]);
+
+            return response()->json([
+                'status' => 'Success',
+                'message' => 'Attendance created successfully.',
+                'data' => $attendance,
+            ], 201);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'Error',
+                'message' => $e->getMessage(),
+            ], 500);
         }
     }
 

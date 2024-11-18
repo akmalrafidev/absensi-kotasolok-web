@@ -19,7 +19,8 @@ class UserSeeder extends Seeder
         // Admin
         DB::table('users')->insert([
             "office_id" => 1,
-            "user_nip" => rand(10000000, 999999999),
+            // "user_nip" => rand(10000000, 999999999),
+            "user_nip" => 12345,
             "user_password" => Hash::make("adminkominfo123"),
             "user_first_name" => "Admin",
             "user_last_name" => "Pertama Diskominfo",
@@ -83,7 +84,7 @@ class UserSeeder extends Seeder
         // Kabid 2
         DB::table('users')->insert([
             "office_id" => 1,
-            "user_nip" => rand(10000000, 999999999),
+            "user_nip" => 2011521026,
             "user_password" => Hash::make("kabid123"),
             "user_first_name" => "Akmal",
             "user_last_name" => "Rafi Nursya'bani",
