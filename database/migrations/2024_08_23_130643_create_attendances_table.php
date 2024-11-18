@@ -15,24 +15,26 @@ return new class extends Migration
     {
         Schema::create('attendances', function (Blueprint $table) {
             $table->id('attendances_id');
-            $table->unsignedBigInteger('user_id');
-            $table->unsignedBigInteger('qr_code_id');
-            $table->unsignedBigInteger('leave_history_id');
+            $table->integer('user_id');
+            $table->integer('qr_code_id')->nullable();
+            $table->integer('leave_history_id')->nullable();
             $table->enum('attendance_entry_status', ['On Time', 'Late', 'On Hold', 'Invalid']);
-            $table->enum('attendance_exit_status', ['On Time', 'Early Exit', 'Invalid']);
-            $table->string('attendance_entry_description');
-            $table->string('attendance_exit_description');
-            $table->boolean('attendance_is_work_outside');
-            $table->dateTime('attendance_entry_time', precision: 0);
-            $table->dateTime('attendance_exit_time', precision: 0);
-            $table->string('attendance_entry_lat_record');
-            $table->string('attendance_exit_lat_record');
-            $table->string('attendance_entry_long_record');
-            $table->string('attendance_exit_long_record');
-            $table->string('attendance_file_evidence');
-            $table->string('attendance_approved_by');
-            $table->string('attendance_encrypted_device_id');
-            
+            $table->enum('attendance_exit_status', ['On Time', 'Early Exit', 'Invalid'])->nullable();
+            $table->string('attendance_entry_description')->nullable();
+            $table->string('attendance_exit_description')->nullable();
+            $table->boolean('attendance_is_work_outside')->nullable();
+            $table->dateTime('attendance_entry_time', precision: 0)->nullable();
+            $table->dateTime('attendance_exit_time', precision: 0)->nullable();
+            $table->string('attendance_entry_lat_record')->nullable();
+            $table->string('attendance_exit_lat_record')->nullable();
+            $table->string('attendance_entry_long_record')->nullable();
+            $table->string('attendance_exit_long_record')->nullable();
+            $table->string('attendance_file_evidence')->nullable();
+            $table->string('attendance_approved_by')->nullable();
+            $table->string('attendance_logbook_rating')->nullable();
+            $table->string('attendance_logbook_description')->nullable();
+            $table->string('attendance_encrypted_device_id')->nullable();
+
             $table->timestamps();
 
             // $table->foreign('user_id')->references('user_id')->on('users');

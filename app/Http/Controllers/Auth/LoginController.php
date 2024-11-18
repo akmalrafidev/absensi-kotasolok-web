@@ -37,14 +37,16 @@ class LoginController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(UserLoginRequest $request) : JsonResponse
+    public function store(UserLoginRequest $request): JsonResponse
     {
         $user = User::where('user_nip', $request->user_nip)->first();
 
         if (!$user || !Hash::check($request->user_password, $user->user_password)) {
             return response()->json([
-                'status' => 'Error',
-                'message' => 'Invalid credentials.'
+                "errors" => [
+                    'status' => 'Error',
+                    'message' => 'Invalid credentials.'
+                ]
             ], 401);
         }
 
@@ -106,7 +108,8 @@ class LoginController extends Controller
         //
     }
 
-    public function logout(Request $request) {
+    public function logout(Request $request)
+    {
         $request->user()->currentAccessToken()->delete();
 
         return response()->json([
