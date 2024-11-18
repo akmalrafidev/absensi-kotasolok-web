@@ -27,7 +27,7 @@ class AttendanceWithInterferenceRequest extends FormRequest
             'attendance_entry_status' => 'required|in:On Time,Late,On Hold,Invalid',
             'attendance_entry_description' => 'required|string|max:255',
             'attendance_entry_time' => 'required|date_format:Y-m-d H:i:s',
-            'attendance_file_evidence' => 'required|file|mimes:pdf,docx,jpg,png|max:2048',
+            'attendance_file_evidence' => 'required|file|mimes:pdf,docx,jpeg,png|max:2048',
             'attendance_approved_by' => 'required|string|max:255',
             'attendance_encrypted_device_id' => 'required|string|max:255',
         ];
