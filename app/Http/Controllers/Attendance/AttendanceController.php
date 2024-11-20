@@ -137,15 +137,10 @@ class AttendanceController extends Controller
     {
 
         try {
-            // Get the authenticated user (employee)
             $user = Auth::user();
-
-            // Retrieve the user details along with their attendance history
             $attendanceHistory = $user->attendances()->with([
-                // You can also load the related QR code data or other relationships if needed
+               // Load data berdasarkan relasi wip
             ])->get();
-
-            // Return the response with attendance history
             return response()->json([
                 'status' => 'success',
                 'data' => [

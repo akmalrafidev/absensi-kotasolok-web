@@ -16,14 +16,14 @@ return new class extends Migration
         Schema::create('leave_histories', function (Blueprint $table) {
             $table->id("leave_history_id");
             $table->unsignedBigInteger("user_id");
-            $table->string("leave_history_description");
+            $table->string("leave_history_description")->nullable();
             $table->dateTime("leave_history_from");
             $table->dateTime("leave_history_to");
             $table->enum("leave_history_type", ["Sick", "Maternity", "Yearly", "Important Reasons", "Major", "Other"]);
             $table->string("leave_history_address");
             $table->string("leave_history_phone");
             $table->enum("leave_history_status", ["In Review", "Rejected", "Approved"]);
-            $table->string("leave_history_approved_by");
+            $table->string("leave_history_approved_by")->nullable();
             $table->timestamps();
 
             // $table->foreign('user_id')->references('user_id')->on('users');

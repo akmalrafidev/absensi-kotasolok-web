@@ -63,7 +63,16 @@ class User extends Authenticatable
     ];
 
     public function attendances()
-{
-    return $this->hasMany(Attendance::class, 'user_id', 'user_id');
-}
+    {
+        return $this->hasMany(Attendance::class, 'user_id', 'user_id');
+    }
+    public function leaves()
+    {
+        return $this->hasMany(LeaveHistory::class, 'user_id', 'user_id');
+    }
+
+    public function workUnits()
+    {
+        return $this->belongsToMany(WorkUnit::class, 'user_work_unit');
+    }
 }
