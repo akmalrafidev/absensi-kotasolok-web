@@ -3,6 +3,7 @@
 use App\Http\Controllers\Attendance\AttendanceController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Leave\LeaveController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -29,11 +30,16 @@ Route::post("/login", [LoginController::class, "store"]);
 
 
 Route::middleware('auth:sanctum')->group(function () {
+
     // Attendance
     Route::post('/attendance/qrcode-check', [AttendanceController::class, "qrCodeValidation"]);
     Route::post('/attendance', [AttendanceController::class, "store"]);
     Route::post('/attendance-with-interference', [AttendanceController::class, "attendanceWithInterference"]);
     Route::get('/attendance-history', [AttendanceController::class, "userAttendanceHistory"]);
+
+    // Leave
+    Route::get('/leave/history', [LeaveController::class, "show"]);
+    Route::post('/leave/request', [LeaveController::class, "store"]);
 
     // User Management
     Route::post("/user/register", [RegisterController::class, "store"]);
