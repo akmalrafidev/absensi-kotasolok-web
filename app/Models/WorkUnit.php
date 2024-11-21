@@ -9,11 +9,17 @@ class WorkUnit extends Model
 {
     use HasFactory;
 
+    protected $table = 'work_units';
 
     protected $fillable = ['name'];
 
     public function users()
     {
-        return $this->belongsToMany(User::class, 'user_work_unit');
+        return $this->hasMany(User::class, 'user_work_unit', "work_unit_id");
+    }
+
+    public function jobTitles()
+    {
+        return $this->hasMany(JobTitle::class, 'work_unit_id');
     }
 }

@@ -40,6 +40,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Leave
     Route::get('/leave/history', [LeaveController::class, "show"]);
     Route::post('/leave/request', [LeaveController::class, "store"]);
+    Route::post('/leave/{leaveId}/acceptance', [LeaveController::class, "leaveSubmissionAcceptance"]);
 
     // User Management
     Route::post("/user/register", [RegisterController::class, "store"]);

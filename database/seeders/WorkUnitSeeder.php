@@ -37,7 +37,7 @@ class WorkUnitSeeder extends Seeder
         DB::table("work_units")->insert([
             "work_unit_id" => 4,
             "office_id" => 1,
-            "work_unit_name" => "Intix"
+            "work_unit_name" => "Inti"
         ]);
     }
 }
