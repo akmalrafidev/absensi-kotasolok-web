@@ -66,13 +66,19 @@ class User extends Authenticatable
     {
         return $this->hasMany(Attendance::class, 'user_id', 'user_id');
     }
+
     public function leaves()
     {
         return $this->hasMany(LeaveHistory::class, 'user_id', 'user_id');
     }
 
+    public function jobTitle()
+    {
+        return $this->belongsTo(JobTitle::class, 'user_job_title', 'job_title_id');
+    }
+
     public function workUnits()
     {
-        return $this->belongsToMany(WorkUnit::class, 'user_work_unit');
+        return $this->belongsTo(WorkUnit::class);
     }
 }

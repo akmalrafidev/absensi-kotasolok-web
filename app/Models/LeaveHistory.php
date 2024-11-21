@@ -11,6 +11,9 @@ class LeaveHistory extends Model
 
     protected $table = 'leave_histories';
 
+
+    protected $primaryKey = 'leave_history_id';
+
     protected $guarded = [];
 
     public function user()

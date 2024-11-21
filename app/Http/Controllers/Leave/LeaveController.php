@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Leave;
 
 use App\Http\Controllers\Controller;
 use App\Models\LeaveHistory;
+use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Http\Client\Request as ClientRequest;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -96,7 +99,7 @@ class LeaveController extends Controller
         $remainingQuota = 12 - $usedQuota;
 
         // Debugging output to check the remaining quota
-        dd('Used Quota: ', $usedQuota, 'Remaining Quota: ', $remainingQuota);
+        // dd('Used Quota: ', $usedQuota, 'Remaining Quota: ', $remainingQuota);
 
         // Check if the requested leave exceeds the quota
         if ($daysRequested > $remainingQuota) {
@@ -135,7 +138,7 @@ class LeaveController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show()
+    public function show(): JsonResponse
     {
 
         try {
@@ -190,5 +193,74 @@ class LeaveController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    public function leaveSubmissionAcceptance(Request $request, $leaveId)
+    {
+
+        $user = auth()->user(); // Get the logged-in user
+        $leave = LeaveHistory::where("leave_history_id", $leaveId)->firstOrFail(); // Find the leave request
+
+        // Check if the user is allowed to approve/reject the leave
+        if (!$this->canApprove($user, $leave)) {
+            return response()->json([
+                'error' => 'You do not have permission to approve this leave.'
+            ], 403);
+        }
+
+        // Validate the request input
+        $request->validate([
+            'leave_history_status' => 'required|in:Approved,Rejected'
+        ]);
+
+        // Update the leave status
+        $leave->update([
+            'leave_history_status' => $request->leave_history_status,
+            'leave_history_approved_by' => $user->user_id, // Log approver's ID
+        ]);
+
+        return response()->json([
+            'message' => 'Leave request ' . strtolower($request->leave_history_status) . ' successfully.',
+            'leave' => $leave,
+        ]);
+    }
+
+    private function canApprove(User $user, LeaveHistory $leave)
+    {
+        $jobTitle = $user->jobTitle;
+
+        // If the user's job title is not defined, they can't approve any leave
+        if (!$jobTitle) {
+            return false;
+        }
+
+        $leaveRequester = $leave->user; // Get the user who requested the leave
+        $leaveRequesterJobTitle = $leaveRequester->jobTitle;
+
+        // Admins can approve their own leave
+        if ($jobTitle->job_title_role === 'Admin') {
+            return $leaveRequester->user_id === $user->user_id;
+        }
+
+        // Head of Department can approve any leave
+        if ($jobTitle->job_title_role === 'Head of Department') {
+            return true;
+        }
+
+        // Secretaries can approve leave for Heads of Units
+        if ($jobTitle->job_title_role === 'Secretary') {
+            return $leaveRequesterJobTitle &&
+                $leaveRequesterJobTitle->job_title_role === 'Head of Unit';
+        }
+
+        // Heads of Unit can approve leave for employees within their own work unit
+        if ($jobTitle->job_title_role === 'Head of Unit') {
+            return $leaveRequesterJobTitle &&
+                $leaveRequesterJobTitle->job_title_role === 'Employee' &&
+                $user->work_unit_id === $leaveRequester->work_unit_id;
+        }
+
+        // Default: No permission to approve
+        return false;
     }
 }
