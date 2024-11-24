@@ -30,7 +30,9 @@ return new class extends Migration
             $table->rememberToken();
             $table->timestamps();
 
-            
+            $table->softDeletes();
+
+
             // $table->foreign('office_id')->references('office_id')->on('offices');
         });
     }
