@@ -8,6 +8,7 @@ use App\Http\Requests\Attendance\AttendanceRequest;
 use App\Http\Requests\Attendance\AttendanceWithInterferenceRequest;
 use App\Models\Attendance;
 use App\Models\QrCode;
+use App\Models\User;
 use Exception;
 use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Http\JsonResponse;
@@ -51,33 +52,49 @@ class AttendanceController extends Controller
             $currentDateTime = $request->input('attendance_time') ?
                 \Carbon\Carbon::parse($request->input('attendance_time')) : now();
 
-            // dd($qrCodeSession);
-            // Use qrCodeValidation function and return error if invalid
+            // Validate QR Code
             if (!$this->qrCodeValidation($qrCodeSession, $currentDateTime)) {
                 return response()->json(['message' => 'Attendance is not valid. Please check the QR code time window.'], 403);
             }
 
+            // Fetch QR Code ID
+            $getQrCodeId = QrCode::where('qr_code_session_unique_code', $qrCodeSession)
+                ->where('qr_code_valid_check', true)
+                ->first();
 
-            $getQrCodeId = QrCode::where('qr_code_session_unique_code', $qrCodeSession)->where('qr_code_valid_check', true)->first();
+            if (!$getQrCodeId) {
+                return response()->json(['message' => 'QR Code not found or invalid.'], 404);
+            }
 
+            // Time validation logic
+            $officeStartTime = \Carbon\Carbon::createFromFormat('H:i', env('OFFICE_START_TIME', '06:30'));
+            $officeEndTime = \Carbon\Carbon::createFromFormat('H:i', env('OFFICE_END_TIME', '07:30'));
+            $entryTime = $currentDateTime;
+
+            $entryStatus = 'On Hold'; // Default status
+            if ($entryTime->between($officeStartTime, $officeEndTime)) {
+                $entryStatus = 'On Time';
+            }
+
+            // Create attendance record
             $attendance = Attendance::create([
                 'user_id' => $request->user_id,
                 'qr_code_id' => $getQrCodeId->qr_code_id,
-                'leave_history_id' => $request->leave_history_id != null ? $request->leave_history_id : null,
-                'attendance_entry_status' => $request->attendance_entry_status,
+                'leave_history_id' => $request->leave_history_id ?? null,
+                'attendance_entry_status' => $entryStatus, // Set status dynamically
                 'attendance_exit_status' => $request->attendance_exit_status,
-                'attendance_entry_description' =>  $request->attendance_entry_description != null ? $request->attendance_entry_description : null,
-                'attendance_exit_description' =>  $request->attendance_exit_description != null ? $request->attendance_exit_description : null,
-                'attendance_is_work_outside' =>  $request->attendance_is_work_outside != null ? $request->attendance_is_work_outside : false,
-                'attendance_entry_time' =>  $request->attendance_entry_time != null ? $request->attendance_entry_time : null,
-                'attendance_exit_time' => $request->attendance_exit_time != null ? $request->attendance_exit_time : null,
-                'attendance_entry_lat_record' =>  $request->attendance_entry_lat_record != null ? $request->attendance_entry_lat_record : null,
-                'attendance_exit_lat_record' =>  $request->attendance_exit_lat_record != null ? $request->attendance_exit_lat_record : null,
-                'attendance_entry_long_record' =>  $request->attendance_entry_long_record != null ? $request->attendance_entry_long_record : null,
-                'attendance_exit_long_record' =>  $request->attendance_exit_long_record != null ? $request->attendance_exit_long_record : null,
-                'attendance_file_evidence' =>  $request->attendance_file_evidence != null ? $request->attendance_file_evidence : null,
-                'attendance_approved_by' =>  $request->attendance_approved_by != null ? $request->attendance_approved_by : null,
-                'attendance_encrypted_device_id' =>  $request->attendance_encrypted_device_id != null ? $request->attendance_encrypted_device_id : null,
+                'attendance_entry_description' => $request->attendance_entry_description ?? null,
+                'attendance_exit_description' => $request->attendance_exit_description ?? null,
+                'attendance_is_work_outside' => $request->attendance_is_work_outside ?? false,
+                'attendance_entry_time' => $currentDateTime,
+                'attendance_exit_time' => $request->attendance_exit_time ?? null,
+                'attendance_entry_lat_record' => $request->attendance_entry_lat_record ?? null,
+                'attendance_exit_lat_record' => $request->attendance_exit_lat_record ?? null,
+                'attendance_entry_long_record' => $request->attendance_entry_long_record ?? null,
+                'attendance_exit_long_record' => $request->attendance_exit_long_record ?? null,
+                'attendance_file_evidence' => $request->attendance_file_evidence ?? null,
+                'attendance_approved_by' => $request->attendance_approved_by ?? null,
+                'attendance_encrypted_device_id' => $request->attendance_encrypted_device_id ?? null,
             ]);
 
             return response()->json([
@@ -90,6 +107,7 @@ class AttendanceController extends Controller
             ], 400);
         }
     }
+
 
     /**
      * Presensi dengan kendala dan dinas di luar kota   .
@@ -135,11 +153,10 @@ class AttendanceController extends Controller
 
     public function userAttendanceHistory(AttendanceHistoryRequest $request): JsonResponse
     {
-
         try {
             $user = Auth::user();
             $attendanceHistory = $user->attendances()->with([
-               // Load data berdasarkan relasi wip
+                // Load data berdasarkan relasi wip
             ])->get();
             return response()->json([
                 'status' => 'success',
@@ -207,6 +224,61 @@ class AttendanceController extends Controller
     }
 
     // Custom section
+
+    public function approveLateAttendance(Request $request, $attendanceId)
+    {
+        $user = auth()->user(); // Get logged-in user
+        $attendance = Attendance::where("attendance_id", $attendanceId)->firstOrFail(); // Find the attendance record
+
+        // Check if the user has permission to approve
+        if (!$this->canApproveAttendance($user, $attendance)) {
+            return response()->json([
+                'error' => 'You do not have permission to approve this attendance record.'
+            ], 403);
+        }
+
+        // Validate the input
+        $request->validate([
+            'attendance_entry_status' => 'required|in:Approved,Rejected',
+        ]);
+
+        // Update the attendance record
+        $attendance->update([
+            'attendance_entry_status' => $request->attendance_entry_status,
+            'attendance_approved_by' => $user->user_id,
+        ]);
+
+        return response()->json([
+            'message' => 'Attendance ' . strtolower($request->attendance_entry_status) . ' successfully.',
+            'attendance' => $attendance,
+        ]);
+    }
+
+    private function canApproveAttendance(User $user, Attendance $attendance)
+    {
+        $jobTitle = $user->jobTitle;
+
+        if (!$jobTitle) {
+            return false; // If user has no job title, deny approval
+        }
+
+        // Admins can approve any attendance
+        if ($jobTitle->job_title_role === 'Admin') {
+            return true;
+        }
+
+        // Heads of Unit can approve attendance within their work unit
+        if ($jobTitle->job_title_role === 'Head of Unit') {
+            return $user->work_unit_id === $attendance->user->work_unit_id;
+        }
+
+        // Secretaries can approve attendance from Heads of Unit
+        if ($jobTitle->job_title_role === 'Secretary') {
+            return $attendance->user->jobTitle->job_title_role === 'Head of Unit';
+        }
+
+        return false; // Other roles cannot approve
+    }
 
     public function qrCodeValidation($qrCodeSession, $currentDateTime)
     {

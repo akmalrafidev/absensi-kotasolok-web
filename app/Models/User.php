@@ -3,6 +3,8 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -79,6 +81,33 @@ class User extends Authenticatable
 
     public function workUnits()
     {
-        return $this->belongsTo(WorkUnit::class);
+        return $this->belongsTo(WorkUnit::class, 'user_work_unit', 'work_unit_id');
+    }
+
+    public function workPeriod()
+    {
+        if (!$this->user_work_period) {
+            return 'N/A'; // Handle cases where the start date is not set
+        }
+
+        try {
+            // Parse the date using the specified format
+            $startDate = Carbon::createFromFormat('d/m/Y', $this->user_work_period);
+        } catch (\Exception $e) {
+            return 'Invalid Date Format'; // Handle parsing errors
+        }
+
+        $now = Carbon::now();
+
+        // Calculate the difference
+        $years = $startDate->diffInYears($now);
+        $months = $startDate->diffInMonths($now) % 12;
+
+        // Format the result
+        if ($years > 0) {
+            return $years . ' Tahun ' . ($months > 0 ? $months . ' Bulan' : '');
+        }
+
+        return $months . ' Bulan';
     }
 }
