@@ -32,8 +32,12 @@ Route::post("/login", [LoginController::class, "store"]);
 
 Route::middleware('auth:sanctum')->group(function () {
 
-    // User Profile
+    // User Management
     Route::get('/user', [UserController::class, "show"]);
+    Route::post("/user/register", [RegisterController::class, "store"]);
+    Route::post('/employees', [UserController::class, 'store']);
+    Route::put('/employees/{userId}', [UserController::class, 'update']);
+    Route::delete('/employees/{userId}', [UserController::class, 'destroy']);
 
     // Attendance
     Route::post('/attendance/qrcode-check', [AttendanceController::class, "qrCodeValidation"]);
@@ -46,7 +50,4 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/leave/history', [LeaveController::class, "show"]);
     Route::post('/leave/request', [LeaveController::class, "store"]);
     Route::post('/leave/{leaveId}/acceptance', [LeaveController::class, "leaveSubmissionAcceptance"]);
-
-    // User Management
-    Route::post("/user/register", [RegisterController::class, "store"]);
 });

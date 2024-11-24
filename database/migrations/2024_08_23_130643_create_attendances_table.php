@@ -14,7 +14,7 @@ return new class extends Migration
     public function up()
     {
         Schema::create('attendances', function (Blueprint $table) {
-            $table->id('attendances_id');
+            $table->id('attendance_id');
             $table->integer('user_id');
             $table->integer('qr_code_id')->nullable();
             $table->integer('leave_history_id')->nullable();
