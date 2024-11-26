@@ -15,6 +15,7 @@ class JobTitle extends Model
         'work_unit_id',
         'job_title_role',
         'job_title_name',
+        'job_title_level',
     ];
 
     public function workUnit()

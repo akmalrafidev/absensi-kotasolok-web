@@ -128,7 +128,7 @@ class AttendanceController extends Controller
             // Create attendance record
             $attendance = Attendance::create([
                 'user_id' => auth()->id(),
-                'attendance_entry_status' => $request->attendance_entry_status,
+                'attendance_entry_status' => "On Hold",
                 'attendance_entry_description' => $request->attendance_entry_description,
                 'attendance_entry_time' => $request->attendance_entry_time,
                 'attendance_entry_lat_record' => $request->attendance_entry_lat_record,
@@ -237,9 +237,11 @@ class AttendanceController extends Controller
             ], 403);
         }
 
+        // dd($request->all());
+
         // Validate the input
         $request->validate([
-            'attendance_entry_status' => 'required|in:Approved,Rejected',
+            'attendance_entry_status' => 'required|in:On Time,Late,On Hold,Invalid',
         ]);
 
         // Update the attendance record
@@ -254,31 +256,37 @@ class AttendanceController extends Controller
         ]);
     }
 
-    private function canApproveAttendance(User $user, Attendance $attendance)
+    private function canApproveAttendance(User $approver, Attendance $attendance): bool
     {
-        $jobTitle = $user->jobTitle;
+        $approverJobLevel = $approver->jobTitle?->job_title_level; // Use null-safe operator
+        $attendanceOwner = $attendance->user; // The user whose attendance is being approved
 
-        if (!$jobTitle) {
-            return false; // If user has no job title, deny approval
+        // dd($approverJobLevel);
+
+        if (is_null($approverJobLevel)) {
+            return false; // Deny approval if approver has no job title
         }
 
-        // Admins can approve any attendance
-        if ($jobTitle->job_title_role === 'Admin') {
+        // Admins (Level 1) can approve any attendance
+        if ($approverJobLevel === 1) {
             return true;
         }
 
-        // Heads of Unit can approve attendance within their work unit
-        if ($jobTitle->job_title_role === 'Head of Unit') {
-            return $user->work_unit_id === $attendance->user->work_unit_id;
+        // Secretaries (Level 2) can approve attendance for Heads of Units
+        if ($approverJobLevel === 2) {
+            return $attendanceOwner->jobTitle?->job_title_level === 3; // Level 3 is Head of Unit
         }
 
-        // Secretaries can approve attendance from Heads of Unit
-        if ($jobTitle->job_title_role === 'Secretary') {
-            return $attendance->user->jobTitle->job_title_role === 'Head of Unit';
+        // Heads of Units (Level 3) can approve attendance for employees within their work unit
+        if ($approverJobLevel === 3) {
+            return $attendanceOwner->jobTitle?->job_title_level === 4 // Level 4 is Employee
+                && $approver->work_unit_id === $attendanceOwner->work_unit_id;
         }
 
-        return false; // Other roles cannot approve
+        // Default: No approval rights
+        return false;
     }
+
 
     public function qrCodeValidation($qrCodeSession, $currentDateTime)
     {
