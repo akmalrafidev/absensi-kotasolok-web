@@ -50,7 +50,7 @@ class RegisterController extends Controller
                 "user_password" => Hash::make($request->user_password),
                 "user_first_name" => $request->user_first_name,
                 "user_last_name" => $request->user_last_name,
-                "user_email" => $request->user_email,
+                "email" => $request->user_email,
                 "user_phone_number" => $request->user_phone_number,
                 "user_job_title" => $request->user_job_title,
                 "user_work_period" => now(),

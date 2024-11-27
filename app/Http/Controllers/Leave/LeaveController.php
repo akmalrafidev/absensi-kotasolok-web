@@ -225,42 +225,33 @@ class LeaveController extends Controller
         ]);
     }
 
-    private function canApprove(User $user, LeaveHistory $leave)
+    private function canApprove(User $approver, LeaveHistory $leave): bool
     {
-        $jobTitle = $user->jobTitle;
+        $approverJobLevel = $approver->jobTitle?->job_role_level; // Use null-safe operator
+        $leaveRequester = $leave->user; // The user requesting the leave
+        $leaveRequesterJobLevel = $leaveRequester->jobTitle?->job_role_level;
 
-        // If the user's job title is not defined, they can't approve any leave
-        if (!$jobTitle) {
-            return false;
+        if (is_null($approverJobLevel) || is_null($leaveRequesterJobLevel)) {
+            return false; // Deny approval if either user has no job title
         }
 
-        $leaveRequester = $leave->user; // Get the user who requested the leave
-        $leaveRequesterJobTitle = $leaveRequester->jobTitle;
-
-        // Admins can approve their own leave
-        if ($jobTitle->job_title_role === 'Admin') {
-            return $leaveRequester->user_id === $user->user_id;
-        }
-
-        // Head of Department can approve any leave
-        if ($jobTitle->job_title_role === 'Head of Department') {
+        // Admins (Level 1) can approve any leave
+        if ($approverJobLevel === 1) {
             return true;
         }
 
-        // Secretaries can approve leave for Heads of Units
-        if ($jobTitle->job_title_role === 'Secretary') {
-            return $leaveRequesterJobTitle &&
-                $leaveRequesterJobTitle->job_title_role === 'Head of Unit';
+        // Secretaries (Level 2) can approve leave for Heads of Units
+        if ($approverJobLevel === 2) {
+            return $leaveRequesterJobLevel === 3; // Level 3 is Head of Unit
         }
 
-        // Heads of Unit can approve leave for employees within their own work unit
-        if ($jobTitle->job_title_role === 'Head of Unit') {
-            return $leaveRequesterJobTitle &&
-                $leaveRequesterJobTitle->job_title_role === 'Employee' &&
-                $user->work_unit_id === $leaveRequester->work_unit_id;
+        // Heads of Units (Level 3) can approve leave for employees in their work unit
+        if ($approverJobLevel === 3) {
+            return $leaveRequesterJobLevel === 4 // Level 4 is Employee
+                && $approver->work_unit_id === $leaveRequester->work_unit_id;
         }
 
-        // Default: No permission to approve
+        // Default: No approval rights
         return false;
     }
 }

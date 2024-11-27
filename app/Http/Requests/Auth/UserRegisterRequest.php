@@ -30,7 +30,7 @@ class UserRegisterRequest extends FormRequest
             'office_id' => 'required',
             'user_first_name' => 'required|string|max:255',
             'user_last_name' => 'required|string|max:255',
-            'user_email' => 'required|string|max:255|unique:users,user_email',
+            'email' => 'required|string|max:255|unique:users,email',
             'user_phone_number' => 'required|string|max:255',
             'user_job_title' => 'required|string|max:255',
             'user_work_unit' => 'required|string|max:255',
@@ -42,9 +42,9 @@ class UserRegisterRequest extends FormRequest
     public function messages() {
         return [
             'user_nip.required' => 'NIP harus diisi dan tidak boleh kosong..',
-            'user_email.required' => 'Email harus diisi dan tidak boleh kosong.',
+            'email.required' => 'Email harus diisi dan tidak boleh kosong.',
             'user_nip.unique' => 'NIP sudah terdaftar pada akun pegawai lain. Pastikan data yang dimasukkan telah benar.',
-            'user_email.unique' => 'Email sudah terdaftar pada akun pegawai lain. Pastikan data yang dimasukkan telah benar.',
+            'email.unique' => 'Email sudah terdaftar pada akun pegawai lain. Pastikan data yang dimasukkan telah benar.',
         ];
     }
 }

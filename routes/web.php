@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\PasswordManagementController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -16,3 +17,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
+
+// Forgot Password - wip
+
+Route::get('forgot-password', [PasswordManagementController::class, 'index'])->name('password.request');
+Route::get('reset-password/{token}', [PasswordManagementController::class, 'show'])->name('password.reset');
+
