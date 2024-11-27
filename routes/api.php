@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Attendance\AttendanceController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordManagementController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Leave\LeaveController;
 use App\Http\Controllers\User\UserController;
@@ -28,6 +29,12 @@ Route::get("/login", function () {
 })->name('login');
 
 Route::post("/login", [LoginController::class, "store"]);
+
+// Password Management
+
+Route::post('forgot-password', [PasswordManagementController::class, 'sendResetLinkEmail'])->name('api.password.email');
+Route::post('reset-password', [PasswordManagementController::class, 'reset'])->name('api.password.update');
+
 
 
 Route::middleware('auth:sanctum')->group(function () {

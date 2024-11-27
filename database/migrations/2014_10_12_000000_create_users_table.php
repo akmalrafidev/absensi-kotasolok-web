@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('user_password');
             $table->string('user_first_name');
             $table->string('user_last_name');
-            $table->string('user_email')->unique();
+            $table->string('email')->unique();
             $table->string('user_phone_number')->nullable();
             $table->string('user_job_title')->nullable();
             $table->string('user_work_unit')->nullable();

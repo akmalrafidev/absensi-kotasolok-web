@@ -111,4 +111,9 @@ class User extends Authenticatable
 
         return $months . ' Bulan';
     }
+
+    public function getAuthIdentifierName()
+    {
+        return 'user_email'; // Tell Laravel to use `user_email` for authentication
+    }
 }
