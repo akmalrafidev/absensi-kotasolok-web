@@ -24,11 +24,11 @@ use Illuminate\Support\Facades\Route;
 //     return $request->user();
 // });
 
-Route::get("/login", function () {
-    return "Login page";
-})->name('login');
+// Route::get("/login", function () {
+//     return "Login page";
+// })->name('login');
 
-Route::post("/login", [LoginController::class, "store"]);
+Route::post("/login", [LoginController::class, "store"])->name('api.login');
 
 // Password Management
 
@@ -58,3 +58,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/leave/request', [LeaveController::class, "store"]);
     Route::post('/leave/{leaveId}/acceptance', [LeaveController::class, "leaveSubmissionAcceptance"]);
 });
+
+// api.php (Protect the route with Sanctum middleware)
+Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+    return response()->json(['data' => $request->user()]);
+});
+
