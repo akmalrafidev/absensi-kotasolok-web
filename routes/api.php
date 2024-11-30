@@ -42,6 +42,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // User Management
     Route::get('/user', [UserController::class, "show"]);
     Route::post("/user/register", [RegisterController::class, "store"]);
+    Route::get('/employees/list', [UserController::class, 'listOfEmployee']);
     Route::post('/employees', [UserController::class, 'store']);
     Route::put('/employees/{userId}', [UserController::class, 'update']);
     Route::delete('/employees/{userId}', [UserController::class, 'destroy']);
@@ -60,7 +61,7 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 // api.php (Protect the route with Sanctum middleware)
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return response()->json(['data' => $request->user()]);
-});
+// Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+//     return response()->json(['data' => $request->user()]);
+// });
 

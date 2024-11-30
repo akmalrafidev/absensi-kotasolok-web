@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordManagementController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\User\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use SebastianBergmann\CodeCoverage\Report\Html\Dashboard;
@@ -19,7 +20,7 @@ use SebastianBergmann\CodeCoverage\Report\Html\Dashboard;
 */
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect('login');
 });
 
 // Authentication
@@ -33,15 +34,17 @@ Route::get('reset-password/{token}', [PasswordManagementController::class, 'show
 
 
 // Dashboard Section
+Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-// Route::middleware(['auth:sanctum'])->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-// });
-
-
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return response()->json([
-        'status' => 'Success',
-        'data' => $request->user(),
-    ]);
+// Employee Management
+Route::prefix('employee')->group(function () {
+    Route::get('/list', [UserController::class, 'index'])->name('employee.list');
 });
+
+
+// Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+//     return response()->json([
+//         'status' => 'Success',
+//         'data' => $request->user(),
+//     ]);
+// });
