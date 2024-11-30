@@ -19,8 +19,42 @@ class UserController extends Controller
      */
     public function index()
     {
-        //
+        return view('user.index');
     }
+
+    public function listOfEmployee()
+    {
+        try {
+            // Fetch all users with relationships
+            $users = User::with(['workUnits', 'jobTitle'])->get();
+
+            // Map the user data to the desired format
+            $formattedUsers = $users->map(function ($user) {
+                return [
+                    'user_nip' => $user->user_nip,
+                    'user_first_name' => $user->user_first_name,
+                    'user_last_name' => $user->user_last_name,
+                    'user_email' => $user->user_email,
+                    'user_work_unit' => $user->workUnits->work_unit_name ?? null, // Handle null relationships
+                    'user_job_titles' => $user->jobTitle->job_title_name ?? null,
+                    'user_work_period' => $user->workPeriod(), // Assuming workPeriod() is a method
+                ];
+            });
+
+            // Return the formatted users as JSON
+            return response()->json([
+                'status' => 'success',
+                'data' => $formattedUsers,
+            ], 200);
+        } catch (\Exception $e) {
+            // Return error response
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
 
     /**
      * Show the form for creating a new resource.

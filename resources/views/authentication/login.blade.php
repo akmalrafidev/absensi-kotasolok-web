@@ -15,6 +15,10 @@
     <link rel="stylesheet" href="../../plugins/icheck-bootstrap/icheck-bootstrap.min.css">
     <!-- Theme style -->
     <link rel="stylesheet" href="../../dist/css/adminlte.min.css">
+
+    {{-- Custom JS --}}
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 </head>
 
 <body class="hold-transition login-page">
@@ -101,7 +105,7 @@
         const token = sessionStorage.getItem('auth_token');
         console.log('token', token)
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
-            e.preventDefault(); // Prevent traditional form submission
+            e.preventDefault();
 
             const formData = new FormData(e.target);
 
@@ -111,22 +115,28 @@
                     user_password: formData.get('user_password')
                 });
 
-                // Handle success
-                document.getElementById('responseMessage').style.display = 'block';
-                document.getElementById('responseMessage').innerHTML =
-                    `<p style="color: green;">${response.data.message}</p>`;
+                // SweetAlert success dialog
+                Swal.fire({
+                    title: 'Success!',
+                    text: response.data.message,
+                    icon: 'success',
+                    confirmButtonText: 'Go to Dashboard'
+                }).then(() => {
+                    // Save token and redirect
+                    sessionStorage.setItem('auth_token', response.data.data.access_token);
+                    window.location.href = "/dashboard";
+                });
 
-                // Save token to localStorage/sessionStorage
-                sessionStorage.setItem('auth_token', response.data.data.access_token);
-
-                // Optionally redirect the user
-                window.location.href = "/dashboard";
             } catch (error) {
-                // Handle error
                 const errorMessage = error.response?.data.errors?.message || 'An error occurred.';
-                document.getElementById('responseMessage').style.display = 'block';
-                document.getElementById('responseMessage').innerHTML =
-                    `<p style="color: red;">${errorMessage}</p>`;
+
+                // SweetAlert error dialog
+                Swal.fire({
+                    title: 'Error!',
+                    text: errorMessage,
+                    icon: 'error',
+                    confirmButtonText: 'Try Again'
+                });
             }
         });
     </script>
