@@ -27,6 +27,10 @@
                                 <h3 class="card-title">DataTable with default features</h3>
                             </div>
                             <div class="card-body">
+                                <div class="col-sm-2">
+                                    <a href="{{ route('employee.create') }}" class="btn btn-block btn-primary"> + Tambah
+                                        Pegawai</a>
+                                </div>
                                 <table id="employeeTable" class="table table-bordered table-striped">
                                     <thead>
                                         <tr>

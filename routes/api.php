@@ -43,9 +43,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', [UserController::class, "show"]);
     Route::post("/user/register", [RegisterController::class, "store"]);
     Route::get('/employees/list', [UserController::class, 'listOfEmployee']);
-    Route::post('/employees', [UserController::class, 'store']);
+    Route::post('/employees', [UserController::class, 'store'])->name('api.create.user');
     Route::put('/employees/{userId}', [UserController::class, 'update']);
     Route::delete('/employees/{userId}', [UserController::class, 'destroy']);
+
+    // AJAX for User Management
+    Route::get('/get-job-titles/{workUnitId}', [UserController::class, 'getJobTitlesByWorkUnit'])->name('api.ajax.get-job-titles');
+
 
     // Attendance
     Route::post('/attendance/qrcode-check', [AttendanceController::class, "qrCodeValidation"]);
@@ -61,7 +65,8 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 // api.php (Protect the route with Sanctum middleware)
-// Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-//     return response()->json(['data' => $request->user()]);
-// });
+Route::middleware('auth:sanctum')->get('/user/test', function (Request $request) {
+    // dd($request->user()->jobTitle->job_title_role);
+    return response()->json(['data' => $request->user()]);
+});
 

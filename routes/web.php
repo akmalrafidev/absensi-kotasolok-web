@@ -39,6 +39,7 @@ Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard
 // Employee Management
 Route::prefix('employee')->group(function () {
     Route::get('/list', [UserController::class, 'index'])->name('employee.list');
+    Route::get('/create', [UserController::class, 'create'])->name('employee.create');
 });
 
 

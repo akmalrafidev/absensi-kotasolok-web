@@ -31,7 +31,7 @@ class User extends Authenticatable
         'user_password',
         'user_first_name',
         'user_last_name',
-        'user_email',
+        'email',
         'user_phone_number',
         'user_job_title',
         'user_work_unit',
@@ -114,6 +114,6 @@ class User extends Authenticatable
 
     public function getAuthIdentifierName()
     {
-        return 'user_email'; // Tell Laravel to use `user_email` for authentication
+        return 'email'; // Tell Laravel to use `user_email` for authentication
     }
 }

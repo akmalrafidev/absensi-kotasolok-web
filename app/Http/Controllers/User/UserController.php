@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Models\JobTitle;
+use App\Models\Office;
 use App\Models\User;
+use App\Models\WorkUnit;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -63,8 +66,37 @@ class UserController extends Controller
      */
     public function create()
     {
-        //
+        $offices = Office::all();
+        $workUnits = WorkUnit::all();
+        $jobTitles = JobTitle::all();
+        return view('user.create', ['offices' => $offices, 'work_units' => $workUnits, 'job_titles' => $jobTitles]);
     }
+
+    public function getJobTitlesByWorkUnit(Request $request, $workUnitId)
+    {
+
+        // dd($request);
+
+        try {
+            $jobTitles = JobTitle::where('work_unit_id', $workUnitId)->get();
+            if ($jobTitles->isEmpty()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'No job titles found for the selected work unit.',
+                ], 404);
+            }
+            return response()->json([
+                'status' => 'success',
+                'data' => $jobTitles,
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to fetch job titles. Please try again.',
+            ], 500);
+        }
+    }
+
 
     /**
      * Store a newly created resource in storage.
@@ -90,7 +122,7 @@ class UserController extends Controller
                 'user_password' => 'required|min:8',
                 'user_first_name' => 'required|string|max:255',
                 'user_last_name' => 'required|string|max:255',
-                'user_email' => 'required|email|unique:users,user_email',
+                'user_email' => 'required|email|unique:users,email',
                 'user_phone_number' => 'nullable|string|max:20',
                 'user_job_title' => 'nullable|string|max:255',
                 'user_work_unit' => 'nullable|string|max:255',
@@ -114,7 +146,7 @@ class UserController extends Controller
                 'user_password' => Hash::make($request->user_password), // Hash password
                 'user_first_name' => $request->user_first_name,
                 'user_last_name' => $request->user_last_name,
-                'user_email' => $request->user_email,
+                'email' => $request->user_email,
                 'user_phone_number' => $request->user_phone_number,
                 'user_job_title' => $request->user_job_title,
                 'user_work_unit' => $request->user_work_unit,
@@ -219,7 +251,7 @@ class UserController extends Controller
         // Update user details
         $user->update([
             'user_nip' => $request->user_nip,
-            'user_email' => $request->user_email,
+            'email' => $request->user_email,
             'user_password' => $request->has('user_password') ? Hash::make($request->user_password) : $user->user_password, // Hash password if provided
             'user_first_name' => $request->user_first_name,
             'user_last_name' => $request->user_last_name,
