@@ -637,39 +637,42 @@
     </div>
 
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
+        document.addEventListener("DOMContentLoaded", async function() {
             // Assuming the token is stored in sessionStorage
             const token = sessionStorage.getItem('auth_token');
 
-            if (token) {
-                fetch('/api/user', {
-                        method: 'GET',
-                        headers: {
-                            'Authorization': 'Bearer '+ token, // Pass the token here
-                            'Accept': 'application/json',
-                        },
-                        credentials: 'include', // Ensure cookies are sent if using cookie-based auth
-                    })
-                    .then(response => {
-                        if (!response.ok) {
-                            throw new Error('Failed to fetch user data');
-                        }
-                        return response.json();
-                    })
-                    .then(data => {
-                        console.log('User data:', data);
-                        // Use the user data to populate the dashboard
-                        document.getElementById('userName').textContent = data.data.user_first_name;
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                        alert('Failed to fetch user data.');
-                    });
-            } else {
-                window.location.href = "/login"
+            if (!token) {
+                window.location.href = "{{ route('login') }}";
+                return;
             }
 
+            try {
+                const response = await axios.get('/api/user', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`, // Pass the token here
+                        'Accept': 'application/json',
+                    },
+                    withCredentials: true, // Ensure cookies are sent if using cookie-based auth
+                });
 
+                // Handle the user data
+                const userData = response.data.data; // Adjust according to your API response structure
+                console.log('User data:', userData);
+
+                // Use the user data to populate the dashboard
+                document.getElementById('userName').textContent = userData.user_first_name;
+            } catch (error) {
+                console.error('Error fetching user data:', error);
+
+                // Handle unauthorized error
+                if (error.response?.status === 401) {
+                    alert('Your session has expired. Please log in again.');
+                    sessionStorage.clear(); // Clear the session storage
+                    window.location.href = "{{ route('login') }}";
+                } else {
+                    alert('Failed to fetch user data.');
+                }
+            }
         });
     </script>
 @endsection

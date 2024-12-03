@@ -42,10 +42,10 @@ Route::middleware('auth:sanctum')->group(function () {
     // User Management
     Route::get('/user', [UserController::class, "show"]);
     Route::post("/user/register", [RegisterController::class, "store"]);
-    Route::get('/employees/list', [UserController::class, 'listOfEmployee']);
+    Route::get('/employees/list', [UserController::class, 'listOfEmployee'])->name('api.index.user');
     Route::post('/employees', [UserController::class, 'store'])->name('api.create.user');
-    Route::put('/employees/{userId}', [UserController::class, 'update']);
-    Route::delete('/employees/{userId}', [UserController::class, 'destroy']);
+    Route::post('/employees/update/{userId}', [UserController::class, 'update'])->name('api.update.user');
+    Route::delete('/employees/{userId}', [UserController::class, 'destroy'])->name('api.delete.user');;
 
     // AJAX for User Management
     Route::get('/get-job-titles/{workUnitId}', [UserController::class, 'getJobTitlesByWorkUnit'])->name('api.ajax.get-job-titles');

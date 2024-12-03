@@ -78,8 +78,12 @@
 
             // Fetch data from API and populate the table
             function fetchEmployees() {
+
+                const updateUserBaseUrl = "{{ route('employee.edit', ['userId' => ':userId']) }}";
+                const deleteUserBaseUrl = "{{ route('api.delete.user', ['userId' => ':userId']) }}";
+
                 $.ajax({
-                    url: '/api/employees/list', // Replace with your actual API endpoint
+                    url: '{{ route('api.index.user') }}', // Replace with your actual API endpoint
                     method: 'GET',
                     headers: {
                         'Authorization': `Bearer ${sessionStorage.getItem('auth_token')}` // Include token if required
@@ -89,16 +93,25 @@
                         table.clear();
 
                         // Iterate through the employee data and add rows to the table
+                        console.log('response', response)
                         response.data.forEach(employee => {
+                            // Replace ':id' in the base URLs with the actual user ID
+                            const updateUrl = updateUserBaseUrl.replace(':userId', employee
+                                .user_id);
+                            const deleteUrl = deleteUserBaseUrl.replace(':userId', employee
+                                .user_id);
+
                             table.row.add([
                                 employee.user_nip || 'N/A',
                                 `${employee.user_first_name} ${employee.user_last_name}`,
                                 employee.user_work_unit || 'N/A',
                                 employee.user_job_titles || 'N/A',
                                 employee.user_work_period || 'N/A',
-                                `<button class="btn btn-sm btn-primary">View</button>`
+                                `<a href="${updateUrl}" class="btn btn-primary btn-block"><i class="fas fa-edit"></i></a>
+         <a href="${deleteUrl}" class="btn btn-danger btn-block"><i class="fas fa-trash"></i></a>`
                             ]).draw();
                         });
+
                     },
                     error: function(xhr) {
                         // Example for error handling
