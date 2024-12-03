@@ -29,7 +29,7 @@
                             </div>
                             <div class="card-body">
                                 <!-- form start -->
-                                <form id="create_user_form" action="{{ route('api.create.user') }}" method="POST">
+                                <form id="create_user_form" method="POST">
                                     @csrf
                                     <div class="card-body">
                                         <div class="row">
