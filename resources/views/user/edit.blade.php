@@ -31,7 +31,7 @@
                                 <form id="create_user_form" method="POST">
                                     @csrf
 
-                                    <input type="text" name="user_id" id="user_id" hidden value="{{ $user->user_id }}">
+                                    <input required type="text" name="user_id" id="user_id" hidden value="{{ $user->user_id }}">
                                     <div class="card-body">
                                         <div class="row">
                                             <div class="col-sm-6">
@@ -49,7 +49,7 @@
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <label for="exampleInputEmail1">Nomor Identitas Pegawai</label>
-                                                    <input type="text" class="form-control" name="user_nip"
+                                                    <input required type="text" class="form-control" name="user_nip"
                                                         id="nip" placeholder="Masukkan NIP Pegawai"
                                                         value="{{ $user->user_nip }}">
                                                 </div>
@@ -62,7 +62,7 @@
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <label for="exampleInputEmail1">Nama Depan Pegawai</label>
-                                                    <input type="text" class="form-control" name="user_first_name"
+                                                    <input required type="text" class="form-control" name="user_first_name"
                                                         placeholder="Nama Depan Pegawai"
                                                         value="{{ $user->user_first_name }}">
                                                 </div>
@@ -70,7 +70,7 @@
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <label for="exampleInputEmail1">Nama Tengah dan Terakhir Pegawai</label>
-                                                    <input type="text" class="form-control" name="user_last_name"
+                                                    <input required type="text" class="form-control" name="user_last_name"
                                                         placeholder="Nama Tengah dan Terakhir Pegawai"
                                                         value="{{ $user->user_last_name }}">
                                                 </div>
@@ -82,7 +82,7 @@
 
                                                 <div class="form-group">
                                                     <label for="exampleInputEmail1">Email Pegawai</label>
-                                                    <input type="email" name="user_email" class="form-control"
+                                                    <input required type="email" name="user_email" class="form-control"
                                                         autocomplete="off" id="user_email"
                                                         placeholder="emailpegawai@gmail.com ..."
                                                         value="{{ $user->email }}">
@@ -92,7 +92,7 @@
 
                                                 <div class="form-group">
                                                     <label for="password">Password</label>
-                                                    <input type="password" name="user_password" class="form-control"
+                                                    <input required type="password" name="user_password" class="form-control"
                                                         autocomplete="off" id="user_password" placeholder=".......">
                                                 </div>
                                             </div>
@@ -103,7 +103,7 @@
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <label for="exampleInputEmail1">Nomor Handphone (08xxxxxxx)</label>
-                                                    <input type="number" class="form-control" name="user_phone_number"
+                                                    <input required type="number" class="form-control" name="user_phone_number"
                                                         id="user_phone_number" placeholder="08xxxxxx"
                                                         value="{{ $user->user_phone_number }}">
                                                 </div>
@@ -113,7 +113,7 @@
                                                     <label for="exampleInputFile">Foto Pegawai (.jpg, .png)</label>
                                                     <div class="input-group">
                                                         <div class="custom-file">
-                                                            <input type="file" name="user_photo_url"
+                                                            <input required type="file" name="user_photo_url"
                                                                 class="custom-file-input" id="exampleInputFile">
                                                             <label class="custom-file-label" for="exampleInputFile">Pilih
                                                                 file...</label>
@@ -168,7 +168,7 @@
                                                     <label>Masa Aktif Kerja</label>
                                                     <div class="input-group date" id="user_work_period"
                                                         data-target-input="nearest">
-                                                        <input type="text" class="form-control datetimepicker-input"
+                                                        <input required type="text" class="form-control datetimepicker-input"
                                                             name="user_work_period" data-target="#user_work_period"
                                                             value="{{ $user->user_work_period }}">
                                                         <div class="input-group-append" data-target="#user_work_period"
@@ -315,14 +315,21 @@
                     });
 
                 } catch (error) {
-                    const errorMessage = error.response?.data?.errors?.message || 'An error occurred.';
+                    console.log('error', error);
+
+                    // Extract and format the error messages
+                    const errorMessages = error.response?.data?.errors?.map(err => err.message).join(
+                        '\n') || 'An error occurred.';
+
+                    // Show the errors using SweetAlert
                     Swal.fire({
                         title: 'Error!',
-                        text: errorMessage,
+                        text: errorMessages, // Display the concatenated error messages
                         icon: 'error',
                         confirmButtonText: 'Try Again',
                     });
                 }
+
             });
 
 
