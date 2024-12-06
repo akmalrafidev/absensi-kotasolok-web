@@ -22,7 +22,7 @@ class UserController extends Controller
      */
     public function index()
     {
-        return view('user.index');
+        return view('user.index', ['title' => "List Pegawai"]);
     }
 
     public function listOfEmployee()
@@ -70,7 +70,7 @@ class UserController extends Controller
         $offices = Office::all();
         $workUnits = WorkUnit::all();
         $jobTitles = JobTitle::all();
-        return view('user.create', ['offices' => $offices, 'work_units' => $workUnits, 'job_titles' => $jobTitles]);
+        return view('user.create', ['offices' => $offices, 'work_units' => $workUnits, 'job_titles' => $jobTitles, 'title' => "Pegawai Baru"]);
     }
 
     public function getJobTitlesByWorkUnit(Request $request, $workUnitId)
@@ -106,120 +106,120 @@ class UserController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
-{
-    try {
-        $user = Auth::user();
+    {
+        try {
+            $user = Auth::user();
 
-        // Check if the current user has permission to create an employee
-        if ($user->jobTitle->job_title_role != "Admin") {
+            // Check if the current user has permission to create an employee
+            if ($user->jobTitle->job_title_role != "Admin") {
+                return response()->json([
+                    "errors" => [
+                        'status' => 'Error',
+                        'message' => 'You do not have permission to create an employee data.'
+                    ]
+                ], 403);
+            }
+
+            // Validate input data
+            $validated = $request->validate([
+                'office_id' => 'required|exists:offices,office_id',
+                'user_nip' => 'required|unique:users,user_nip',
+                'user_password' => 'required|min:8',
+                'user_first_name' => 'required|string|max:255',
+                'user_last_name' => 'required|string|max:255',
+                'user_email' => 'required|email|unique:users,email',
+                'user_phone_number' => 'nullable|string|max:20',
+                'user_job_title' => 'required|exists:job_titles,job_title_id', // Validate job title ID
+                'user_work_unit' => 'required|exists:work_units,work_unit_id', // Validate work unit ID
+                'user_work_period' => 'nullable|date',
+                'user_photo_url' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            ]);
+
+            // Retrieve job title and work unit based on IDs
+            $jobTitle = JobTitle::where('job_title_id', $request->user_job_title)->first();
+            $workUnit = WorkUnit::where('work_unit_id', $request->user_work_unit)->first();
+
+            // Check if the job title and work unit exist
+            if (!$jobTitle || !$workUnit) {
+                return response()->json([
+                    "errors" => [
+                        'status' => 'Error',
+                        'message' => 'Invalid job title or work unit.'
+                    ]
+                ], 400);
+            }
+
+            // Check if there is already one Admin in the system
+            if ($jobTitle->job_title_role == "Admin") {
+                $adminCount = User::where('user_job_title', $jobTitle->job_title_id)->count();
+                if ($adminCount >= 1) {
+                    return response()->json([
+                        "errors" => [
+                            'status' => 'Error',
+                            'message' => 'There can only be one Admin in the system.'
+                        ]
+                    ], 400);
+                }
+            }
+
+            // Dynamically retrieve Head of Unit job titles
+            $headOfUnitTitles = JobTitle::where('job_title_role', 'Head of Unit')->pluck('job_title_id')->toArray();
+
+            // Check if the job title is "Head of Unit" and validate that each work unit can only have one "Head of Unit"
+            if (in_array($jobTitle->job_title_id, $headOfUnitTitles)) {
+                $existingUserInUnit = User::where('user_work_unit', $workUnit->work_unit_id)
+                    ->where('user_job_title', $jobTitle->job_title_id)
+                    ->count();
+
+                if ($existingUserInUnit >= 1) {
+                    return response()->json([
+                        "errors" => [
+                            'status' => 'Error',
+                            'message' => 'Each Head of Unit can only have one user in their unit.'
+                        ]
+                    ], 400);
+                }
+            }
+
+            // Hash password
+            $validated['user_password'] = Hash::make($validated['user_password']);
+
+            // Handle photo upload if exists
+            $photoPath = null;
+            if ($request->hasFile('user_photo_url')) {
+                $photo = $request->file('user_photo_url');
+                $photoPath = $photo->store('public/photos'); // Store in 'photos' folder
+            }
+
+            // Create new user
+            $newUser = User::create([
+                'office_id' => $request->office_id,
+                'user_nip' => $request->user_nip,
+                'user_password' => $validated['user_password'],
+                'user_first_name' => $request->user_first_name,
+                'user_last_name' => $request->user_last_name,
+                'email' => $request->user_email,
+                'user_phone_number' => $request->user_phone_number,
+                'user_job_title' => $jobTitle->job_title_id,
+                'user_work_unit' => $workUnit->work_unit_id,
+                'user_work_period' => $request->user_work_period,
+                'user_photo_url' => $photoPath,
+                'user_is_on_leave' => false,
+            ]);
+
+            return response()->json([
+                'message' => 'Employee created successfully!',
+                'data' => $newUser,
+            ], 201);
+        } catch (Exception $e) {
             return response()->json([
                 "errors" => [
                     'status' => 'Error',
-                    'message' => 'You do not have permission to create an employee data.'
-                ]
-            ], 403);
-        }
-
-        // Validate input data
-        $validated = $request->validate([
-            'office_id' => 'required|exists:offices,office_id',
-            'user_nip' => 'required|unique:users,user_nip',
-            'user_password' => 'required|min:8',
-            'user_first_name' => 'required|string|max:255',
-            'user_last_name' => 'required|string|max:255',
-            'user_email' => 'required|email|unique:users,email',
-            'user_phone_number' => 'nullable|string|max:20',
-            'user_job_title' => 'required|exists:job_titles,job_title_id', // Validate job title ID
-            'user_work_unit' => 'required|exists:work_units,work_unit_id', // Validate work unit ID
-            'user_work_period' => 'nullable|date',
-            'user_photo_url' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
-        ]);
-
-        // Retrieve job title and work unit based on IDs
-        $jobTitle = JobTitle::where('job_title_id', $request->user_job_title)->first();
-        $workUnit = WorkUnit::where('work_unit_id', $request->user_work_unit)->first();
-
-        // Check if the job title and work unit exist
-        if (!$jobTitle || !$workUnit) {
-            return response()->json([
-                "errors" => [
-                    'status' => 'Error',
-                    'message' => 'Invalid job title or work unit.'
+                    'message' => $e->getMessage()
                 ]
             ], 400);
         }
-
-        // Check if there is already one Admin in the system
-        if ($jobTitle->job_title_role == "Admin") {
-            $adminCount = User::where('user_job_title', $jobTitle->job_title_id)->count();
-            if ($adminCount >= 1) {
-                return response()->json([
-                    "errors" => [
-                        'status' => 'Error',
-                        'message' => 'There can only be one Admin in the system.'
-                    ]
-                ], 400);
-            }
-        }
-
-        // Dynamically retrieve Head of Unit job titles
-        $headOfUnitTitles = JobTitle::where('job_title_role', 'Head of Unit')->pluck('job_title_id')->toArray();
-
-        // Check if the job title is "Head of Unit" and validate that each work unit can only have one "Head of Unit"
-        if (in_array($jobTitle->job_title_id, $headOfUnitTitles)) {
-            $existingUserInUnit = User::where('user_work_unit', $workUnit->work_unit_id)
-                ->where('user_job_title', $jobTitle->job_title_id)
-                ->count();
-
-            if ($existingUserInUnit >= 1) {
-                return response()->json([
-                    "errors" => [
-                        'status' => 'Error',
-                        'message' => 'Each Head of Unit can only have one user in their unit.'
-                    ]
-                ], 400);
-            }
-        }
-
-        // Hash password
-        $validated['user_password'] = Hash::make($validated['user_password']);
-
-        // Handle photo upload if exists
-        $photoPath = null;
-        if ($request->hasFile('user_photo_url')) {
-            $photo = $request->file('user_photo_url');
-            $photoPath = $photo->store('public/photos'); // Store in 'photos' folder
-        }
-
-        // Create new user
-        $newUser = User::create([
-            'office_id' => $request->office_id,
-            'user_nip' => $request->user_nip,
-            'user_password' => $validated['user_password'],
-            'user_first_name' => $request->user_first_name,
-            'user_last_name' => $request->user_last_name,
-            'email' => $request->user_email,
-            'user_phone_number' => $request->user_phone_number,
-            'user_job_title' => $jobTitle->job_title_id,
-            'user_work_unit' => $workUnit->work_unit_id,
-            'user_work_period' => $request->user_work_period,
-            'user_photo_url' => $photoPath,
-            'user_is_on_leave' => false,
-        ]);
-
-        return response()->json([
-            'message' => 'Employee created successfully!',
-            'data' => $newUser,
-        ], 201);
-    } catch (Exception $e) {
-        return response()->json([
-            "errors" => [
-                'status' => 'Error',
-                'message' => $e->getMessage()
-            ]
-        ], 400);
     }
-}
 
 
     /**
@@ -267,7 +267,7 @@ class UserController extends Controller
         $employee = User::findOrFail($userId);
         $workPeriod = $employee->workPeriod();
         // dd($employee);
-        return view('user.show', ['employee' => $employee, 'workPeriod' => $workPeriod]);
+        return view('user.show', ['employee' => $employee, 'workPeriod' => $workPeriod, 'title' => $employee->user_first_name]);
     }
 
     /**
@@ -282,7 +282,7 @@ class UserController extends Controller
         $offices = Office::all();
         $workUnits = WorkUnit::all();
         $jobTitles = JobTitle::all();
-        return view('user.edit', ['user' => $user, 'offices' => $offices, 'work_units' => $workUnits, 'job_titles' => $jobTitles]);
+        return view('user.edit', ['user' => $user, 'offices' => $offices, 'work_units' => $workUnits, 'job_titles' => $jobTitles, 'title' => "Ubah Data Pegawai"]);
     }
 
     /**
