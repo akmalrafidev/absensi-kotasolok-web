@@ -170,6 +170,4 @@
         fetchEmployees();
     });
 </script>
-
-
 @endpush

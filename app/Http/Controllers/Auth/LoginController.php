@@ -18,7 +18,7 @@ class LoginController extends Controller
      */
     public function index()
     {
-        return view('authentication.login');
+        return view('authentication.login', ['title' => "Halaman Login"]);
     }
 
     /**

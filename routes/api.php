@@ -65,8 +65,10 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 // api.php (Protect the route with Sanctum middleware)
-Route::middleware('auth:sanctum')->get('/user/test', function (Request $request) {
+Route::middleware('auth:sanctum')->group(function () {
     // dd($request->user()->jobTitle->job_title_role);
-    return response()->json(['data' => $request->user()]);
-});
+    Route::get('/user/get-user-role', function (Request $request) {
 
+        return response()->json(['data' => $request->user()->jobTitle]);
+    })->name('user.get-user-role');
+});
