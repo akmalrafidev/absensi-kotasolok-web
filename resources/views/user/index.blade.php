@@ -66,36 +66,36 @@
 @endsection
 
 @push('scripts')
-<script>
-    async function fetchEmployees() {
-        const updateUserBaseUrl = "{{ route('employee.edit', ['userId' => ':userId']) }}";
-        const showEmployeeBaseUrl = "{{ route('employee.show', ['userId' => ':userId']) }}";
-        const deleteUserBaseUrl = "{{ route('api.delete.user', ['userId' => ':userId']) }}";
+    <script>
+        async function fetchEmployees() {
+            const updateUserBaseUrl = "{{ route('employee.edit', ['userId' => ':userId']) }}";
+            const showEmployeeBaseUrl = "{{ route('employee.show', ['userId' => ':userId']) }}";
+            const deleteUserBaseUrl = "{{ route('api.delete.user', ['userId' => ':userId']) }}";
 
-        try {
-            const response = await axios.get('{{ route('api.index.user') }}', {
-                headers: {
-                    'Authorization': `Bearer ${sessionStorage.getItem('auth_token')}`
-                }
-            });
+            try {
+                const response = await axios.get('{{ route('api.index.user') }}', {
+                    headers: {
+                        'Authorization': `Bearer ${sessionStorage.getItem('auth_token')}`
+                    }
+                });
 
-            // Access the table defined globally
-            const table = $("#employeeTable").DataTable();
+                // Access the table defined globally
+                const table = $("#employeeTable").DataTable();
 
-            table.clear();
+                table.clear();
 
-            response.data.data.forEach(employee => {
-                const updateUrl = updateUserBaseUrl.replace(':userId', employee.user_id);
-                const deleteUrl = deleteUserBaseUrl.replace(':userId', employee.user_id);
-                const showEmployeeUrl = showEmployeeBaseUrl.replace(':userId', employee.user_id);
+                response.data.data.forEach(employee => {
+                    const updateUrl = updateUserBaseUrl.replace(':userId', employee.user_id);
+                    const deleteUrl = deleteUserBaseUrl.replace(':userId', employee.user_id);
+                    const showEmployeeUrl = showEmployeeBaseUrl.replace(':userId', employee.user_id);
 
-                table.row.add([
-                    employee.user_nip || 'N/A',
-                    `<a href="${showEmployeeUrl}">${employee.user_first_name} ${employee.user_last_name}</a>`,
-                    employee.user_work_unit || 'N/A',
-                    employee.user_job_titles || 'N/A',
-                    employee.user_work_period || 'N/A',
-                    `
+                    table.row.add([
+                        employee.user_nip || 'N/A',
+                        `<a href="${showEmployeeUrl}">${employee.user_first_name} ${employee.user_last_name}</a>`,
+                        employee.user_work_unit || 'N/A',
+                        employee.user_job_titles || 'N/A',
+                        employee.user_work_period || 'N/A',
+                        `
                     <a href="${updateUrl}" class="btn btn-primary btn-sm" title="Edit">
                         <i class="fas fa-edit"></i>
                     </a>
@@ -103,71 +103,72 @@
                         <i class="fas fa-trash"></i>
                     </button>
                     `
-                ]).draw();
-            });
+                    ]).draw();
+                });
 
-        } catch (error) {
-            Swal.fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: 'Failed to fetch employee data!',
-            });
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Oops...',
+                    text: 'Failed to fetch employee data!',
+                });
 
-            console.error('Failed to fetch employees:', error.response?.data?.message || error.message);
-        }
-    }
-
-    async function deleteEmployee(deleteUrl) {
-        Swal.fire({
-            title: 'Are you sure?',
-            text: "This action cannot be undone!",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, delete it!'
-        }).then(async (result) => {
-            if (result.isConfirmed) {
-                try {
-                    await axios.delete(deleteUrl, {
-                        headers: {
-                            'Authorization': `Bearer ${sessionStorage.getItem('auth_token')}`
-                        }
-                    });
-
-                    Swal.fire(
-                        'Deleted!',
-                        'The employee has been deleted.',
-                        'success'
-                    );
-
-                    // Refresh the table after deletion
-                    fetchEmployees();
-
-                } catch (error) {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Oops...',
-                        text: 'Failed to delete employee!',
-                    });
-
-                    console.error('Failed to delete employee:', error.response?.data?.message || error.message);
-                }
+                console.error('Failed to fetch employees:', error.response?.data?.message || error.message);
             }
-        });
-    }
+        }
 
-    document.addEventListener("DOMContentLoaded", function() {
-        // Initialize DataTable
-        const table = $("#employeeTable").DataTable({
-            "responsive": true,
-            "lengthChange": false,
-            "autoWidth": false,
-            "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
-        });
+        async function deleteEmployee(deleteUrl) {
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "This action cannot be undone!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Yes, delete it!'
+            }).then(async (result) => {
+                if (result.isConfirmed) {
+                    try {
+                        await axios.delete(deleteUrl, {
+                            headers: {
+                                'Authorization': `Bearer ${sessionStorage.getItem('auth_token')}`
+                            }
+                        });
 
-        // Fetch employees on page load
-        fetchEmployees();
-    });
-</script>
+                        Swal.fire(
+                            'Deleted!',
+                            'The employee has been deleted.',
+                            'success'
+                        );
+
+                        // Refresh the table after deletion
+                        fetchEmployees();
+
+                    } catch (error) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Oops...',
+                            text: 'Failed to delete employee!',
+                        });
+
+                        console.error('Failed to delete employee:', error.response?.data?.message || error
+                            .message);
+                    }
+                }
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            // Initialize DataTable
+            const table = $("#employeeTable").DataTable({
+                "responsive": true,
+                "lengthChange": false,
+                "autoWidth": false,
+                "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
+            });
+
+            // Fetch employees on page load
+            fetchEmployees();
+        });
+    </script>
 @endpush

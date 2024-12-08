@@ -647,7 +647,7 @@
             }
 
             try {
-                const response = await axios.get('/api/user', {
+                const response = await axios.get('{{ route('user.get-user-data') }}', {
                     headers: {
                         'Authorization': `Bearer ${token}`, // Pass the token here
                         'Accept': 'application/json',

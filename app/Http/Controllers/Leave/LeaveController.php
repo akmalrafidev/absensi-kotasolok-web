@@ -20,7 +20,7 @@ class LeaveController extends Controller
      */
     public function index()
     {
-        //
+        return view('leave.index', ['title' => "List Cuti Pegawai"]);
     }
 
     /**
@@ -159,6 +159,26 @@ class LeaveController extends Controller
                 'message' => $e->getMessage()
             ], 500);
         }
+    }
+
+
+    public function leaveHistory(): JsonResponse
+    {
+        try {
+            // Fetch attendance records with related user data
+            $leaveHistory = LeaveHistory::with('user')->get();
+
+            return response()->json([
+                'status' => 'success',
+                'data' => $leaveHistory
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 500);
+        }
+
     }
 
     /**
