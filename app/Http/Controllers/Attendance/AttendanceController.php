@@ -24,7 +24,7 @@ class AttendanceController extends Controller
      */
     public function index()
     {
-        //
+        return view('attendance.index', ['title' => "List Presensi Pegawai"]);
     }
 
     /**
@@ -149,6 +149,26 @@ class AttendanceController extends Controller
                 'message' => $e->getMessage(),
             ], 500);
         }
+    }
+
+
+    public function attendanceHistory(AttendanceHistoryRequest $request): JsonResponse
+    {
+        try {
+            // Fetch attendance records with related user data
+            $attendanceHistory = Attendance::with('user')->get();
+
+            return response()->json([
+                'status' => 'success',
+                'data' => $attendanceHistory
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 500);
+        }
+
     }
 
     public function userAttendanceHistory(AttendanceHistoryRequest $request): JsonResponse

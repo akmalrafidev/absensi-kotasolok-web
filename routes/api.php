@@ -56,17 +56,26 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/attendance', [AttendanceController::class, "store"]);
     Route::post('/attendance-with-interference', [AttendanceController::class, "attendanceWithInterference"]);
     Route::post('/attendance/{attendanceId}/approve', [AttendanceController::class, 'approveLateAttendance']);
-    Route::get('/attendance-history', [AttendanceController::class, "userAttendanceHistory"]);
+    Route::get('/user-attendance-history', [AttendanceController::class, "userAttendanceHistory"])->name('api.user-attendance-history');
+    Route::get('/attendance-history', [AttendanceController::class, "attendanceHistory"])->name('api.attendance-history');
 
     // Leave
-    Route::get('/leave/history', [LeaveController::class, "show"]);
-    Route::post('/leave/request', [LeaveController::class, "store"]);
-    Route::post('/leave/{leaveId}/acceptance', [LeaveController::class, "leaveSubmissionAcceptance"]);
+    Route::prefix('/leave')->group(function () {
+        Route::get('/user-history', [LeaveController::class, "show"])->name('api.user-leave-history');
+        Route::get('/history', [LeaveController::class, "leaveHistory"])->name('api.leave-history');
+        Route::post('/request', [LeaveController::class, "store"]);
+        Route::post('/{leaveId}/acceptance', [LeaveController::class, "leaveSubmissionAcceptance"]);
+    });
 });
 
 // api.php (Protect the route with Sanctum middleware)
 Route::middleware('auth:sanctum')->group(function () {
     // dd($request->user()->jobTitle->job_title_role);
+    Route::get('/user/get-user-data', function (Request $request) {
+
+        return response()->json(['data' => $request->user()]);
+    })->name('user.get-user-data');
+
     Route::get('/user/get-user-role', function (Request $request) {
 
         return response()->json(['data' => $request->user()->jobTitle]);

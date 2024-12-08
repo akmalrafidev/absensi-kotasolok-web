@@ -49,7 +49,7 @@
 
                 {{-- ADMIN SECTION --}}
 
-                <div id="admin-menu" style="display: none">
+                <div id="admin-section" style="display: none">
                     <li class="nav-item">
                         <a href="{{ route('employee.list') }}" class="nav-link">
                             <i class="nav-icon fas fa-users"></i>
@@ -59,13 +59,59 @@
                             </p>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a href="{{ route('attendance.list') }}" class="nav-link">
+                            <i class="nav-icon fas fa-users"></i>
+                            <p>
+                                Presensi
+                                <span class="badge badge-info right">2</span>
+                            </p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('leave.list') }}" class="nav-link">
+                            <i class="nav-icon fas fa-users"></i>
+                            <p>
+                                Cuti
+                                <span class="badge badge-info right">2</span>
+                            </p>
+                        </a>
+                    </li>
                 </div>
+
                 {{-- END OF ADMIN SECTION --}}
 
 
                 {{-- HEAD OF DEPARTMENT SECTION --}}
 
-                <div id="head-of-department-menu" style="display: none">
+                <div id="head-of-department-section" style="display: none">
+                    <li class="nav-item">
+                        <a href="{{ route('employee.list') }}" class="nav-link">
+                            <i class="nav-icon fas fa-users"></i>
+                            <p>
+                                Pegawai
+                                <span class="badge badge-info right">2</span>
+                            </p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('employee.list') }}" class="nav-link">
+                            <i class="nav-icon fas fa-users"></i>
+                            <p>
+                                Absensi
+                                <span class="badge badge-info right">2</span>
+                            </p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('employee.list') }}" class="nav-link">
+                            <i class="nav-icon fas fa-users"></i>
+                            <p>
+                                Cuti
+                                <span class="badge badge-info right">2</span>
+                            </p>
+                        </a>
+                    </li>
                 </div>
 
                 {{-- END OF HEAD OF DEPARTMENT SECTION --}}
@@ -73,7 +119,7 @@
 
                 {{-- SECRETARY SECTION --}}
 
-                <div id="secretary-menu" style="display: none">
+                <div id="secretary-section" style="display: none">
                 </div>
 
                 {{-- END OF SECRETARY SECTION --}}
@@ -81,7 +127,7 @@
 
                 {{-- HEAD OF UNIT SECTION --}}
 
-                <div id="head-of-unit-menu" style="display: none">
+                <div id="head-of-unit-section" style="display: none">
                 </div>
 
                 {{-- END OF HEAD OF UNIT SECTION --}}
@@ -89,7 +135,7 @@
 
                 {{-- EMPLOYEE SECTION --}}
 
-                <div id="employee-menu" style="display: none">
+                <div id="employee-section" style="display: none">
                 </div>
 
                 {{-- END OF EMPLOYEE SECTION --}}
@@ -121,11 +167,11 @@
 
                     // Map job titles to menu element IDs
                     const menuMapping = {
-                        'Admin': 'admin-menu',
-                        'Head of Department': 'head-of-department-menu',
-                        'Secretary': 'secretary-menu',
-                        'Head of Unit': 'head-of-unit-menu',
-                        'Employee': 'employee-menu'
+                        'Admin': 'admin-section',
+                        'Head of Department': 'head-of-department-section',
+                        'Secretary': 'secretary-section',
+                        'Head of Unit': 'head-of-unit-section',
+                        'Employee': 'employee-section'
                     };
 
                     // Show the corresponding menu block

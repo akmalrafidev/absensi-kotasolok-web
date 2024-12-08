@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\Attendance\AttendanceController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordManagementController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Leave\LeaveController;
 use App\Http\Controllers\User\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -42,6 +44,22 @@ Route::prefix('employee')->group(function () {
     Route::get('/show/{userId}', [UserController::class, 'showEmployee'])->name('employee.show');
     Route::get('/create', [UserController::class, 'create'])->name('employee.create');
     Route::get('/edit/{userId}', [UserController::class, 'edit'])->name('employee.edit');
+});
+
+// Presence Management
+Route::prefix('attendance')->group(function () {
+    Route::get('/list', [AttendanceController::class, 'index'])->name('attendance.list');
+    Route::get('/show/{userId}', [UserController::class, 'showEmployee'])->name('attendance.show');
+    Route::get('/create', [UserController::class, 'create'])->name('attendance.create');
+    Route::get('/edit/{userId}', [UserController::class, 'edit'])->name('attendance.edit');
+});
+
+// Presence Management
+Route::prefix('leave')->group(function () {
+    Route::get('/list', [LeaveController::class, 'index'])->name('leave.list');
+    Route::get('/show/{userId}', [UserController::class, 'showEmployee'])->name('leave.show');
+    Route::get('/create', [UserController::class, 'create'])->name('leave.create');
+    Route::get('/edit/{userId}', [UserController::class, 'edit'])->name('leave.edit');
 });
 
 
