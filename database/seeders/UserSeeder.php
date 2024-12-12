@@ -36,7 +36,7 @@ class UserSeeder extends Seeder
         // Kadin
         DB::table('users')->insert([
             "office_id" => 1,
-            "user_nip" => rand(10000000, 999999999),
+            "user_nip" => 141101,
             "user_password" => Hash::make("kadin123"),
             "user_first_name" => "Heppy",
             "user_last_name" => "Dharmawan",
@@ -52,8 +52,8 @@ class UserSeeder extends Seeder
         // Sekretaris
         DB::table('users')->insert([
             "office_id" => 1,
-            "user_nip" => rand(10000000, 999999999),
-            "user_password" => Hash::make("sekreataris123"),
+            "user_nip" => 123456789,
+            "user_password" => Hash::make("sekre123"),
             "user_first_name" => "Andre",
             "user_last_name" => "Reshiop",
             "email" => "andre@gmail.com",
@@ -65,11 +65,11 @@ class UserSeeder extends Seeder
             "user_is_on_leave" => false
         ]);
 
-        // Kabid 1
+        // Kabid Bidang Tata Kelola, E-government, dan Statistika
         DB::table('users')->insert([
             "office_id" => 1,
-            "user_nip" => rand(10000000, 999999999),
-            "user_password" => Hash::make("hanifah123"),
+            "user_nip" => 2011521025,
+            "user_password" => Hash::make("kabid123"),
             "user_first_name" => "Hanifah",
             "user_last_name" => "Aniasta",
             "email" => "hanifahanista@gmail.com",
@@ -81,7 +81,7 @@ class UserSeeder extends Seeder
             "user_is_on_leave" => false
         ]);
 
-        // Kabid 2
+        // Kabid Bidang Informatika dan Persandian
         DB::table('users')->insert([
             "office_id" => 1,
             "user_nip" => 2011521026,
@@ -97,10 +97,10 @@ class UserSeeder extends Seeder
             "user_is_on_leave" => false
         ]);
 
-        // Kabid 3
+        // Kabid Bidang Informasi dan Komunikasi Publik
         DB::table('users')->insert([
             "office_id" => 1,
-            "user_nip" => rand(10000000, 999999999),
+            "user_nip" => 2011521024,
             "user_password" => Hash::make("kabid123"),
             "user_first_name" => "Tiara",
             "user_last_name" => "Andini",
