@@ -32,7 +32,7 @@
                                 <dl class="row">
                                     <dt class="col-sm-4">Foto Pegawai</dt>
                                     <dd class="col-sm-8">
-                                        <img class="img-fluid" src="{{ url($employee->user_photo_url) }}"
+                                        <img class="img-fluid" src="{{ asset('storage/' . $employee->user_photo_url) }}"
                                             alt="Foto pegawai..." style="max-height: 300px; object-fit: contain;">
                                     </dd>
                                     <dt class="col-sm-4">Nomor Identitas Pegawai</dt>

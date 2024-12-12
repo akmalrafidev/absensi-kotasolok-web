@@ -165,7 +165,8 @@
                                                     <label>Masa Aktif Kerja</label>
                                                     <div class="input-group date" id="user_work_period"
                                                         data-target-input="nearest">
-                                                        <input type="text" class="form-control datetimepicker-input"
+                                                        <input type="text" name="user_work_period"
+                                                            class="form-control datetimepicker-input"
                                                             data-target="#user_work_period" />
                                                         <div class="input-group-append" data-target="#user_work_period"
                                                             data-toggle="datetimepicker">
@@ -174,6 +175,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
+
                                             </div>
                                         </div>
 
@@ -205,11 +207,30 @@
     <script src="{{ asset('plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js') }}"></script>
     <script>
         $(function() {
-            //Date picker
+            // Initialize DateTimePicker
             $('#user_work_period').datetimepicker({
-                format: 'MM/DD/YYYY'
+                format: 'DD/MM/YYYY', // Set date format to DD/MM/YYYY
+                maxDate: moment(), // Disable future dates
+                icons: {
+                    time: 'far fa-clock',
+                    date: 'far fa-calendar',
+                    up: 'fas fa-chevron-up',
+                    down: 'fas fa-chevron-down',
+                    previous: 'fas fa-chevron-left',
+                    next: 'fas fa-chevron-right',
+                    today: 'far fa-calendar-check',
+                    clear: 'fas fa-trash-alt',
+                    close: 'fas fa-times'
+                }
             });
-        })
+
+            // Synchronize input value on date change
+            $('#user_work_period').on("change.datetimepicker", function(e) {
+                const selectedDate = e.date ? e.date.format('DD/MM/YYYY') : ''; // Handle clearing of date
+                $(this).find("input").val(selectedDate);
+            });
+        });
+
 
         $(document).ready(function() {
             const token = sessionStorage.getItem('auth_token');
@@ -275,6 +296,9 @@
 
                 const token = sessionStorage.getItem('auth_token');
                 const formData = new FormData(e.target);
+
+                console.log('formData', formData.get("user_work_period")) // null
+                console.log('formData', formData.get("user_nip")) // not null
 
                 try {
                     const response = await axios.post("{{ route('api.create.user') }}", formData, {

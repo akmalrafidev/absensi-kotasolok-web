@@ -188,7 +188,8 @@ class UserController extends Controller
             $photoPath = null;
             if ($request->hasFile('user_photo_url')) {
                 $photo = $request->file('user_photo_url');
-                $photoPath = $photo->store('public/photos'); // Store in 'photos' folder
+                // Store in 'public/photos' folder
+                $photoPath = $photo->store('photos', 'public'); // Only the 'photos/' folder structure will be returned
             }
 
             // Create new user

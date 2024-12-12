@@ -92,7 +92,7 @@
 
                                                 <div class="form-group">
                                                     <label for="password">Password</label>
-                                                    <input required type="password" name="user_password" class="form-control"
+                                                    <input type="password" name="user_password" class="form-control"
                                                         autocomplete="off" id="user_password" placeholder=".......">
                                                 </div>
                                             </div>
@@ -113,7 +113,7 @@
                                                     <label for="exampleInputFile">Foto Pegawai (.jpg, .png)</label>
                                                     <div class="input-group">
                                                         <div class="custom-file">
-                                                            <input required type="file" name="user_photo_url"
+                                                            <input type="file" name="user_photo_url"
                                                                 class="custom-file-input" id="exampleInputFile">
                                                             <label class="custom-file-label" for="exampleInputFile">Pilih
                                                                 file...</label>
