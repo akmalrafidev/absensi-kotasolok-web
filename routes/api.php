@@ -64,7 +64,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/user-history', [LeaveController::class, "show"])->name('api.user-leave-history');
         Route::get('/history', [LeaveController::class, "leaveHistory"])->name('api.leave-history');
         Route::post('/request', [LeaveController::class, "store"]);
-        Route::post('/{leaveId}/acceptance', [LeaveController::class, "leaveSubmissionAcceptance"]);
+        Route::post('/{leaveId}/acceptance', [LeaveController::class, "leaveSubmissionAcceptance"])->name('api.leave-history.acceptance');
     });
 });
 

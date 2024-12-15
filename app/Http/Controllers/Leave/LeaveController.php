@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Leave;
 
 use App\Http\Controllers\Controller;
+use App\Models\Attendance;
 use App\Models\LeaveHistory;
 use App\Models\User;
 use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -178,7 +180,6 @@ class LeaveController extends Controller
                 'message' => $e->getMessage()
             ], 500);
         }
-
     }
 
     /**
@@ -187,9 +188,10 @@ class LeaveController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function edit($id)
+    public function edit($leaveId)
     {
-        //
+        $leaveData = LeaveHistory::where('leave_history_id', $leaveId)->with(['user'])->first();
+        return view('leave.show', ['leaveData' => $leaveData, 'title' => "Peninjauan Cuti"]);
     }
 
     /**
@@ -214,10 +216,8 @@ class LeaveController extends Controller
     {
         //
     }
-
     public function leaveSubmissionAcceptance(Request $request, $leaveId)
     {
-
         $user = auth()->user(); // Get the logged-in user
         $leave = LeaveHistory::where("leave_history_id", $leaveId)->firstOrFail(); // Find the leave request
 
@@ -239,17 +239,64 @@ class LeaveController extends Controller
             'leave_history_approved_by' => $user->user_id, // Log approver's ID
         ]);
 
+        // Populate attendance table if leave is approved
+        if ($request->leave_history_status === 'Approved') {
+            $this->populateAttendanceWithLeave($leave);
+        }
+
         return response()->json([
             'message' => 'Leave request ' . strtolower($request->leave_history_status) . ' successfully.',
             'leave' => $leave,
         ]);
     }
 
+    /**
+     * Populate attendance table for approved leave dates.
+     *
+     * @param LeaveHistory $leave
+     * @return void
+     */
+    private function populateAttendanceWithLeave(LeaveHistory $leave)
+    {
+        // Get the start and end dates of the leave
+        $startDate = Carbon::parse($leave->leave_history_from);
+        $endDate = Carbon::parse($leave->leave_history_to);
+
+        // Generate the period between start and end dates
+        $period = CarbonPeriod::create($startDate, $endDate);
+
+        foreach ($period as $date) {
+            // Skip weekends (Saturday and Sunday)
+            if ($date->isWeekend()) {
+                continue;
+            }
+
+            // Check if attendance already exists for this date
+            $existingAttendance = Attendance::where('user_id', $leave->user_id)
+                ->whereDate('attendance_entry_time', $date)
+                ->first();
+
+            if (!$existingAttendance) {
+                // Create a new attendance record
+                Attendance::create([
+                    'user_id' => $leave->user_id,
+                    'leave_history_id' => $leave->leave_history_id,
+                    'attendance_entry_status' => 'Leave',
+                    'attendance_exit_status' => 'Leave',
+                    'attendance_entry_time' => $date->startOfDay(), // Set to the start of the day
+                    'attendance_exit_time' => $date->endOfDay(),   // Set to the end of the day
+                    'attendance_entry_description' => 'Leave approved',
+                    'attendance_exit_description' => 'Leave approved',
+                ]);
+            }
+        }
+    }
+
     private function canApprove(User $approver, LeaveHistory $leave): bool
     {
-        $approverJobLevel = $approver->jobTitle?->job_role_level; // Use null-safe operator
+        $approverJobLevel = $approver->jobTitle?->job_title_level; // Use null-safe operator
         $leaveRequester = $leave->user; // The user requesting the leave
-        $leaveRequesterJobLevel = $leaveRequester->jobTitle?->job_role_level;
+        $leaveRequesterJobLevel = $leaveRequester->jobTitle?->job_title_level;
 
         if (is_null($approverJobLevel) || is_null($leaveRequesterJobLevel)) {
             return false; // Deny approval if either user has no job title

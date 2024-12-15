@@ -6,12 +6,12 @@
             <div class="container-fluid">
                 <div class="row mb-2">
                     <div class="col-sm-6">
-                        <h1 class="m-0">Detail Data Pegawai</h1>
+                        <h1 class="m-0">Detail Data Cuti Pegawai</h1>
                     </div>
                     <div class="col-sm-6">
                         <ol class="breadcrumb float-sm-right">
                             <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-                            <li class="breadcrumb-item active">Detail Data Pegawai</li>
+                            <li class="breadcrumb-item active">Detail Data Cuti Pegawai</li>
                         </ol>
                     </div>
                 </div>
@@ -24,35 +24,61 @@
                     <section class="col-lg-12 connectedSortable">
                         <div class="card">
                             <div class="card-header">
-                                <h3 class="card-title">Data Detail dari <span
-                                        style="font-weight: bold">{{ $employee->user_first_name }}
-                                        {{ $employee->user_last_name }}</span></h3>
+                                <h3 class="card-title">Data Cuti Detail dari <span
+                                        style="font-weight: bold">{{ $leaveData->user->user_first_name }}
+                                        {{ $leaveData->user->user_last_name }}</span></h3>
                             </div>
                             <div class="card-body">
                                 <dl class="row">
-                                    <dt class="col-sm-4">Foto Pegawai</dt>
-                                    <dd class="col-sm-8">
-                                        <img class="img-fluid" src="{{ url($employee->user_photo_url) }}"
-                                            alt="Foto pegawai..." style="max-height: 300px; object-fit: contain;">
-                                    </dd>
                                     <dt class="col-sm-4">Nomor Identitas Pegawai</dt>
-                                    <dd class="col-sm-8">{{ $employee->user_nip }}</dd>
+                                    <dd class="col-sm-8">{{ $leaveData->user->user_nip }}</dd>
                                     <dt class="col-sm-4">Nama Lengkap</dt>
-                                    <dd class="col-sm-8">{{ $employee->user_first_name }}
-                                        {{ $employee->user_last_name }}</dd>
-                                    {{-- <dd class="col-sm-8 offset-sm-4">Donec id elit non mi porta gravida at eget metus.</dd> --}}
-                                    <dt class="col-sm-4">Email</dt>
-                                    <dd class="col-sm-8">{{ $employee->email }}</dd>
-                                    <dt class="col-sm-4">Nomor Telepon</dt>
-                                    <dd class="col-sm-8">{{ $employee->user_phone_number }}</dd>
-                                    <dt class="col-sm-4">Unit Kerja</dt>
-                                    <dd class="col-sm-8">{{ $employee->workUnits->work_unit_name }}
-                                    <dt class="col-sm-4">Bagian</dt>
-                                    <dd class="col-sm-8">{{ $employee->jobTitle->job_title_name }}
-                                    <dt class="col-sm-4">Periode Bekerja</dt>
-                                    <dd class="col-sm-8">{{ $workPeriod }}
+                                    <dd class="col-sm-8">{{ $leaveData->user->user_first_name }}
+                                        {{ $leaveData->user->user_last_name }}</dd>
+                                    <dt class="col-sm-4">Tanggal Mulai</dt>
+                                    <dd class="col-sm-8">{{ $leaveData->leave_history_from }}</dd>
+                                    <dt class="col-sm-4">Tanggal Akhir</dt>
+                                    <dd class="col-sm-8">{{ $leaveData->leave_history_to }}</dd>
+                                    <dt class="col-sm-4">Jenis Cuti</dt>
+                                    <dd class="col-sm-8">Cuti {{ $leaveData->leave_history_type }}</dd>
+                                    <dt class="col-sm-4">Deskripsi Pengajuan Cuti</dt>
+                                    <dd class="col-sm-8">{{ $leaveData->leave_history_description }}</dd>
+                                    <dt class="col-sm-4">Alamat selama Cuti</dt>
+                                    <dd class="col-sm-8">{{ $leaveData->leave_history_address }}</dd>
+                                    <dt class="col-sm-4">Nomor yang Bisa Dihubungi selama Cuti</dt>
+                                    <dd class="col-sm-8">{{ $leaveData->leave_history_phone }}</dd>
+                                    <dt class="col-sm-4">Status Pengajuan Cuti</dt>
+                                    <dd class="col-sm-8">{{ $leaveData->leave_history_status }}</dd>
+                                    <dt class="col-sm-4">Cuti Diterima oleh</dt>
+                                    <dd class="col-sm-8">{{ isset($leaveData->user)
+                                        ? $leaveData->user->user_first_name . ' ' . $leaveData->user->user_last_name . ' (' . $leaveData->user->user_nip . ')'
+                                        : 'Belum Ada Data'
+                                    }}
+
                                     </dd>
                                 </dl>
+                                <section class="mt-5"></section>
+                                <hr>
+                                <form method="POST" id="leave_acceptance_form">
+                                    @csrf
+
+                                    <input type="hidden" name="leave_history_id" value="{{ $leaveData->leave_history_id }}">
+
+                                    <div class="col-sm-6">
+                                        <div class="form-group">
+                                            <label for="kedinasan">Pilih Keputusan untuk Pengajuan Cuti</label>
+                                            <select class="custom-select rounded-0" name="leave_history_status"
+                                                id="leave_history_status">
+                                                <option selected disabled>-- Pilih Keputusan --</option>
+                                                <option value="Rejected" {{ $leaveData->leave_history_id === "Rejected" ? 'selected' : '' }}>Tolak Pengajuan</option>
+                                                <option value="Approved" {{ $leaveData->leave_history_id === "Approved" ? 'selected' : '' }}>Terima Pengajuan</option>
+                                            </select>
+                                        </div>
+                                        <div class="card-footer">
+                                            <button type="submit" class="btn btn-primary">Submit</button>
+                                        </div>
+                                    </div>
+                                </form>
                             </div>
                         </div>
                     </section>
@@ -63,4 +89,53 @@
 @endsection
 
 @push('scripts')
+    <script>
+        document.getElementById('leave_acceptance_form').addEventListener('submit', async (e) => {
+            e.preventDefault(); // Prevent the default form submission behavior.
+
+            const token = sessionStorage.getItem('auth_token');
+            const formData = new FormData(e.target);
+
+            // Retrieve the user_id from the form input
+            const leaveId = formData.get('leave_history_id'); // Assumes an input with name="user_id"
+
+            // Replace :leaveId in the URL with the actual user ID
+            const updateUserLeaveBaseUrl = "{{ route('api.leave-history.acceptance', ['leaveId' => ':leaveId']) }}";
+            const updateUserLeaveUrl = updateUserLeaveBaseUrl.replace(':leaveId', leaveId);
+
+            try {
+                // Send the PUT request to the updated URL
+                const response = await axios.post(updateUserLeaveUrl, formData, {
+                    headers: {
+                        Authorization: 'Bearer ' + token,
+                    },
+                });
+
+                Swal.fire({
+                    title: 'Success!',
+                    text: response.data.message,
+                    icon: 'success',
+                    confirmButtonText: 'Go to Dashboard',
+                }).then(() => {
+                    window.location.href = "/leave/list";
+                });
+
+            } catch (error) {
+                console.log('error', error);
+
+                // Extract and format the error messages
+                const errorMessages = error.response?.data?.errors?.map(err => err.message).join(
+                    '\n') || 'An error occurred.';
+
+                // Show the errors using SweetAlert
+                Swal.fire({
+                    title: 'Error!',
+                    text: errorMessages, // Display the concatenated error messages
+                    icon: 'error',
+                    confirmButtonText: 'Try Again',
+                });
+            }
+
+        });
+    </script>
 @endpush

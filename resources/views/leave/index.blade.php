@@ -29,7 +29,7 @@
                             <div class="card-body">
                                 <div class="col-sm-2">
                                 </div>
-                                <table id="attendanceTable" class="table table-bordered table-striped">
+                                <table id="leaveTable" class="table table-bordered table-striped">
                                     <thead>
                                         <tr>
                                             <th>NIP</th>
@@ -38,6 +38,7 @@
                                             <th>Akhir Cuti</th>
                                             <th>Kategori Cuti</th>
                                             <th>Status</th>
+                                            <th>Aksi</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -51,6 +52,7 @@
                                             <th>Akhir Cuti</th>
                                             <th>Kategori Cuti</th>
                                             <th>Status</th>
+                                            <th>Aksi</th>
                                         </tr>
                                     </tfoot>
                                 </table>
@@ -63,12 +65,12 @@
     </div>
 @endsection
 
+
+
 @push('scripts')
     <script>
         async function fetchLeaveHistoryData() {
-            // const updateUserBaseUrl = "{{ route('employee.edit', ['userId' => ':userId']) }}";
-            // const showEmployeeBaseUrl = "{{ route('employee.show', ['userId' => ':userId']) }}";
-            // const deleteUserBaseUrl = "{{ route('api.delete.user', ['userId' => ':userId']) }}";
+            const showEmployeeLeaveBaseUrl = "{{ route('leave.edit', ['leaveId' => ':leaveId']) }}";
 
             try {
                 const response = await axios.get('{{ route('api.leave-history') }}', {
@@ -78,25 +80,29 @@
                 });
 
                 // Access the table defined globally
-                const table = $("#attendanceTable").DataTable();
+                const table = $("#leaveTable").DataTable();
 
                 table.clear();
 
-                response.data.data.forEach(attendance => {
-                    // const updateUrl = updateUserBaseUrl.replace(':userId', employee.user_id);
-                    // const deleteUrl = deleteUserBaseUrl.replace(':userId', employee.user_id);
-                    // const showEmployeeUrl = showEmployeeBaseUrl.replace(':userId', employee.user_id);
+                response.data.data.forEach(leave => {
+                    const showLeaveEmployeeUrl = showEmployeeLeaveBaseUrl.replace(':leaveId', leave.leave_history_id);
 
                     // ${'#'}
                     table.row.add([
-                        attendance.user.user_nip || 'N/A',
-                        `<a href="#">${attendance.user.user_first_name} ${attendance.user.user_last_name}</a>`,
-                        attendance.leave_history_from || 'N/A',
-                        attendance.leave_history_to || 'N/A',
-                        attendance.leave_history_type || 'N/A',
-                        attendance.leave_history_status || 'N/A',
+                        leave.user.user_nip || 'N/A',
+                        `${leave.user.user_first_name} ${leave.user.user_last_name}`,
+                        leave.leave_history_from || 'N/A',
+                        leave.leave_history_to || 'N/A',
+                        leave.leave_history_type || 'N/A',
+                        leave.leave_history_status || 'N/A',
                         `
-                    `
+                        <a href="${showLeaveEmployeeUrl}" class ="btn btn-primary btn-block">
+                        <i class = "fa fa-bell">
+                        </i> Lihat Detail
+                        </a>
+                        `,
+                        `
+                                            `
                     ]).draw();
                 });
 
@@ -113,7 +119,7 @@
 
         document.addEventListener("DOMContentLoaded", function() {
             // Initialize DataTable
-            const table = $("#attendanceTable").DataTable({
+            const table = $("#leaveTable").DataTable({
                 "responsive": true,
                 "lengthChange": false,
                 "autoWidth": false,
