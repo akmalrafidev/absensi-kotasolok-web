@@ -57,9 +57,9 @@ Route::prefix('attendance')->group(function () {
 // Presence Management
 Route::prefix('leave')->group(function () {
     Route::get('/list', [LeaveController::class, 'index'])->name('leave.list');
-    Route::get('/show/{userId}', [UserController::class, 'showEmployee'])->name('leave.show');
+    Route::get('/show/{leaveId}', [LeaveController::class, 'edit'])->name('leave.edit');
     Route::get('/create', [UserController::class, 'create'])->name('leave.create');
-    Route::get('/edit/{userId}', [UserController::class, 'edit'])->name('leave.edit');
+    // Route::get('/edit/{userId}', [UserController::class, 'edit'])->name('leave.edit');
 });
 
 
