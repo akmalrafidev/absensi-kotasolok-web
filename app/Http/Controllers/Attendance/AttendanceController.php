@@ -215,9 +215,11 @@ class AttendanceController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function edit($id)
+    public function edit($attendanceId)
     {
-        //
+        $attendanceData = Attendance::where('attendance_id', $attendanceId)->with(['user'])->firstOrFail();
+
+        return view('attendance.show', ['attendanceData' => $attendanceData, 'title'=> "Update Data Presensi"]);
     }
 
     /**

@@ -6,12 +6,12 @@
             <div class="container-fluid">
                 <div class="row mb-2">
                     <div class="col-sm-6">
-                        <h1 class="m-0">Edit Data Pegawai</h1>
+                        <h1 class="m-0">Edit Data Presensi Pegawai</h1>
                     </div>
                     <div class="col-sm-6">
                         <ol class="breadcrumb float-sm-right">
                             <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-                            <li class="breadcrumb-item active">Edit Data Pegawai</li>
+                            <li class="breadcrumb-item active">Edit Data Presensi Pegawai</li>
                         </ol>
                     </div>
                 </div>
