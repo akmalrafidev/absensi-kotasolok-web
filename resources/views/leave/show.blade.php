@@ -124,8 +124,9 @@
                 console.log('error', error);
 
                 // Extract and format the error messages
-                const errorMessages = error.response?.data?.errors?.map(err => err.message).join(
-                    '\n') || 'An error occurred.';
+                // const errorMessages = error.response?.data?.errors?.map(err => err.message).join(
+                //     '\n') || 'An error occurred.';
+                const errorMessages = error.response?.data?.error || 'An error occurred.';
 
                 // Show the errors using SweetAlert
                 Swal.fire({

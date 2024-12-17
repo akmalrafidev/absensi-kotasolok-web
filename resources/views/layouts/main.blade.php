@@ -43,6 +43,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 
+
     <!-- Theme style -->
     <link rel="stylesheet" href="{{ asset('dist/css/adminlte.min.css') }}">
 
@@ -264,6 +265,9 @@
     <!-- AdminLTE dashboard demo (This is only for demo purposes) -->
     {{-- <script src="dist/js/pages/dashboard.js"></script> --}}
 
+    <script src="{{ asset('js/roleGuard.js') }}" defer></script>
+
+
     {{-- DataTable --}}
     <script src="{{ asset('plugins/datatables/jquery.dataTables.min.js') }}"></script>
     <script src="{{ asset('plugins/datatables-bs4/js/dataTables.bootstrap4.min.js') }}"></script>
@@ -289,6 +293,13 @@
 
     <!-- AdminLTE App -->
     <script src="{{ asset('dist/js/adminlte.js') }}"></script>
+    <script src="{{ asset('js/roleGuard.js') }}"></script>
+
+    <script>
+        // Pass Blade routes to JS
+        window.loginRoute = @json(route('login'));
+        window.dashboardRoute = @json(route('dashboard'));
+    </script>
 
     {{-- // Stack used scripts from its children --}}
     @stack('scripts')
