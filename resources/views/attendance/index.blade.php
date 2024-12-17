@@ -66,9 +66,8 @@
 @push('scripts')
     <script>
         async function fetchAttendanceData() {
-            const updateUserBaseUrl = "{{ route('employee.edit', ['userId' => ':userId']) }}";
-            const showEmployeeBaseUrl = "{{ route('employee.show', ['userId' => ':userId']) }}";
-            const deleteUserBaseUrl = "{{ route('api.delete.user', ['userId' => ':userId']) }}";
+            const updateEmployeeAttendanceBaseUrl =
+                "{{ route('attendance.edit', ['attendanceId' => ':attendanceId']) }}";
 
             try {
                 const response = await axios.get('{{ route('api.attendance-history') }}', {
@@ -83,17 +82,19 @@
                 table.clear();
 
                 response.data.data.forEach(attendance => {
-                    // const updateUrl = updateUserBaseUrl.replace(':userId', employee.user_id);
-                    // const deleteUrl = deleteUserBaseUrl.replace(':userId', employee.user_id);
-                    // const showEmployeeUrl = showEmployeeBaseUrl.replace(':userId', employee.user_id);
+                    const updateAttendanceData = updateEmployeeAttendanceBaseUrl.replace(':attendanceId',
+                        attendance.attendance_id);
 
                     // ${'#'}
                     table.row.add([
                         attendance.user.user_nip || 'N/A',
-                        `<a href="#">${attendance.user.user_first_name} ${attendance.user.user_last_name}</a>`,
+                        `<a href="${updateAttendanceData}">${attendance.user.user_first_name} ${attendance.user.user_last_name}</a>`,
                         attendance.attendance_entry_time || 'N/A',
                         attendance.attendance_exit_time || 'N/A',
-                        attendance.attendance_entry_status || 'N/A',
+                        `${attendance.attendance_entry_status === 'On Hold' ?
+    '<a href="' + updateAttendanceData+ '">' + attendance.attendance_entry_status + ' - <i class="fas fa-edit"></i> Tinjau Presensi </a>' :
+    (attendance.attendance_entry_status || 'N/A')}`,
+
                         attendance.attendance_exit_status || 'N/A',
                         `
                     `

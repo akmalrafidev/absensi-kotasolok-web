@@ -59,7 +59,31 @@
                             </p>
                         </a>
                     </li>
+
                     <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="nav-icon far fa-envelope"></i>
+                            <p>
+                                Presensi
+                                <i class="fas fa-angle-left right"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a href="{{ route('attendance.list') }}" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>Seluruh Presensi</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ route('attendance.list') }}" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>Presensi Terkendala</p>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    {{-- <li class="nav-item">
                         <a href="{{ route('attendance.list') }}" class="nav-link">
                             <i class="nav-icon fas fa-users"></i>
                             <p>
@@ -67,7 +91,7 @@
                                 <span class="badge badge-info right">2</span>
                             </p>
                         </a>
-                    </li>
+                    </li> --}}
                     <li class="nav-item">
                         <a href="{{ route('leave.list') }}" class="nav-link">
                             <i class="nav-icon fas fa-users"></i>
@@ -94,11 +118,35 @@
                             </p>
                         </a>
                     </li>
+
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="nav-icon far fa-envelope"></i>
+                            <p>
+                                Presensi
+                                <i class="fas fa-angle-left right"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a href="../mailbox/mailbox.html" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>Seluruh Presensi</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../mailbox/compose.html" class="nav-link">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>Presensi Terkendala</p>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
                     <li class="nav-item">
                         <a href="{{ route('employee.list') }}" class="nav-link">
                             <i class="nav-icon fas fa-users"></i>
                             <p>
-                                Absensi
+                                Presensi
                                 <span class="badge badge-info right">2</span>
                             </p>
                         </a>
