@@ -39,6 +39,9 @@ Route::post('reset-password', [PasswordManagementController::class, 'reset'])->n
 
 Route::middleware('auth:sanctum')->group(function () {
 
+    // Logout
+    Route::get('/logout', [LoginController::class, "logout"])->name('api.logout');
+
     // User Management
     Route::get('/user', [UserController::class, "show"]);
     Route::post("/user/register", [RegisterController::class, "store"]);
