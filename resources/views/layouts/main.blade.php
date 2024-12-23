@@ -282,6 +282,9 @@
     <script src="{{ asset('plugins/datatables-buttons/js/buttons.print.min.js') }}"></script>
     <script src="{{ asset('plugins/datatables-buttons/js/buttons.colVis.min.js') }}"></script>
 
+    {{-- QR Code --}}>
+    <script src="{{ asset('plugins/qrcode/qrcode.min.js') }}"></script>
+
 
     <!-- Tempusdominus Bootstrap 4 -->
     <!-- InputMask -->

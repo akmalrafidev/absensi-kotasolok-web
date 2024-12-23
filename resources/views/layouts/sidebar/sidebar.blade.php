@@ -261,7 +261,7 @@
                         </ul>
                     </li>
                     <li class="nav-item">
-                        <a href="{{ route('employee.list') }}" class="nav-link">
+                        <a href="{{ route('attendance.list') }}" class="nav-link">
                             <i class="nav-icon fas fa-users"></i>
                             <p>
                                 Presensi
@@ -270,7 +270,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="{{ route('employee.list') }}" class="nav-link">
+                        <a href="{{ route('leave.list') }}" class="nav-link">
                             <i class="nav-icon fas fa-users"></i>
                             <p>
                                 Cuti
@@ -297,13 +297,13 @@
                         </a>
                         <ul class="nav nav-treeview">
                             <li class="nav-item">
-                                <a href="../mailbox/mailbox.html" class="nav-link">
+                                <a href="{{ route('attendance.list') }}" class="nav-link">
                                     <i class="far fa-circle nav-icon"></i>
                                     <p>Seluruh Presensi</p>
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a href="../mailbox/compose.html" class="nav-link">
+                                <a href="{{ route('attendance.list') }}" class="nav-link">
                                     <i class="far fa-circle nav-icon"></i>
                                     <p>Presensi Terkendala</p>
                                 </a>

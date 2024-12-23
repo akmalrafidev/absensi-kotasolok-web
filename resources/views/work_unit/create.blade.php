@@ -212,6 +212,8 @@
         })
 
         $(document).ready(function() {
+            restrictAccess(['Employee', 'Head of Unit']);
+
             const token = sessionStorage.getItem('auth_token');
 
             const jobTitleSelect = $('#user_job_title');

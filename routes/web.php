@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordManagementController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Leave\LeaveController;
+use App\Http\Controllers\QrCodeController;
 use App\Http\Controllers\User\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -60,6 +61,12 @@ Route::prefix('leave')->group(function () {
     Route::get('/show/{leaveId}', [LeaveController::class, 'edit'])->name('leave.edit');
     Route::get('/create', [UserController::class, 'create'])->name('leave.create');
     // Route::get('/edit/{userId}', [UserController::class, 'edit'])->name('leave.edit');
+});
+
+// QR Code Management
+Route::prefix('qr-code')->group(function () {
+    Route::get('/generator', [QrCodeController::class, 'index'])->name('qr-code.list');
+    // Route::get('/generate-code', [QrCodeController::class, 'generateQrCode'])->name('qr-code.generate');
 });
 
 
