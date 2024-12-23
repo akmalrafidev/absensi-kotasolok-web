@@ -205,12 +205,8 @@
     <script src="{{ asset('plugins/inputmask/jquery.inputmask.min.js') }}"></script>
     <!-- Tempusdominus Bootstrap 4 -->
     <script src="{{ asset('plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js') }}"></script>
-    <script src="{{ asset('js/roleGuard.js') }}"></script>
 
     <script>
-
-        restrictAccess(['Employee', 'Head of Unit']);
-
         $(function() {
             // Initialize DateTimePicker
             $('#user_work_period').datetimepicker({
@@ -238,6 +234,8 @@
 
 
         $(document).ready(function() {
+
+            restrictAccess(['Employee', 'Head of Unit']);
             const token = sessionStorage.getItem('auth_token');
 
             const jobTitleSelect = $('#user_job_title');

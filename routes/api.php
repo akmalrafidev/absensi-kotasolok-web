@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordManagementController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Leave\LeaveController;
+use App\Http\Controllers\QrCodeController;
 use App\Http\Controllers\User\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -61,6 +62,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/attendance/{attendanceId}/approve', [AttendanceController::class, 'approveLateAttendance'])->name('api.attendance-approval-with-interference');
     Route::get('/user-attendance-history', [AttendanceController::class, "userAttendanceHistory"])->name('api.user-attendance-history');
     Route::get('/attendance-history', [AttendanceController::class, "attendanceHistory"])->name('api.attendance-history');
+
+    Route::post('/generate-qr-code', [QrCodeController::class, 'generateQrCode'])->name('api.qr-code.generate');
 
     // Leave
     Route::prefix('/leave')->group(function () {
