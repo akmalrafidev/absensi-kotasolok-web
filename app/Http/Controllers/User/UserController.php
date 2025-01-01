@@ -267,6 +267,7 @@ class UserController extends Controller
 
         $employee = User::findOrFail($userId);
         $workPeriod = $employee->workPeriod();
+        // dd($employee->attendances);
         // dd($employee);
         return view('user.show', ['employee' => $employee, 'workPeriod' => $workPeriod, 'title' => $employee->user_first_name]);
     }

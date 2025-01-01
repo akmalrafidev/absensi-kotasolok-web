@@ -27,6 +27,11 @@ class AttendanceController extends Controller
         return view('attendance.index', ['title' => "List Presensi Pegawai"]);
     }
 
+    public function indexWithInterfere()
+    {
+        return view('attendance.index', ['title' => "List Presensi Pegawai"]);
+    }
+
     /**
      * Show the form for creating a new resource.
      *
@@ -220,6 +225,24 @@ class AttendanceController extends Controller
         $attendanceData = Attendance::where('attendance_id', $attendanceId)->with(['user'])->firstOrFail();
 
         return view('attendance.show', ['attendanceData' => $attendanceData, 'title'=> "Update Data Presensi"]);
+    }
+
+    public function attendanceHistoryById($attendanceId): JsonResponse {
+        try {
+            $user = Auth::user();
+            $attendanceHistoryById = $user->attendances()->with([
+                'user'
+            ])->where('attendance_id', $attendanceId)->first();
+            return response()->json([
+                'status' => 'success',
+                'data' => $attendanceHistoryById
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 500);
+        }
     }
 
     /**

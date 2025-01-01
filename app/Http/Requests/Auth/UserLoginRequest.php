@@ -24,7 +24,7 @@ class UserLoginRequest extends FormRequest
     public function rules()
     {
         return [
-            'user_nip' => 'required|string|exists:users,user_nip',
+            'user_nip' => 'required|string',
             'user_password' => 'required|string',
         ];
     }

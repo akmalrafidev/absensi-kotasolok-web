@@ -50,6 +50,7 @@ Route::prefix('employee')->group(function () {
 // Presence Management
 Route::prefix('attendance')->group(function () {
     Route::get('/list', [AttendanceController::class, 'index'])->name('attendance.list');
+    Route::get('/list-interference', [AttendanceController::class, 'indexWithInterfere'])->name('attendance.list');
     Route::get('/show/{attendanceId}', [UserController::class, 'showEmployee'])->name('attendance.show');
     Route::get('/create', [UserController::class, 'create'])->name('attendance.create');
     Route::get('/edit/{attendanceId}', [AttendanceController::class, 'edit'])->name('attendance.edit');

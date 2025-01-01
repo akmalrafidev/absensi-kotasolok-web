@@ -23,8 +23,8 @@
         <!-- Main content -->
         <section class="content">
             <div class="container-fluid">
-                <div class="row">
-                    <div class="col-sm-6 justify-content-center">
+                <div class="row justify-content-center">
+                    <div class="col-sm-6">
                         <div class="card">
                             <div class="card-header">
                                 <h3 class="card-title">
@@ -62,6 +62,8 @@
             $(document).ready(function() {
                 const token = sessionStorage.getItem('auth_token');
 
+                restrictAccess(['Employee', 'Head of Unit', 'Head of Department', 'Secretary']);
+
                 async function generateQrCode() {
                     try {
                         const response = await axios.post(
@@ -80,9 +82,11 @@
 
                         if (status === 'success') {
                             Swal.fire({
-                                title: 'Success!',
+                                title: 'QR Code Baru!',
                                 text: message,
                                 icon: 'success',
+                                timer: 1500,
+                                timerProgressBar: true,
                                 confirmButtonText: 'OK',
                             });
 
