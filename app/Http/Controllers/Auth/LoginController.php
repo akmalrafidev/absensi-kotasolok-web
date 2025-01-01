@@ -39,6 +39,7 @@ class LoginController extends Controller
      */
     public function store(UserLoginRequest $request): JsonResponse
     {
+
         $user = User::where('user_nip', $request->user_nip)->first();
 
         if (!$user || !Hash::check($request->user_password, $user->user_password)) {

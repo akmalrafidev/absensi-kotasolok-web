@@ -75,12 +75,12 @@
                                     <p>Seluruh Presensi</p>
                                 </a>
                             </li>
-                            <li class="nav-item">
+                            {{-- <li class="nav-item">
                                 <a href="{{ route('attendance.list') }}" class="nav-link">
                                     <i class="far fa-circle nav-icon"></i>
                                     <p>Presensi Terkendala</p>
                                 </a>
-                            </li>
+                            </li> --}}
                         </ul>
                     </li>
                     {{-- <li class="nav-item">
@@ -129,17 +129,17 @@
                         </a>
                         <ul class="nav nav-treeview">
                             <li class="nav-item">
-                                <a href="../mailbox/mailbox.html" class="nav-link">
+                                <a href="{{ route('attendance.list') }}" class="nav-link">
                                     <i class="far fa-circle nav-icon"></i>
                                     <p>Seluruh Presensi</p>
                                 </a>
                             </li>
-                            <li class="nav-item">
+                            {{-- <li class="nav-item">
                                 <a href="../mailbox/compose.html" class="nav-link">
                                     <i class="far fa-circle nav-icon"></i>
                                     <p>Presensi Terkendala</p>
                                 </a>
-                            </li>
+                            </li> --}}
                         </ul>
                     </li>
                     <li class="nav-item">
@@ -188,7 +188,7 @@
                         </a>
                         <ul class="nav nav-treeview">
                             <li class="nav-item">
-                                <a href="../mailbox/mailbox.html" class="nav-link">
+                                <a href="{{ route('attendance.list') }}" class="nav-link">
                                     <i class="far fa-circle nav-icon"></i>
                                     <p>Seluruh Presensi</p>
                                 </a>
@@ -205,13 +205,13 @@
                         <a href="{{ route('employee.list') }}" class="nav-link">
                             <i class="nav-icon fas fa-users"></i>
                             <p>
-                                Presensi
+                                Pegawai
                                 <span class="badge badge-info right">2</span>
                             </p>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="{{ route('employee.list') }}" class="nav-link">
+                        <a href="{{ route('leave.list') }}" class="nav-link">
                             <i class="nav-icon fas fa-users"></i>
                             <p>
                                 Cuti
@@ -247,27 +247,18 @@
                         </a>
                         <ul class="nav nav-treeview">
                             <li class="nav-item">
-                                <a href="../mailbox/mailbox.html" class="nav-link">
+                                <a href="{{ route('attendance.list') }}" class="nav-link">
                                     <i class="far fa-circle nav-icon"></i>
                                     <p>Seluruh Presensi</p>
                                 </a>
                             </li>
-                            <li class="nav-item">
+                            {{-- <li class="nav-item">
                                 <a href="../mailbox/compose.html" class="nav-link">
                                     <i class="far fa-circle nav-icon"></i>
                                     <p>Presensi Terkendala</p>
                                 </a>
-                            </li>
+                            </li> --}}
                         </ul>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('attendance.list') }}" class="nav-link">
-                            <i class="nav-icon fas fa-users"></i>
-                            <p>
-                                Presensi
-                                <span class="badge badge-info right">2</span>
-                            </p>
-                        </a>
                     </li>
                     <li class="nav-item">
                         <a href="{{ route('leave.list') }}" class="nav-link">
@@ -300,12 +291,6 @@
                                 <a href="{{ route('attendance.list') }}" class="nav-link">
                                     <i class="far fa-circle nav-icon"></i>
                                     <p>Seluruh Presensi</p>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="{{ route('attendance.list') }}" class="nav-link">
-                                    <i class="far fa-circle nav-icon"></i>
-                                    <p>Presensi Terkendala</p>
                                 </a>
                             </li>
                         </ul>
@@ -391,60 +376,65 @@
 
             const logoutLink = document.getElementById("logout-link");
 
-logoutLink.addEventListener("click", function (e) {
-    e.preventDefault(); // Prevent the default link behavior
+            logoutLink.addEventListener("click", function(e) {
+                e.preventDefault(); // Prevent the default link behavior
 
-    Swal.fire({
-        title: 'Are you sure?',
-        text: "You will be logged out of your session.",
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes, log me out!',
-        cancelButtonText: 'Cancel'
-    }).then(async (result) => {
-        if (result.isConfirmed) {
-            const token = sessionStorage.getItem('auth_token'); // Assuming you store the token here
-            if (!token) {
                 Swal.fire({
-                    icon: 'error',
-                    title: 'Oops...',
-                    text: 'No active session found!',
-                });
-                return;
-            }
+                    title: 'Are you sure?',
+                    text: "You will be logged out of your session.",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Yes, log me out!',
+                    cancelButtonText: 'Cancel'
+                }).then(async (result) => {
+                    if (result.isConfirmed) {
+                        const token = sessionStorage.getItem(
+                        'auth_token'); // Assuming you store the token here
+                        if (!token) {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Oops...',
+                                text: 'No active session found!',
+                            });
+                            return;
+                        }
 
-            try {
-                const response = await axios.get('{{ route('api.logout') }}', {
-                    headers: {
-                        'Authorization': `Bearer ${token}`
+                        try {
+                            const response = await axios.get('{{ route('api.logout') }}', {
+                                headers: {
+                                    'Authorization': `Bearer ${token}`
+                                }
+                            });
+
+                            // Logout success
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Success!',
+                                text: response.data
+                                .message, // Logged out successfully
+                                timer: 2000,
+                                timerProgressBar: true,
+                                showConfirmButton: false
+                            }).then(() => {
+                                sessionStorage.removeItem(
+                                'auth_token'); // Remove the token
+                                window.location.href =
+                                "{{ url('/') }}"; // Redirect to the default URL
+                            });
+                        } catch (error) {
+                            // Handle error
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error!',
+                                text: error.response?.data?.message ||
+                                    'Failed to logout. Please try again.',
+                            });
+                        }
                     }
                 });
-
-                // Logout success
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Success!',
-                    text: response.data.message, // Logged out successfully
-                    timer: 2000,
-                    timerProgressBar: true,
-                    showConfirmButton: false
-                }).then(() => {
-                    sessionStorage.removeItem('auth_token'); // Remove the token
-                    window.location.href = "{{ url('/') }}"; // Redirect to the default URL
-                });
-            } catch (error) {
-                // Handle error
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Error!',
-                    text: error.response?.data?.message || 'Failed to logout. Please try again.',
-                });
-            }
-        }
-    });
-});
+            });
         });
     </script>
 </aside>

@@ -1,5 +1,7 @@
 <?php
 
+
+use App\Http\Middleware\ValidateTokenMiddleware;
 use App\Http\Controllers\Attendance\AttendanceController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordManagementController;
@@ -62,6 +64,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/attendance/{attendanceId}/approve', [AttendanceController::class, 'approveLateAttendance'])->name('api.attendance-approval-with-interference');
     Route::get('/user-attendance-history', [AttendanceController::class, "userAttendanceHistory"])->name('api.user-attendance-history');
     Route::get('/attendance-history', [AttendanceController::class, "attendanceHistory"])->name('api.attendance-history');
+    Route::get('/attendance-history-by-id/{attendanceId}', [AttendanceController::class, "attendanceHistoryById"])->name('api.attendance-history-by-id');
 
     Route::post('/generate-qr-code', [QrCodeController::class, 'generateQrCode'])->name('api.qr-code.generate');
 
@@ -86,4 +89,21 @@ Route::middleware('auth:sanctum')->group(function () {
 
         return response()->json(['data' => $request->user()->jobTitle]);
     })->name('user.get-user-role');
+});
+
+// Route::middleware([ValidateTokenMiddleware::class])->group(function () {
+//     Route::get('/validate-token', function () {
+//         return response()->json(['message' => 'Token is valid.']);
+//     });
+
+//     // Add other protected routes here
+//     Route::get('/user', [UserController::class, 'show']);
+// });
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/validate-token', function () {
+        return response()->json(['message' => 'Token is valid.']);
+    });
+
+    Route::get('/user', [UserController::class, 'show']);
 });

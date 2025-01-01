@@ -53,6 +53,38 @@
                                     <dd class="col-sm-8">{{ $workPeriod }}
                                     </dd>
                                 </dl>
+                                <hr>
+                                <h3>Riwayat Presensi</h3>
+                                <table id="userAttendanceTable" class="table table-bordered table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Jam Masuk</th>
+                                            <th>Jam Keluar</th>
+                                            <th>Status Jam Masuk</th>
+                                            <th>Status Jam Keluar</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Rows will be populated dynamically -->
+
+                                        @foreach ($employee->attendances as $attendance)
+                                            <tr>
+                                                <td>{{ $attendance->attendance_entry_time }}</td>
+                                                <td>{{ $attendance->attendance_exit_time ?? 'Belum ada data' }}</td>
+                                                <td>{{ $attendance->attendance_entry_status }}</td>
+                                                <td>{{ $attendance->attendance_exit_status ?? 'Belum ada data' }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <th>Jam Masuk</th>
+                                            <th>Jam Keluar</th>
+                                            <th>Status Jam Masuk</th>
+                                            <th>Status Jam Keluar</th>
+                                        </tr>
+                                    </tfoot>
+                                </table>
                             </div>
                         </div>
                     </section>
@@ -63,4 +95,15 @@
 @endsection
 
 @push('scripts')
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Initialize DataTable
+            const table = $("#userAttendanceTable").DataTable({
+                "responsive": true,
+                "lengthChange": false,
+                "autoWidth": false,
+                "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
+            });
+        });
+    </script>
 @endpush
