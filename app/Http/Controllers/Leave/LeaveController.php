@@ -163,6 +163,29 @@ class LeaveController extends Controller
         }
     }
 
+    public function showForMobile(): JsonResponse
+    {
+
+        try {
+            $user = Auth::user();
+
+            $leaveHistories = $user->leaves()->get();
+
+            // Return the response with attendance history
+            return response()->json([
+                'status' => 'success',
+                'leave_data' => [
+                    'leave_histories' => $leaveHistories,
+                ]
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
 
     public function leaveHistory(): JsonResponse
     {
