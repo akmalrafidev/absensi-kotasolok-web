@@ -272,6 +272,34 @@ class UserController extends Controller
         return view('user.show', ['employee' => $employee, 'workPeriod' => $workPeriod, 'title' => $employee->user_first_name]);
     }
 
+    public function showUserSpecific()
+    {
+
+        try {
+            $user = Auth::user()->with(['workUnits', 'jobTitle'])->first();
+
+            // dd($user);
+            $workPeriod = $user->workPeriod();
+            // $attendanceHistoryById = $user->attendances()->with([
+            //     'user'
+            // ])->where('attendance_id', $attendanceId)->first();
+            return response()->json([
+                'status' => 'success',
+                'data' => $user,
+                'user_work_period_parsed'=> $workPeriod
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 500);
+        }
+
+        // dd($employee->attendances);
+        // dd($employee);
+        // return view('user.show', ['employee' => $employee, 'workPeriod' => $workPeriod, 'title' => $employee->user_first_name]);
+    }
+
     /**
      * Show the form for editing the specified resource.
      *

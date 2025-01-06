@@ -71,6 +71,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Leave
     Route::prefix('/leave')->group(function () {
         Route::get('/user-history', [LeaveController::class, "show"])->name('api.user-leave-history');
+        Route::get('/user-history-mobile', [LeaveController::class, "showForMobile"])->name('api.user-leave-history-mobile');
         Route::get('/history', [LeaveController::class, "leaveHistory"])->name('api.leave-history');
         Route::post('/request', [LeaveController::class, "store"]);
         Route::post('/{leaveId}/acceptance', [LeaveController::class, "leaveSubmissionAcceptance"])->name('api.leave-history.acceptance');
@@ -84,6 +85,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
         return response()->json(['data' => $request->user()]);
     })->name('user.get-user-data');
+
+
+    Route::get('/user/by-token', [UserController::class, "showUserSpecific"]);
 
     Route::get('/user/get-user-role', function (Request $request) {
 
