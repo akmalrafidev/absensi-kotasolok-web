@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| API Routes
+| API Routes - for android real device - php artisan serve --host=0.0.0.0 --port=8000
 |--------------------------------------------------------------------------
 |
 | Here is where you can register API routes for your application. These
@@ -65,6 +65,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user-attendance-history', [AttendanceController::class, "userAttendanceHistory"])->name('api.user-attendance-history');
     Route::get('/attendance-history', [AttendanceController::class, "attendanceHistory"])->name('api.attendance-history');
     Route::get('/attendance-history-by-id/{attendanceId}', [AttendanceController::class, "attendanceHistoryById"])->name('api.attendance-history-by-id');
+    Route::get('/attendance/get-attendance-today', [AttendanceController::class, "showAttendanceForToday"])->name('api.attendance-today');
+    Route::post('/attendance/check-out', [AttendanceController::class, "checkOut"]);
 
     Route::post('/generate-qr-code', [QrCodeController::class, 'generateQrCode'])->name('api.qr-code.generate');
 

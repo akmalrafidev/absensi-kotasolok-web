@@ -46,7 +46,8 @@ class LoginController extends Controller
             return response()->json([
                 "errors" => [
                     'status' => 'Error',
-                    'message' => 'Invalid credentials.'
+                    // 'message' => 'Invalid credentials.'
+                    'message' => 'NIP atau Password tidak sesuai. Silahkan coba lagi.'
                 ]
             ], 401);
         }

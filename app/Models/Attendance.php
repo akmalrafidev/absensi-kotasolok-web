@@ -5,6 +5,7 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
 class Attendance extends Model
 {
@@ -34,4 +35,12 @@ class Attendance extends Model
 
         return Carbon::parse($datetime)->format('H:i'); // Format as hour:minute (24-hour format)
     }
+
+     // Format attendance_exit_time for JSON serialization
+     protected function attendanceExitTime(): Attribute
+     {
+         return Attribute::make(
+             get: fn ($value) => $value ? \Carbon\Carbon::parse($value)->format('Y-m-d H:i:s') : null
+         );
+     }
 }
