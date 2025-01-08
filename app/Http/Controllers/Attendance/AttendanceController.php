@@ -9,6 +9,7 @@ use App\Http\Requests\Attendance\AttendanceWithInterferenceRequest;
 use App\Models\Attendance;
 use App\Models\QrCode;
 use App\Models\User;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Http\JsonResponse;
@@ -32,6 +33,30 @@ class AttendanceController extends Controller
         return view('attendance.index', ['title' => "List Presensi Pegawai"]);
     }
 
+    public function showAttendanceForToday()
+    {
+        try {
+            $user = Auth::user();
+            // $currentDate = Carbon::now()->format('d-m-Y');
+
+            // dd($currentDate);
+
+            $attendanceHistoryById = $user->attendances()->with([
+                'user'
+            ])->whereDate('created_at', date('Y-m-d'))->first();
+
+            return response()->json([
+                'status' => 'success',
+                'today_attendance_data' => $attendanceHistoryById
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
     /**
      * Show the form for creating a new resource.
      *
@@ -53,6 +78,10 @@ class AttendanceController extends Controller
     public function store(AttendanceRequest $request): JsonResponse
     {
         try {
+
+            $user = Auth::user()->user_id;
+            // dd($user);
+
             $qrCodeSession = $request->qr_code_unique_id;
             $currentDateTime = $request->input('attendance_time') ?
                 \Carbon\Carbon::parse($request->input('attendance_time')) : now();
@@ -81,12 +110,13 @@ class AttendanceController extends Controller
                 $entryStatus = 'On Time';
             }
 
+
             // Create attendance record
             $attendance = Attendance::create([
-                'user_id' => $request->user_id,
+                'user_id' => $user,
                 'qr_code_id' => $getQrCodeId->qr_code_id,
                 'leave_history_id' => $request->leave_history_id ?? null,
-                'attendance_entry_status' => $entryStatus, // Set status dynamically
+                'attendance_entry_status' => $entryStatus ?? $request->attendance_entry_status, // Set status dynamically
                 'attendance_exit_status' => $request->attendance_exit_status,
                 'attendance_entry_description' => $request->attendance_entry_description ?? null,
                 'attendance_exit_description' => $request->attendance_exit_description ?? null,
@@ -98,12 +128,13 @@ class AttendanceController extends Controller
                 'attendance_entry_long_record' => $request->attendance_entry_long_record ?? null,
                 'attendance_exit_long_record' => $request->attendance_exit_long_record ?? null,
                 'attendance_file_evidence' => $request->attendance_file_evidence ?? null,
-                'attendance_approved_by' => $request->attendance_approved_by ?? null,
+                'attendance_approved_by' => $request->attendance_approved_by ?? "Automatically Approved by System",
                 'attendance_encrypted_device_id' => $request->attendance_encrypted_device_id ?? null,
             ]);
 
             return response()->json([
                 'status' => 201,
+                'message' => "Successfully create attendance data!",
                 'data' => $attendance,
             ], 201);
         } catch (Exception $e) {
@@ -112,6 +143,72 @@ class AttendanceController extends Controller
             ], 400);
         }
     }
+
+
+    public function checkOut(Request $request): JsonResponse
+    {
+        try {
+            $user = Auth::user()->user_id;
+
+            // Get the current date
+            $currentDate = now()->toDateString();
+
+            // Find today's attendance record for the user
+            $attendance = Attendance::where('user_id', $user)
+                ->whereDate('attendance_entry_time', $currentDate)
+                ->first();
+
+            if (!$attendance) {
+                return response()->json(['message' => 'Attendance record not found for today.'], 404);
+            }
+
+            // Parse and validate the exit time
+            if (!$request->has('attendance_exit_time')) {
+                return response()->json(['message' => 'Attendance exit time is required.'], 400);
+            }
+
+            try {
+                $currentDateTime = \Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $request->attendance_exit_time);
+            } catch (\Exception $e) {
+                return response()->json(['message' => 'Invalid attendance exit time format. Please use "Y-m-d H:i:s".'], 400);
+            }
+
+            // Office time boundaries
+            $officeStartTime = \Carbon\Carbon::createFromFormat('H:i', env('OFFICE_START_TIME', '06:30'));
+            $officeEndTime = \Carbon\Carbon::createFromFormat('H:i', env('OFFICE_END_TIME', '17:30'));
+
+            // Calculate the exit status
+            $exitStatus = 'Invalid'; // Default status
+
+            if ($currentDateTime->greaterThanOrEqualTo($officeEndTime)) {
+                $exitStatus = 'On Time'; // User checked out on or after office end time
+            } elseif ($currentDateTime->lessThan($officeEndTime) && $currentDateTime->greaterThan($officeStartTime)) {
+                $exitStatus = 'Early Exit'; // User checked out before office end time
+            }
+
+            // Update the attendance record
+            $attendance->update([
+                'attendance_exit_time' => $currentDateTime,
+                'attendance_exit_lat_record' => $request->attendance_exit_lat_record ?? null,
+                'attendance_exit_long_record' => $request->attendance_exit_long_record ?? null,
+                'attendance_exit_status' => $exitStatus,
+                'attendance_exit_description' => $request->attendance_exit_description ?? null,
+                'attendance_logbook_rating' => $request->attendance_logbook_rating ?? null,
+                'attendance_logbook_description' => $request->attendance_logbook_description ?? null,
+            ]);
+
+            return response()->json([
+                'status' => 200,
+                'message' => 'Successfully updated checkout data!',
+                'data' => $attendance,
+            ], 200);
+        } catch (Exception $e) {
+            return response()->json([
+                'error' => $e->getMessage(),
+            ], 400);
+        }
+    }
+
 
 
     /**
@@ -173,7 +270,6 @@ class AttendanceController extends Controller
                 'message' => $e->getMessage()
             ], 500);
         }
-
     }
 
     public function userAttendanceHistory(AttendanceHistoryRequest $request): JsonResponse
@@ -224,10 +320,11 @@ class AttendanceController extends Controller
     {
         $attendanceData = Attendance::where('attendance_id', $attendanceId)->with(['user'])->firstOrFail();
 
-        return view('attendance.show', ['attendanceData' => $attendanceData, 'title'=> "Update Data Presensi"]);
+        return view('attendance.show', ['attendanceData' => $attendanceData, 'title' => "Update Data Presensi"]);
     }
 
-    public function attendanceHistoryById($attendanceId): JsonResponse {
+    public function attendanceHistoryById($attendanceId): JsonResponse
+    {
         try {
             $user = Auth::user();
             $attendanceHistoryById = $user->attendances()->with([

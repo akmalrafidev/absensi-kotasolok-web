@@ -25,10 +25,10 @@ class AttendanceRequest extends FormRequest
     {
         return [
             'qr_code_unique_id' => "string|nullable",
-            'user_id' => 'required|string',
+            // 'user_id' => 'required|string',
             'qr_code_id' => 'string|nullable',
             'leave_history_id' => 'string|nullable',
-            'attendance_entry_status' => 'required|string',
+            'attendance_entry_status' => 'string|nullable',
             'attendance_exit_status' => 'nullable|string',
             'attendance_entry_description' => 'string|nullable',
             'attendance_exit_description' => 'string|nullable',
@@ -48,7 +48,7 @@ class AttendanceRequest extends FormRequest
     public function messages()
     {
         return [
-            'user_id.required' => 'NIP harus diisi dan tidak boleh kosong.',
+            // 'user_id.required' => 'Identitas pengguna diperlukan!',
             // 'user_email.required' => 'Email harus diisi dan tidak boleh kosong.',
             // 'user_nip.unique' => 'NIP sudah terdaftar pada akun pegawai lain. Pastikan data yang dimasukkan telah benar.',
             // 'user_email.unique' => 'Email sudah terdaftar pada akun pegawai lain. Pastikan data yang dimasukkan telah benar.',
