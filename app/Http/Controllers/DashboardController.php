@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Attendance;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -42,9 +43,33 @@ class DashboardController extends Controller
     //     return redirect()->route('login')->with('error', 'Please log in first.');
     // }
 
-    public function index(Request $request) {
-        return view('dashboard.index', ['title' => "Dashboard"]);
-    }
+    public function index(Request $request)
+{
+    // Get today's date
+    $today = now()->toDateString();
+
+    // Count the data for today's attendance
+    $todayAttendanceCount = Attendance::whereDate('attendance_entry_time', $today)->count();
+
+    // Count how many have 'Leave' in attendance_entry_status
+    $leaveCount = Attendance::where('attendance_entry_status', 'Leave')->count();
+
+    // Count how many have 'Late' in attendance_entry_status
+    $lateCount = Attendance::where('attendance_entry_status', 'Late')->count();
+
+    // Count how many have 'Early Exit' in attendance_exit_status
+    $earlyExitCount = Attendance::where('attendance_exit_status', 'Early Exit')->count();
+
+    // Pass counts to the view
+    return view('dashboard.index', [
+        'title' => "Dashboard",
+        'todayAttendanceCount' => $todayAttendanceCount,
+        'leaveCount' => $leaveCount,
+        'lateCount' => $lateCount,
+        'earlyExitCount' => $earlyExitCount,
+    ]);
+}
+
 
 
     /**
