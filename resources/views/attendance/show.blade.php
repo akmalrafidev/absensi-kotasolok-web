@@ -47,7 +47,7 @@
                                         {{ $attendanceData->attendance_entry_status }}
                                     <dt class="col-sm-4">Bukti Keterlambatan/Dinas di Luar Kantor</dt>
                                     <dd class="col-sm-8">
-                                        <a target="_blank" href="{{ asset('storage/attendance_files/' . $attendanceData->attendance_file_evidence) }}">Lihat di sini</a>
+                                        <a target="_blank" href="{{ asset('storage/' . $attendanceData->attendance_file_evidence) }}">Lihat di sini</a>
                                     </dd>
                                 </dl>
 

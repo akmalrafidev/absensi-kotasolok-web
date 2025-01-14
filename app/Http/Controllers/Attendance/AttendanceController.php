@@ -227,16 +227,18 @@ class AttendanceController extends Controller
                 $filePath = $request->file('attendance_file_evidence')->store('attendance_files', 'public');
             }
 
+            $user = Auth::user()->user_id;
+
             // Create attendance record
             $attendance = Attendance::create([
-                'user_id' => auth()->id(),
+                'user_id' => $user,
                 'attendance_entry_status' => "On Hold",
                 'attendance_entry_description' => $request->attendance_entry_description,
                 'attendance_entry_time' => $request->attendance_entry_time,
                 'attendance_entry_lat_record' => $request->attendance_entry_lat_record,
                 'attendance_entry_long_record' => $request->attendance_entry_long_record,
                 'attendance_file_evidence' => $filePath,
-                'attendance_approved_by' => $request->attendance_approved_by,
+                'attendance_approved_by' => $request->attendance_approved_by ?? null,
                 'attendance_encrypted_device_id' => $request->attendance_encrypted_device_id,
             ]);
 
