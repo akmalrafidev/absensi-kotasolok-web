@@ -56,7 +56,6 @@ Route::middleware('auth:sanctum')->group(function () {
     // AJAX for User Management
     Route::get('/get-job-titles/{workUnitId}', [UserController::class, 'getJobTitlesByWorkUnit'])->name('api.ajax.get-job-titles');
 
-
     // Attendance
     Route::post('/attendance/qrcode-check', [AttendanceController::class, "qrCodeValidation"]);
     Route::post('/attendance', [AttendanceController::class, "store"]);

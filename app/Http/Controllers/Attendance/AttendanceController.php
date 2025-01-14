@@ -259,8 +259,12 @@ class AttendanceController extends Controller
     public function attendanceHistory(AttendanceHistoryRequest $request): JsonResponse
     {
         try {
-            // Fetch attendance records with related user data
-            $attendanceHistory = Attendance::with('user')->get();
+            // Fetch attendance records with related user, job title, and work unit data
+            $attendanceHistory = Attendance::with([
+                'user', // Load user relationship
+                'user.jobTitle', // Load job title through user
+                'user.workUnits'  // Load work unit through user
+            ])->get();
 
             return response()->json([
                 'status' => 'success',
@@ -330,7 +334,7 @@ class AttendanceController extends Controller
         try {
             $user = Auth::user();
             $attendanceHistoryById = $user->attendances()->with([
-                'user'
+                'user',
             ])->where('attendance_id', $attendanceId)->first();
             return response()->json([
                 'status' => 'success',
