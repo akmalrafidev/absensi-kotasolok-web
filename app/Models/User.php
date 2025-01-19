@@ -65,6 +65,11 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
     ];
 
+    public function username()
+    {
+        return 'user_nip';
+    }
+
     public function attendances()
     {
         return $this->hasMany(Attendance::class, 'user_id', 'user_id');

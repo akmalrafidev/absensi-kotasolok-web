@@ -259,12 +259,17 @@ class AttendanceController extends Controller
     public function attendanceHistory(AttendanceHistoryRequest $request): JsonResponse
     {
         try {
+            $user = Auth::user();
+
+            // Get today's date
+            $today = now()->toDateString();
+
             // Fetch attendance records with related user, job title, and work unit data
             $attendanceHistory = Attendance::with([
                 'user', // Load user relationship
                 'user.jobTitle', // Load job title through user
                 'user.workUnits'  // Load work unit through user
-            ])->get();
+            ])->whereDate('attendance_entry_time', $today)->get();
 
             return response()->json([
                 'status' => 'success',

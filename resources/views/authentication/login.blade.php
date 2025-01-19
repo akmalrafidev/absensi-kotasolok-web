@@ -31,7 +31,9 @@
             <div class="card-body login-card-body">
                 <p class="login-box-msg">Sign in to start your session</p>
 
-                <form method="post" id="loginForm">
+                {{-- <form method="post" id="loginForm">
+                     --}}
+                <form method="POST" action="{{ route('login-process') }}">
                     @csrf
                     <div class="input-group mb-3">
                         <input type="text" name="user_nip" class="form-control"
@@ -80,13 +82,13 @@
 
 
                 <div id="responseMessage" style="display: none;"></div>
-
+{{--
                 <p class="mb-1">
                     <a href="forgot-password.html">I forgot my password</a>
-                </p>
-                <p class="mb-0">
+                </p> --}}
+                {{-- <p class="mb-0">
                     <a href="register.html" class="text-center">Register a new membership</a>
-                </p>
+                </p> --}}
             </div>
             <!-- /.login-card-body -->
         </div>
@@ -101,45 +103,6 @@
     <script src="../../dist/js/adminlte.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 
-    <script>
-        const token = sessionStorage.getItem('auth_token');
-        console.log('token', token)
-        document.getElementById('loginForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-
-            const formData = new FormData(e.target);
-
-            try {
-                const response = await axios.post('/api/login', {
-                    user_nip: formData.get('user_nip'),
-                    user_password: formData.get('user_password')
-                });
-
-                // SweetAlert success dialog
-                Swal.fire({
-                    title: 'Success!',
-                    text: response.data.message,
-                    icon: 'success',
-                    confirmButtonText: 'Go to Dashboard'
-                }).then(() => {
-                    // Save token and redirect
-                    sessionStorage.setItem('auth_token', response.data.data.access_token);
-                    window.location.href = "/dashboard";
-                });
-
-            } catch (error) {
-                const errorMessage = error.response?.data.errors?.message || 'An error occurred.';
-
-                // SweetAlert error dialog
-                Swal.fire({
-                    title: 'Error!',
-                    text: errorMessage,
-                    icon: 'error',
-                    confirmButtonText: 'Try Again'
-                });
-            }
-        });
-    </script>
 </body>
 
 </html>

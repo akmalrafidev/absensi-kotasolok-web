@@ -28,6 +28,13 @@
     <link rel="stylesheet" href="{{ asset('plugins/summernote/summernote-bs4.min.css') }}">
 
 
+    <style>
+        .new-row {
+            background-color: darkgray;
+            transition: background-color 0.5s ease-in-out;
+        }
+    </style>
+
 
     <!-- Tempusdominus Bootstrap 4 -->
     <link rel="stylesheet"

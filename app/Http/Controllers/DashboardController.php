@@ -43,34 +43,81 @@ class DashboardController extends Controller
     //     return redirect()->route('login')->with('error', 'Please log in first.');
     // }
 
+
     public function index(Request $request)
-{
-    // Get today's date
-    $today = now()->toDateString();
+    {
+        // Get the authenticated user and their role
+        $user = $request->user()->load(['leaves', 'jobTitle', 'workUnits']);
+        // $role = $user->role; // Assume there's a 'role' field in the User model
+        $role = $user->jobTitle ? $user->jobTitle->job_title_role : 'Undefined Role';
+        // dd($role);
 
-    // Count the data for today's attendance
-    $todayAttendanceCount = Attendance::whereDate('attendance_entry_time', $today)->count();
+        // Get today's date
+        $today = now()->toDateString();
 
-    // Count how many have 'Leave' in attendance_entry_status
-    $leaveCount = Attendance::where('attendance_entry_status', 'Leave')->count();
+        // Initialize counts
+        $todayAttendanceCount = 0;
+        $leaveCount = 0;
+        $lateCount = 0;
+        $earlyExitCount = 0;
 
-    // Count how many have 'Late' in attendance_entry_status
-    $lateCount = Attendance::where('attendance_entry_status', 'Late')->count();
+        // Filter data based on the user's role
+        if (in_array($role, ['Admin', 'Head of Department', 'Secretary'])) {
+            // No restrictions for these roles
+            $todayAttendanceCount = Attendance::whereDate('attendance_entry_time', $today)->count();
+            $leaveCount = Attendance::where('attendance_entry_status', 'Leave')->count();
+            $lateCount = Attendance::where('attendance_entry_status', 'Late')->count();
+            $earlyExitCount = Attendance::where('attendance_exit_status', 'Early Exit')->count();
+        } elseif ($role === 'Head of Unit') {
+            // Restrict to employees in the same unit
+            $todayAttendanceCount = Attendance::whereDate('attendance_entry_time', $today)
+                ->whereHas('user', function ($query) use ($user) {
+                    $query->where('user_work_unit', $user->user_work_unit);
+                })->count();
 
-    // Count how many have 'Early Exit' in attendance_exit_status
-    $earlyExitCount = Attendance::where('attendance_exit_status', 'Early Exit')->count();
+            $leaveCount = Attendance::where('attendance_entry_status', 'Leave')
+                ->whereHas('user', function ($query) use ($user) {
+                    $query->where('user_work_unit', $user->user_work_unit);
+                })->count();
 
-    // Pass counts to the view
-    return view('dashboard.index', [
-        'title' => "Dashboard",
-        'todayAttendanceCount' => $todayAttendanceCount,
-        'leaveCount' => $leaveCount,
-        'lateCount' => $lateCount,
-        'earlyExitCount' => $earlyExitCount,
-    ]);
-}
+            $lateCount = Attendance::where('attendance_entry_status', 'Late')
+                ->whereHas('user', function ($query) use ($user) {
+                    $query->where('user_work_unit', $user->user_work_unit);
+                })->count();
 
+            $earlyExitCount = Attendance::where('attendance_exit_status', 'Early Exit')
+                ->whereHas('user', function ($query) use ($user) {
+                    $query->where('user_work_unit', $user->user_work_unit);
+                })->count();
+        } elseif ($role === 'Employee') {
+            // Restrict to the current user
+            $todayAttendanceCount = Attendance::whereDate('attendance_entry_time', $today)
+                ->where('user_id', $user->user_id)
+                ->count();
 
+            $leaveCount = Attendance::where('attendance_entry_status', 'Leave')
+                ->where('user_id', $user->user_id)
+                ->count();
+
+            $lateCount = Attendance::where('attendance_entry_status', 'Late')
+                ->where('user_id', $user->user_id)
+                ->count();
+
+            $earlyExitCount = Attendance::where('attendance_exit_status', 'Early Exit')
+                ->where('user_id', $user->user_id)
+                ->count();
+        }
+
+        // Pass counts and role to the view
+        return view('dashboard.index', [
+            'title' => 'Dashboard',
+            'role' => $role,
+            'todayAttendanceCount' => $todayAttendanceCount,
+            'leaveCount' => $leaveCount,
+            'lateCount' => $lateCount,
+            'earlyExitCount' => $earlyExitCount,
+        ]);
+    }
 
     /**
      * Show the form for creating a new resource.
