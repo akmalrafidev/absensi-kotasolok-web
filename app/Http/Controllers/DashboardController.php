@@ -46,36 +46,29 @@ class DashboardController extends Controller
 
     public function index(Request $request)
     {
-            // Get the authenticated user
-            $user = $request->user();
-
-            if (!$user) {
-                abort(401, 'Unauthorized');
-            }
-
-            // Example: Fetch attendance data (modify as needed)
-            $attendanceData = Attendance::with(['user', 'user.jobTitle', 'user.workUnits'])->get();
-
+        // Get the authenticated user and their role
+        $user = $request->user()->load(['leaves', 'jobTitle', 'workUnits']);
+        // $role = $user->role; // Assume there's a 'role' field in the User model
+        $role = $user->jobTitle ? $user->jobTitle->job_title_role : 'Undefined Role';
+        // dd($role);
 
         // Get today's date
         $today = now()->toDateString();
 
-        // Initialize variables
+        // Initialize counts
         $todayAttendanceCount = 0;
         $leaveCount = 0;
         $lateCount = 0;
         $earlyExitCount = 0;
 
-        // dd($user);
-
-        // Check the user's role
-        if (in_array($user->role, ['Admin', 'Head of Department', 'Secretary'])) {
+        // Filter data based on the user's role
+        if (in_array($role, ['Admin', 'Head of Department', 'Secretary'])) {
             // No restrictions for these roles
             $todayAttendanceCount = Attendance::whereDate('attendance_entry_time', $today)->count();
             $leaveCount = Attendance::where('attendance_entry_status', 'Leave')->count();
             $lateCount = Attendance::where('attendance_entry_status', 'Late')->count();
             $earlyExitCount = Attendance::where('attendance_exit_status', 'Early Exit')->count();
-        } elseif ($user->role === 'Head of Unit') {
+        } elseif ($role === 'Head of Unit') {
             // Restrict to employees in the same unit
             $todayAttendanceCount = Attendance::whereDate('attendance_entry_time', $today)
                 ->whereHas('user', function ($query) use ($user) {
@@ -96,38 +89,35 @@ class DashboardController extends Controller
                 ->whereHas('user', function ($query) use ($user) {
                     $query->where('user_work_unit', $user->user_work_unit);
                 })->count();
-        } elseif ($user->role === 'Employee') {
+        } elseif ($role === 'Employee') {
             // Restrict to the current user
             $todayAttendanceCount = Attendance::whereDate('attendance_entry_time', $today)
-                ->where('user_id', $user->id)
+                ->where('user_id', $user->user_id)
                 ->count();
 
             $leaveCount = Attendance::where('attendance_entry_status', 'Leave')
-                ->where('user_id', $user->id)
+                ->where('user_id', $user->user_id)
                 ->count();
 
             $lateCount = Attendance::where('attendance_entry_status', 'Late')
-                ->where('user_id', $user->id)
+                ->where('user_id', $user->user_id)
                 ->count();
 
             $earlyExitCount = Attendance::where('attendance_exit_status', 'Early Exit')
-                ->where('user_id', $user->id)
+                ->where('user_id', $user->user_id)
                 ->count();
         }
 
-        // Pass counts to the view
+        // Pass counts and role to the view
         return view('dashboard.index', [
-            'title' => "Dashboard",
+            'title' => 'Dashboard',
+            'role' => $role,
             'todayAttendanceCount' => $todayAttendanceCount,
             'leaveCount' => $leaveCount,
             'lateCount' => $lateCount,
             'earlyExitCount' => $earlyExitCount,
-            'role' => $user->role, // Optional: for conditional rendering in Blade
         ]);
     }
-
-
-
 
     /**
      * Show the form for creating a new resource.
