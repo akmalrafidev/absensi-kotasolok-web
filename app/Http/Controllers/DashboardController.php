@@ -46,8 +46,16 @@ class DashboardController extends Controller
 
     public function index(Request $request)
     {
-        // Get the authenticated user
-        $user = $request->user();
+            // Get the authenticated user
+            $user = $request->user();
+
+            if (!$user) {
+                abort(401, 'Unauthorized');
+            }
+
+            // Example: Fetch attendance data (modify as needed)
+            $attendanceData = Attendance::with(['user', 'user.jobTitle', 'user.workUnits'])->get();
+
 
         // Get today's date
         $today = now()->toDateString();
@@ -58,7 +66,7 @@ class DashboardController extends Controller
         $lateCount = 0;
         $earlyExitCount = 0;
 
-        dd($user);
+        // dd($user);
 
         // Check the user's role
         if (in_array($user->role, ['Admin', 'Head of Department', 'Secretary'])) {

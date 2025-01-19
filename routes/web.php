@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Attendance\AttendanceController;
+use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordManagementController;
 use App\Http\Controllers\DashboardController;
@@ -28,7 +29,7 @@ Route::get('/', function () {
 
 // Authentication
 
-Route::get('/login', [LoginController::class, 'index'])->name('login');
+// Route::get('/login', [LoginController::class, 'index'])->name('login');
 
 // Forgot Password - wip
 
@@ -37,7 +38,7 @@ Route::get('reset-password/{token}', [PasswordManagementController::class, 'show
 
 
 // Dashboard Section
-Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+// Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
 // Employee Management
 Route::prefix('employee')->group(function () {
@@ -77,3 +78,14 @@ Route::prefix('qr-code')->group(function () {
 //         'data' => $request->user(),
 //     ]);
 // });
+
+// ==== Using session Route
+
+Route::get('/login', [AuthController::class, 'index'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login-process');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+});
+

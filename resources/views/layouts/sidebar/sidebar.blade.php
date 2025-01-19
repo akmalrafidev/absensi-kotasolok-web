@@ -49,7 +49,7 @@
 
                 {{-- ADMIN SECTION --}}
 
-                <div id="admin-section" style="display: none">
+                <div id="admin-section" style="">
                     <li class="nav-item">
                         <a href="{{ route('employee.list') }}" class="nav-link">
                             <i class="nav-icon fas fa-users"></i>
@@ -108,7 +108,7 @@
 
                 {{-- HEAD OF DEPARTMENT SECTION --}}
 
-                <div id="head-of-department-section" style="display: none">
+                <div id="head-of-department-section" style="">
                     <li class="nav-item">
                         <a href="{{ route('employee.list') }}" class="nav-link">
                             <i class="nav-icon fas fa-users"></i>
@@ -167,7 +167,7 @@
 
                 {{-- SECRETARY SECTION --}}
 
-                <div id="secretary-section" style="display: none">
+                <div id="secretary-section" style="">
                     <li class="nav-item">
                         <a href="{{ route('employee.list') }}" class="nav-link">
                             <i class="nav-icon fas fa-users"></i>
@@ -226,7 +226,7 @@
 
                 {{-- HEAD OF UNIT SECTION --}}
 
-                <div id="head-of-unit-section" style="display: none">
+                <div id="head-of-unit-section" style="">
                     <li class="nav-item">
                         <a href="{{ route('employee.list') }}" class="nav-link">
                             <i class="nav-icon fas fa-users"></i>
@@ -276,7 +276,7 @@
 
                 {{-- EMPLOYEE SECTION --}}
 
-                <div id="employee-section" style="display: none">
+                <div id="employee-section" style="">
 
                     <li class="nav-item">
                         <a href="#" class="nav-link">
@@ -323,118 +323,5 @@
         </nav>
         <!-- /.sidebar-menu -->
     </div>
-    <!-- /.sidebar -->
-    <script>
-        document.addEventListener("DOMContentLoaded", async function() {
-            const token = sessionStorage.getItem('auth_token');
 
-            if (!token) {
-                window.location.href = "{{ route('login') }}";
-                return;
-            }
-
-            async function fetchUserRole() {
-                try {
-                    const response = await axios.get('{{ route('user.get-user-role') }}', {
-                        headers: {
-                            'Authorization': `Bearer ${sessionStorage.getItem('auth_token')}`
-                        }
-                    });
-
-                    const jobTitleRole = response.data.data
-                        .job_title_role; // e.g., Admin, Head of Unit, etc.
-                    console.log('User Role:', jobTitleRole);
-
-                    // Map job titles to menu element IDs
-                    const menuMapping = {
-                        'Admin': 'admin-section',
-                        'Head of Department': 'head-of-department-section',
-                        'Secretary': 'secretary-section',
-                        'Head of Unit': 'head-of-unit-section',
-                        'Employee': 'employee-section'
-                    };
-
-                    // Show the corresponding menu block
-                    const menuId = menuMapping[jobTitleRole];
-                    if (menuId) {
-                        document.getElementById(menuId).style.display = 'block';
-                    }
-
-                } catch (error) {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Oops...',
-                        text: 'Failed to fetch employee data!',
-                    });
-
-                    console.error('Failed to fetch user role:', error.response?.data?.message || error
-                        .message);
-                }
-            }
-
-            fetchUserRole();
-
-            const logoutLink = document.getElementById("logout-link");
-
-            logoutLink.addEventListener("click", function(e) {
-                e.preventDefault(); // Prevent the default link behavior
-
-                Swal.fire({
-                    title: 'Are you sure?',
-                    text: "You will be logged out of your session.",
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#3085d6',
-                    cancelButtonColor: '#d33',
-                    confirmButtonText: 'Yes, log me out!',
-                    cancelButtonText: 'Cancel'
-                }).then(async (result) => {
-                    if (result.isConfirmed) {
-                        const token = sessionStorage.getItem(
-                        'auth_token'); // Assuming you store the token here
-                        if (!token) {
-                            Swal.fire({
-                                icon: 'error',
-                                title: 'Oops...',
-                                text: 'No active session found!',
-                            });
-                            return;
-                        }
-
-                        try {
-                            const response = await axios.get('{{ route('api.logout') }}', {
-                                headers: {
-                                    'Authorization': `Bearer ${token}`
-                                }
-                            });
-
-                            // Logout success
-                            Swal.fire({
-                                icon: 'success',
-                                title: 'Success!',
-                                text: response.data
-                                .message, // Logged out successfully
-                                timer: 2000,
-                                timerProgressBar: true,
-                                showConfirmButton: false
-                            }).then(() => {
-                                sessionStorage.removeItem(
-                                'auth_token'); // Remove the token
-                                window.location.href =
-                                "{{ url('/') }}"; // Redirect to the default URL
-                            });
-                        } catch (error) {
-                            // Handle error
-                            Swal.fire({
-                                icon: 'error',
-                                title: 'Error!',
-                                text: error.response?.data?.message ||
-                                    'Failed to logout. Please try again.',
-                            });
-                        }
-                    }
-                });
-            });
-        });
-    </script>
 </aside>
