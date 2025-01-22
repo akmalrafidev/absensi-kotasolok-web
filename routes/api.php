@@ -41,6 +41,8 @@ Route::post('reset-password', [PasswordManagementController::class, 'reset'])->n
 
 // Without Token
 Route::get('/attendance-history', [AttendanceController::class, "attendanceHistory"])->name('api.attendance-history.admin');
+Route::get('/attendance-history-for-web', [AttendanceController::class, "attendanceHistoryForWeb"])
+    ->name('api.attendance-history-for-web');
 
 
 Route::middleware('auth:sanctum')->group(function () {

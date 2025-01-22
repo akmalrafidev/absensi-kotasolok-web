@@ -37,49 +37,39 @@
                 data-accordion="false">
                 <!-- Add icons to the links using the .nav-icon class
        with font-awesome or any other icon font library -->
-                <li class="nav-item menu-open">
-                    <a href="#" class="nav-link {{ $title == 'Dashboard' ? 'active' : '' }}">
-                        <i class="nav-icon fas fa-tachometer-alt"></i>
+                <li class="nav-item">
+                    <a href="{{ route('dashboard') }}" class="nav-link {{ $title == 'Dashboard' ? 'active' : '' }}">
+                        <i class="nav-icon ion ion-cube mr-2"></i>
                         <p>
                             Dashboard
-                            <i class="right fas fa-angle-left"></i>
                         </p>
                     </a>
                 </li>
 
                 <div id="" style="">
                     <li class="nav-item">
-                        <a href="{{ route('employee.list') }}" class="nav-link">
-                            <i class="nav-icon fas fa-users"></i>
+                        <a href="{{ route('employee.list') }}"
+                            class="nav-link  {{ $title == 'List Pegawai' ? 'active' : '' }}">
+                            <i class="nav-icon ion ion-person-stalker mr-2"></i>
                             <p>
                                 Pegawai
                                 <span class="badge badge-info right">2</span>
                             </p>
                         </a>
                     </li>
-
                     <li class="nav-item">
-                        <a href="#" class="nav-link">
-                            <i class="nav-icon far fa-envelope"></i>
-                            <p>
-                                Presensi
-                                <i class="fas fa-angle-left right"></i>
-                            </p>
+                        <a href="{{ route('attendance.list') }}"
+                            class="nav-link  {{ $title == 'List Presensi Pegawai' ? 'active' : '' }}">
+                            <i class="nav-icon ion ion-folder mr-2"></i>
+                            <p>Presensi</p>
                         </a>
-                        <ul class="nav nav-treeview">
-                            <li class="nav-item">
-                                <a href="{{ route('attendance.list') }}" class="nav-link">
-                                    <i class="far fa-circle nav-icon"></i>
-                                    <p>Seluruh Presensi</p>
-                                </a>
-                            </li>
-                            {{-- <li class="nav-item">
+                    </li>
+                    {{-- <li class="nav-item">
                                 <a href="{{ route('attendance.list') }}" class="nav-link">
                                     <i class="far fa-circle nav-icon"></i>
                                     <p>Presensi Terkendala</p>
                                 </a>
                             </li> --}}
-                        </ul>
                     </li>
                     {{-- <li class="nav-item">
                         <a href="{{ route('attendance.list') }}" class="nav-link">
@@ -103,12 +93,13 @@
 
                 <div class="">
                     <li class="nav-item">
-                        <a href="{{ route('api.logout') }}" class="nav-link" id="logout-link">
-                            <i class="nav-icon fas fa-users"></i>
-                            <p>
-                                Logout
-                                <span class="badge badge-info right">2</span>
-                            </p>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="btn btn-block bg-gradient-danger">Logout</button>
+
+                        </form>
+                        <a href="{{ route('logout') }}" class="nav-link" id="logout-link">
+
                         </a>
                     </li>
                 </div>

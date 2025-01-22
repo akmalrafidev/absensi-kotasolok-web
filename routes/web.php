@@ -49,15 +49,6 @@ Route::prefix('employee')->group(function () {
 });
 
 // Presence Management
-Route::prefix('attendance')->group(function () {
-    Route::get('/list', [AttendanceController::class, 'index'])->name('attendance.list');
-    // Route::get('/list-interference', [AttendanceController::class, 'indexWithInterfere'])->name('attendance.list');
-    Route::get('/show/{attendanceId}', [UserController::class, 'showEmployee'])->name('attendance.show');
-    Route::get('/create', [UserController::class, 'create'])->name('attendance.create');
-    Route::get('/edit/{attendanceId}', [AttendanceController::class, 'edit'])->name('attendance.edit');
-});
-
-// Presence Management
 Route::prefix('leave')->group(function () {
     Route::get('/list', [LeaveController::class, 'index'])->name('leave.list');
     Route::get('/show/{leaveId}', [LeaveController::class, 'edit'])->name('leave.edit');
@@ -87,5 +78,17 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Presence Management
+    Route::prefix('attendance')->group(function () {
+        Route::get('/list', [AttendanceController::class, 'index'])->middleware('auth', 'checkRole:Admin,Head of Department,Secretary')->name('attendance.list');
+        // Route::get('/list-interference', [AttendanceController::class, 'indexWithInterfere'])->name('attendance.list');
+        Route::get('/show/{attendanceId}', [UserController::class, 'showEmployee'])->name('attendance.show');
+        Route::get('/create', [UserController::class, 'create'])->name('attendance.create');
+        Route::get('/edit/{attendanceId}', [AttendanceController::class, 'edit'])->name('attendance.edit');
+    });
 });
 
+Route::get('/unauthorized', function () {
+    return view('errors.unauthorized', ['title' => 'Unauthorized Access']);
+})->name('unauthorized');

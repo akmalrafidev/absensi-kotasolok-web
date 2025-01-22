@@ -15,34 +15,6 @@ class DashboardController extends Controller
      * @return \Illuminate\Http\Response
      */
 
-    // public function index(Request $request)
-    // {
-    //     // Retrieve the token from the Authorization header
-    //     $token = $request->header('Authorization');
-
-    //     dd($token);
-    //     if (!$token) {
-    //         return redirect()->route('login')->with('error', 'Please log in first.');
-    //     }
-
-    //     // Remove "Bearer " prefix from the token
-    //     $token = str_replace('Bearer ', '', $token);
-
-    //     // Now, you can use this token to validate the user or fetch the authenticated user
-    //     try {
-    //         // Optionally, validate the token here, if necessary
-    //         $user = Auth::user(); // Or any other validation logic
-
-    //         if ($user) {
-    //             return view('dashboard.index', ['user' => $user]);
-    //         }
-    //     } catch (\Exception $e) {
-    //         return redirect()->route('login')->with('error', 'Invalid or expired token.');
-    //     }
-
-    //     return redirect()->route('login')->with('error', 'Please log in first.');
-    // }
-
 
     public function index(Request $request)
     {

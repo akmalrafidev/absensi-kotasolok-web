@@ -9,58 +9,6 @@
                     <div class="col-sm-6">
                         <h1 class="m-0">Dashboard</h1>
                         <h2> Welcome, {{ Auth::user()->user_first_name }}!</h2>
-                        <p>Role: {{ $role }}</p>
-
-                        <div class="row">
-                            <div class="col-lg-3 col-6">
-                                <div class="small-box bg-primary">
-                                    <div class="inner">
-                                        <h3>{{ $todayAttendanceCount }}</h3>
-                                        <p>Today's Attendance</p>
-                                    </div>
-                                    <div class="icon">
-                                        <i class="ion ion-person"></i>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-lg-3 col-6">
-                                <div class="small-box bg-warning">
-                                    <div class="inner">
-                                        <h3>{{ $leaveCount }}</h3>
-                                        <p>Leave</p>
-                                    </div>
-                                    <div class="icon">
-                                        <i class="ion ion-bag"></i>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-lg-3 col-6">
-                                <div class="small-box bg-danger">
-                                    <div class="inner">
-                                        <h3>{{ $lateCount }}</h3>
-                                        <p>Late Attendance</p>
-                                    </div>
-                                    <div class="icon">
-                                        <i class="ion ion-alert-circled"></i>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-lg-3 col-6">
-                                <div class="small-box bg-success">
-                                    <div class="inner">
-                                        <h3>{{ $earlyExitCount }}</h3>
-                                        <p>Early Exit</p>
-                                    </div>
-                                    <div class="icon">
-                                        <i class="ion ion-clock"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <hr><hr><hr>
                     </div><!-- /.col -->
                     <div class="col-sm-6">
                         <ol class="breadcrumb float-sm-right">
@@ -80,14 +28,14 @@
                 <div class="row">
                     <div class="col-lg-3 col-6">
                         <!-- small box -->
-                        <div class="small-box bg-info">
+                        <div class="small-box bg-primary">
                             <div class="inner">
                                 <h3>{{ $todayAttendanceCount }}</h3>
 
                                 <p>Total Presensi</p>
                             </div>
                             <div class="icon">
-                                <i class="ion ion-bag"></i>
+                                <i class="ion ion-person"></i>
                             </div>
                             <a href="#" class="small-box-footer">More info <i
                                     class="fas fa-arrow-circle-right"></i></a>
@@ -96,7 +44,7 @@
                     <!-- ./col -->
                     <div class="col-lg-3 col-6">
                         <!-- small box -->
-                        <div class="small-box bg-success">
+                        <div class="small-box bg-warning">
                             <div class="inner">
                                 {{-- <h3>53<sup style="font-size: 20px">%</sup></h3> --}}
 
@@ -114,14 +62,14 @@
                     <!-- ./col -->
                     <div class="col-lg-3 col-6">
                         <!-- small box -->
-                        <div class="small-box bg-warning">
+                        <div class="small-box bg-danger">
                             <div class="inner">
                                 <h3>{{ $lateCount }}</h3>
 
                                 <p>Pegawai Terlambat</p>
                             </div>
                             <div class="icon">
-                                <i class="ion ion-person-add"></i>
+                                <i class="ion ion-alert-circled"></i>
                             </div>
                             <a href="#" class="small-box-footer">More info <i
                                     class="fas fa-arrow-circle-right"></i></a>
@@ -130,7 +78,7 @@
                     <!-- ./col -->
                     <div class="col-lg-3 col-6">
                         <!-- small box -->
-                        <div class="small-box bg-danger">
+                        <div class="small-box bg-info">
                             <div class="inner">
                                 <h3>{{ $earlyExitCount }}</h3>
 
@@ -278,7 +226,7 @@
             fetchAndRenderAttendance();
 
             // Set the function to run every 10 seconds
-            setInterval(fetchAndRenderAttendance, 10000);
+            // setInterval(fetchAndRenderAttendance, 10000);
 
 
         });

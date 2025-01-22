@@ -59,8 +59,8 @@
                                     <thead>
                                         <tr>
                                             <th>Jam Masuk</th>
-                                            <th>Jam Keluar</th>
                                             <th>Status Jam Masuk</th>
+                                            <th>Jam Keluar</th>
                                             <th>Status Jam Keluar</th>
                                         </tr>
                                     </thead>
@@ -70,17 +70,17 @@
                                         @foreach ($employee->attendances as $attendance)
                                             <tr>
                                                 <td>{{ $attendance->attendance_entry_time }}</td>
-                                                <td>{{ $attendance->attendance_exit_time ?? 'Belum ada data' }}</td>
                                                 <td>{{ $attendance->attendance_entry_status }}</td>
+                                                <td>{{ $attendance->attendance_exit_time ?? 'Belum ada data' }}</td>
                                                 <td>{{ $attendance->attendance_exit_status ?? 'Belum ada data' }}</td>
                                             </tr>
                                         @endforeach
                                     </tbody>
                                     <tfoot>
                                         <tr>
-                                            <th>Jam Masuk</th>
                                             <th>Jam Keluar</th>
                                             <th>Status Jam Masuk</th>
+                                            <th>Jam Masuk</th>
                                             <th>Status Jam Keluar</th>
                                         </tr>
                                     </tfoot>

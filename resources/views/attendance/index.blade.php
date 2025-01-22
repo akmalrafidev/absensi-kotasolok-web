@@ -20,14 +20,31 @@
 
         <section class="content">
             <div class="container-fluid">
+
                 <div class="row">
                     <section class="col-lg-12 connectedSortable">
                         <div class="card">
                             <div class="card-header">
-                                <h3 class="card-title">DataTable with default features</h3>
+                                <h3 class="card-title">Data Seluruh Presensi</h3>
                             </div>
                             <div class="card-body">
-                                <div class="col-sm-2">
+                                <div class="col-sm-12">
+                                    <div class="row mb-3">
+                                        <div class="col-md-12">
+                                            <label for="dateRange">Filter by Date Range:</label>
+                                            <div class="input-group">
+                                                <div class="row">
+                                                    <button type="button" class="btn btn-default mr-2" id="dateRange">
+                                                        <i class="far fa-calendar-alt"></i> Filter berdasarkan Tanggal
+                                                    </button>
+                                                    <button type="button" class="btn btn-primary" id="applyFilter">
+                                                        <i class="fas fa-filter"></i> Cari Data
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                 </div>
                                 <table id="attendanceTable" class="table table-bordered table-striped">
                                     <thead>
@@ -41,19 +58,35 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <!-- Rows will be populated dynamically -->
+                                        @foreach ($attendanceHistory as $attendance)
+                                            <tr>
+                                                <td>{{ $attendance->user->user_nip ?? 'Belum ada data' }}</td>
+                                                <td>
+                                                    <a
+                                                        href="{{ route('attendance.edit', ['attendanceId' => $attendance->attendance_id]) }}">
+                                                        {{ $attendance->user->user_first_name ?? '' }}
+                                                        {{ $attendance->user->user_last_name ?? '' }}
+                                                    </a>
+                                                </td>
+                                                <td>{{ $attendance->attendance_entry_time ?? 'Belum ada data' }}</td>
+                                                <td>{{ $attendance->attendance_exit_time ?? 'Belum ada data' }}</td>
+                                                <td>
+                                                    @if ($attendance->attendance_entry_status === 'On Hold')
+                                                        <a
+                                                            href="{{ route('attendance.edit', ['attendanceId' => $attendance->attendance_id]) }}">
+                                                            {{ $attendance->attendance_entry_status }} - <i
+                                                                class="fas fa-edit"></i> Tinjau Presensi
+                                                        </a>
+                                                    @else
+                                                        {{ $attendance->attendance_entry_status ?? 'Belum ada data' }}
+                                                    @endif
+                                                </td>
+                                                <td>{{ $attendance->attendance_exit_status ?? 'Belum ada data' }}</td>
+                                            </tr>
+                                        @endforeach
                                     </tbody>
-                                    <tfoot>
-                                        <tr>
-                                            <th>NIP</th>
-                                            <th>Nama</th>
-                                            <th>Jam Masuk</th>
-                                            <th>Jam Keluar</th>
-                                            <th>Status Jam Masuk</th>
-                                            <th>Status Jam Keluar</th>
-                                        </tr>
-                                    </tfoot>
                                 </table>
+
                             </div>
                         </div>
                     </section>
@@ -65,55 +98,8 @@
 
 @push('scripts')
     <script>
-        async function fetchAttendanceData() {
-            const updateEmployeeAttendanceBaseUrl =
-                "{{ route('attendance.edit', ['attendanceId' => ':attendanceId']) }}";
-
-            try {
-                const response = await axios.get('{{ route('api.attendance-history') }}', {
-                    headers: {
-                        'Authorization': `Bearer ${sessionStorage.getItem('auth_token')}`
-                    }
-                });
-
-                // Access the table defined globally
-                const table = $("#attendanceTable").DataTable();
-
-                table.clear();
-
-                response.data.data.forEach(attendance => {
-                    const updateAttendanceData = updateEmployeeAttendanceBaseUrl.replace(':attendanceId',
-                        attendance.attendance_id);
-
-                    // ${'#'}
-                    table.row.add([
-                        attendance.user.user_nip || 'N/A',
-                        `<a href="${updateAttendanceData}">${attendance.user.user_first_name} ${attendance.user.user_last_name}</a>`,
-                        attendance.attendance_entry_time || 'N/A',
-                        attendance.attendance_exit_time || 'N/A',
-                        `${attendance.attendance_entry_status === 'On Hold' ?
-    '<a href="' + updateAttendanceData+ '">' + attendance.attendance_entry_status + ' - <i class="fas fa-edit"></i> Tinjau Presensi </a>' :
-    (attendance.attendance_entry_status || 'N/A')}`,
-
-                        attendance.attendance_exit_status || 'N/A',
-                        `
-                    `
-                    ]).draw();
-                });
-
-            } catch (error) {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Oops...',
-                    text: 'Failed to fetch employee data!',
-                });
-
-                console.error('Failed to fetch employees:', error.response?.data?.message || error.message);
-            }
-        }
-
         document.addEventListener("DOMContentLoaded", function() {
-            // Initialize DataTable
+            // Initialize DataTable with preloaded data
             const table = $("#attendanceTable").DataTable({
                 "responsive": true,
                 "lengthChange": false,
@@ -121,8 +107,106 @@
                 "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
             });
 
-            // Fetch employees on page load
-            fetchAttendanceData();
+            let startDate = '';
+            let endDate = '';
+
+            // Fetch and update data when a date range is selected
+            async function fetchAttendanceData(startDate = '', endDate = '') {
+                const updateEmployeeAttendanceBaseUrl =
+                    "{{ route('attendance.edit', ['attendanceId' => ':attendanceId']) }}";
+
+                try {
+                    // If no date range is selected, show an alert and return early
+                    if (!startDate || !endDate) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Data Tidak Tersedia',
+                            text: 'Data presensi dari ' + startDate + ' to ' + endDate +
+                                ' tidak tersedia!',
+                        });
+                        return;
+                    }
+
+                    const response = await axios.get('{{ route('api.attendance-history-for-web') }}', {
+                        params: {
+                            start_date: startDate,
+                            end_date: endDate,
+                        }
+                    });
+
+                    // Handle empty response
+                    if (response.data.data.length === 0) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Data Tidak Tersedia',
+                            text: 'Data presensi dari ' + startDate + ' to ' + endDate +
+                                ' tidak tersedia!',
+                        });
+                        return;
+                    }
+
+                    // Access the table defined globally
+                    const table = $("#attendanceTable").DataTable();
+
+                    // Clear the table before populating it
+                    table.clear();
+
+                    response.data.data.forEach(attendance => {
+                        const updateAttendanceData = updateEmployeeAttendanceBaseUrl.replace(
+                            ':attendanceId',
+                            attendance.attendance_id);
+
+                        table.row.add([
+                            attendance.user.user_nip || 'N/A',
+                            `<a href="${updateAttendanceData}">${attendance.user.user_first_name} ${attendance.user.user_last_name}</a>`,
+                            attendance.attendance_entry_time || 'N/A',
+                            attendance.attendance_exit_time || 'N/A',
+                            `${attendance.attendance_entry_status === 'On Hold' ? '<a href="' + updateAttendanceData + '">' + attendance.attendance_entry_status + ' - <i class="fas fa-edit"></i> Tinjau Presensi </a>' : (attendance.attendance_entry_status || 'N/A')}`,
+                            attendance.attendance_exit_status || 'N/A',
+                        ]).draw();
+                    });
+
+                } catch (error) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: 'Failed to fetch attendance data!',
+                    });
+
+                    console.error('Error fetching attendance data:', error.response?.data || error.message);
+                }
+            }
+
+
+            // Initialize daterangepicker
+            $('#dateRange').daterangepicker({
+                locale: {
+                    format: 'YYYY-MM-DD'
+                },
+                autoUpdateInput: false,
+            });
+
+            // Set startDate and endDate when a range is selected
+            $('#dateRange').on('apply.daterangepicker', function(ev, picker) {
+                startDate = picker.startDate.format('YYYY-MM-DD');
+                endDate = picker.endDate.format('YYYY-MM-DD');
+                $(this).text(`${startDate} - ${endDate}`);
+            });
+
+            // Apply filter when button is clicked
+            document.getElementById('applyFilter').addEventListener('click', function() {
+                if (!startDate || !endDate) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Warning',
+                        text: 'Please select a date range before applying the filter.',
+                    });
+                    return;
+                }
+
+                // Fetch data with the selected date range
+                fetchAttendanceData(startDate, endDate);
+            });
         });
     </script>
 @endpush
