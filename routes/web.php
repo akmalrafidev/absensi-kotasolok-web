@@ -43,7 +43,7 @@ Route::get('reset-password/{token}', [PasswordManagementController::class, 'show
 
 // QR Code Management
 Route::prefix('qr-code')->group(function () {
-    Route::get('/generator', [QrCodeController::class, 'index'])->name('qr-code.list');
+    Route::get('/generator', [QrCodeController::class, 'index'])->name('qr-code.generator');
     // Route::get('/generate-code', [QrCodeController::class, 'generateQrCode'])->name('qr-code.generate');
 });
 

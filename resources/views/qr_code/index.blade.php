@@ -60,17 +60,17 @@
     @push('scripts')
         <script>
             $(document).ready(function() {
-                const token = sessionStorage.getItem('auth_token');
+                // const token = sessionStorage.getItem('auth_token');
 
-                restrictAccess(['Employee', 'Head of Unit', 'Head of Department', 'Secretary']);
+                // restrictAccess(['Employee', 'Head of Unit', 'Head of Department', 'Secretary']);
 
                 async function generateQrCode() {
                     try {
                         const response = await axios.post(
                             '{{ route('api.qr-code.generate') }}', {}, {
-                                headers: {
-                                    Authorization: `Bearer ${token}`,
-                                },
+                                // headers: {
+                                //     Authorization: `Bearer ${token}`,
+                                // },
                             }
                         );
 
@@ -142,8 +142,8 @@
                 }
 
 
-                // Automatically generate QR code every 5 minutes
-                setInterval(generateQrCode, 5 * 60 * 1000);
+                // Automatically generate QR code every 1 minutes
+                setInterval(generateQrCode, 1 * 60 * 1000);
 
                 // Call the function initially to generate the first QR code
                 generateQrCode();

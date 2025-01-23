@@ -43,6 +43,8 @@ Route::post('reset-password', [PasswordManagementController::class, 'reset'])->n
 Route::get('/attendance-history', [AttendanceController::class, "attendanceHistory"])->name('api.attendance-history.admin');
 Route::get('/attendance-history-for-web', [AttendanceController::class, "attendanceHistoryForWeb"])
     ->name('api.attendance-history-for-web');
+Route::post('/generate-qr-code', [QrCodeController::class, 'generateQrCode'])->name('api.qr-code.generate');
+
 
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -72,7 +74,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/attendance/get-attendance-today', [AttendanceController::class, "showAttendanceForToday"])->name('api.attendance-today');
     Route::post('/attendance/check-out', [AttendanceController::class, "checkOut"]);
 
-    Route::post('/generate-qr-code', [QrCodeController::class, 'generateQrCode'])->name('api.qr-code.generate');
 
     // Leave
     Route::prefix('/leave')->group(function () {

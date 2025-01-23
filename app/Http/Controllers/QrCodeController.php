@@ -93,7 +93,7 @@ class QrCodeController extends Controller
         try {
             // Check if the current time is past the allowed generation time (e.g., 8:00 AM)
             $currentTimestamp = now();
-            $stopTime = Carbon::createFromTime(23, 16, 0);
+            $stopTime = Carbon::createFromTime(7, 30, 0);
 
             if ($currentTimestamp->greaterThanOrEqualTo($stopTime)) {
                 return response()->json([
@@ -108,7 +108,7 @@ class QrCodeController extends Controller
 
             // Set validity periods
             $validBy = $currentTimestamp;
-            $validUntil = $currentTimestamp->copy()->addMinutes(5);
+            $validUntil = $currentTimestamp->copy()->addMinutes(1);
 
             // Perform database transaction
             DB::transaction(function () use ($code, $validBy, $validUntil) {

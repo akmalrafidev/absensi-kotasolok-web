@@ -382,14 +382,14 @@ class UserController extends Controller
         $workUnit = WorkUnit::where('work_unit_id', $request->user_work_unit)->first();
 
         // Check if the job title and work unit exist
-        // if (!$jobTitle || !$workUnit) {
-        //     return response()->json([
-        //         'errors' => [
-        //             'status' => 'Error',
-        //             'message' => 'Invalid job title or work unit.'
-        //         ]
-        //     ], 400);
-        // }
+        if (!$jobTitle || !$workUnit) {
+            return response()->json([
+                'errors' => [
+                    'status' => 'Error',
+                    'message' => 'Invalid job title or work unit.'
+                ]
+            ], 400);
+        }
 
         // Check if there is already one Admin in the system
         if ($jobTitle->job_title_role == "Admin") {
