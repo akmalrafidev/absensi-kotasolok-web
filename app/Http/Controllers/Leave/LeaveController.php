@@ -20,10 +20,40 @@ class LeaveController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        return view('leave.index', ['title' => "List Cuti Pegawai"]);
+        // Get the authenticated user
+        $user = $request->user()->load(['jobTitle', 'workUnits']);
+
+        // Determine the user's role
+        $role = $user->jobTitle ? $user->jobTitle->job_title_role : 'Undefined Role';
+
+        // Initialize leave query
+        $query = LeaveHistory::with(['user']);
+
+        // Role-based filtering
+        if (in_array($role, ['Admin', 'Secretary', 'Head of Department'])) {
+            // No restrictions for these roles
+            $leaveHistories = $query->get();
+        } elseif ($role === 'Head of Unit') {
+            // Filter by employees in the same work unit
+            $leaveHistories = $query->whereHas('user', function ($q) use ($user) {
+                $q->where('user_work_unit', $user->user_work_unit);
+            })->get();
+        } elseif ($role === 'Employee') {
+            // Filter to only the current user's leave data
+            $leaveHistories = $query->where('user_id', $user->user_id)->get();
+        } else {
+            // If no valid role, return empty data
+            $leaveHistories = collect();
+        }
+
+        return view('leave.index', [
+            'title' => "List Cuti Pegawai",
+            'leaveHistories' => $leaveHistories,
+        ]);
     }
+
 
     /**
      * Show the form for creating a new resource.

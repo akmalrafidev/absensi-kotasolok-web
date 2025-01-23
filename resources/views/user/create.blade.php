@@ -235,8 +235,8 @@
 
         $(document).ready(function() {
 
-            restrictAccess(['Employee', 'Head of Unit']);
-            const token = sessionStorage.getItem('auth_token');
+            // restrictAccess(['Employee', 'Head of Unit']);
+            // const token = sessionStorage.getItem('auth_token');
 
             const jobTitleSelect = $('#user_job_title');
             const workUnitSelect = $('#user_work_unit');
@@ -262,9 +262,9 @@
                     // Dynamically construct the URL with the workUnitId
                     const response = await axios.get(
                         `{{ url('/api/get-job-titles') }}/${workUnitId}`, {
-                            headers: {
-                                Authorization: 'Bearer ' + token
-                            }
+                            // headers: {
+                            //     Authorization: 'Bearer ' + token
+                            // }
                         });
 
                     // Populate Job Title dropdown
@@ -297,7 +297,7 @@
             document.getElementById('create_user_form').addEventListener('submit', async (e) => {
                 e.preventDefault();
 
-                const token = sessionStorage.getItem('auth_token');
+                // const token = sessionStorage.getItem('auth_token');
                 const formData = new FormData(e.target);
 
                 console.log('formData', formData.get("user_work_period")) // null
@@ -305,9 +305,9 @@
 
                 try {
                     const response = await axios.post("{{ route('api.create.user') }}", formData, {
-                        headers: {
-                            Authorization: 'Bearer ' + token,
-                        },
+                        // headers: {
+                        //     Authorization: 'Bearer ' + token,
+                        // },
                     });
 
                     Swal.fire({

@@ -23,15 +23,35 @@ class AttendanceController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        return view('attendance.index', ['title' => "List Presensi Pegawai"]);
+        // Check if the user is authenticated
+        if (!$request->user()) {
+            // Redirect to login page if not authenticated
+            return redirect()->route('login')->with('error', 'Please log in to access the dashboard.');
+        }
+
+        // Get the authenticated user
+        $user = $request->user();
+
+        // Check if the user has one of the allowed roles
+        $allowedRoles = ['Admin', 'Head of Department', 'Secretary'];
+        $userRole = $user->jobTitle->job_title_role ?? null; // Assume job_title_role exists in jobTitle relationship
+
+        if (!in_array($userRole, $allowedRoles)) {
+            // Redirect to unauthorized page if the role is not allowed
+            return redirect()->route('unauthorized');
+        }
+
+        // Fetch initial data for the dashboard
+        $attendanceHistory = Attendance::with(['user', 'user.jobTitle', 'user.workUnits'])->get();
+
+        return view('attendance.index', [
+            'title' => "List Presensi Pegawai",
+            'attendanceHistory' => $attendanceHistory,
+        ]);
     }
 
-    public function indexWithInterfere()
-    {
-        return view('attendance.index', ['title' => "List Presensi Pegawai"]);
-    }
 
     public function showAttendanceForToday()
     {
@@ -254,6 +274,35 @@ class AttendanceController extends Controller
             ], 500);
         }
     }
+
+    public function attendanceHistoryForWeb(Request $request): JsonResponse
+    {
+        try {
+            $query = Attendance::with(['user', 'user.jobTitle', 'user.workUnits']);
+
+            // Apply date range filter if provided
+            if ($request->has('start_date') && $request->has('end_date')) {
+                $query->whereBetween('attendance_entry_time', [
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59'
+                ]);
+            }
+
+            $attendanceHistory = $query->get();
+
+            return response()->json([
+                'status' => 'success',
+                'data' => $attendanceHistory
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+
 
 
     public function attendanceHistory(AttendanceHistoryRequest $request): JsonResponse

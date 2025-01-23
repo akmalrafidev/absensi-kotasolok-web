@@ -65,13 +65,34 @@ class UserController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create(Request $request)
     {
+        // Get the authenticated user and their role
+        $user = $request->user()->load(['jobTitle', 'workUnits']);
+
+        // Get the user's role
+        $role = $user->jobTitle ? $user->jobTitle->job_title_role : 'Undefined Role';
+
+        // Check if the role is not in the allowed roles
+        $allowedRoles = ['Admin', 'Head of Unit', 'Secretary'];
+        if (!in_array($role, $allowedRoles)) {
+            // Redirect to the unauthorized screen
+            return redirect()->route('unauthorized');
+        }
+
+        // Proceed with the creation logic if the user is authorized
         $offices = Office::all();
         $workUnits = WorkUnit::all();
         $jobTitles = JobTitle::all();
-        return view('user.create', ['offices' => $offices, 'work_units' => $workUnits, 'job_titles' => $jobTitles, 'title' => "Pegawai Baru"]);
+
+        return view('user.create', [
+            'offices' => $offices,
+            'work_units' => $workUnits,
+            'job_titles' => $jobTitles,
+            'title' => "Pegawai Baru",
+        ]);
     }
+
 
     public function getJobTitlesByWorkUnit(Request $request, $workUnitId)
     {
@@ -286,7 +307,7 @@ class UserController extends Controller
             return response()->json([
                 'status' => 'success',
                 'data' => $user,
-                'user_work_period_parsed'=> $workPeriod
+                'user_work_period_parsed' => $workPeriod
             ], 200);
         } catch (\Exception $e) {
             return response()->json([
@@ -353,6 +374,7 @@ class UserController extends Controller
             'user_photo_url' => 'nullable|image|mimes:jpeg,png,jpg|max:2048', // Validate photo file (jpeg, png)
             'user_work_unit' => 'nullable|string|max:255',
             'user_work_period' => 'nullable|date',
+            'user_job_unit' => 'nullable|string|max:255',
         ]);
 
         // Retrieve job title and work unit based on IDs
@@ -360,14 +382,14 @@ class UserController extends Controller
         $workUnit = WorkUnit::where('work_unit_id', $request->user_work_unit)->first();
 
         // Check if the job title and work unit exist
-        if (!$jobTitle || !$workUnit) {
-            return response()->json([
-                'errors' => [
-                    'status' => 'Error',
-                    'message' => 'Invalid job title or work unit.'
-                ]
-            ], 400);
-        }
+        // if (!$jobTitle || !$workUnit) {
+        //     return response()->json([
+        //         'errors' => [
+        //             'status' => 'Error',
+        //             'message' => 'Invalid job title or work unit.'
+        //         ]
+        //     ], 400);
+        // }
 
         // Check if there is already one Admin in the system
         if ($jobTitle->job_title_role == "Admin") {
