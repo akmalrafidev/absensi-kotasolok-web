@@ -42,7 +42,26 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <!-- Rows will be populated dynamically -->
+                                        @forelse ($leaveHistories as $leave)
+                                            <tr>
+                                                <td>{{ $leave->user->user_nip ?? 'N/A' }}</td>
+                                                <td>{{ $leave->user->user_first_name ?? '' }} {{ $leave->user->user_last_name ?? '' }}</td>
+                                                <td>{{ $leave->leave_history_from ?? 'N/A' }}</td>
+                                                <td>{{ $leave->leave_history_to ?? 'N/A' }}</td>
+                                                <td>{{ $leave->leave_history_type ?? 'N/A' }}</td>
+                                                <td>{{ $leave->leave_history_status ?? 'N/A' }}</td>
+                                                <td>
+                                                    <a href="{{ route('leave.edit', ['leaveId' => $leave->leave_history_id]) }}"
+                                                       class="btn btn-primary btn-block">
+                                                        <i class="fa fa-bell"></i> Lihat Detail
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        @empty
+                                            <tr>
+                                                <td colspan="7" class="text-center">No leave data available</td>
+                                            </tr>
+                                        @endforelse
                                     </tbody>
                                     <tfoot>
                                         <tr>
@@ -56,6 +75,7 @@
                                         </tr>
                                     </tfoot>
                                 </table>
+
                             </div>
                         </div>
                     </section>
@@ -68,7 +88,7 @@
 
 
 @push('scripts')
-    <script>
+    {{-- <script>
         async function fetchLeaveHistoryData() {
             const showEmployeeLeaveBaseUrl = "{{ route('leave.edit', ['leaveId' => ':leaveId']) }}";
 
@@ -129,5 +149,5 @@
             // Fetch employees on page load
             fetchLeaveHistoryData();
         });
-    </script>
+    </script> --}}
 @endpush

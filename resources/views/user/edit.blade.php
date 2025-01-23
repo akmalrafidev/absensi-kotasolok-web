@@ -148,7 +148,7 @@
                                                 <div class="form-group">
                                                     <label>Bagian Pekerjaan</label>
                                                     <select class="custom-select rounded-0" name="user_job_title"
-                                                        id="user_job_title">
+                                                        id="user_job_title" required>
                                                         <option disabled selected>Select a Job Title</option>
                                                         @foreach ($job_titles as $job_title)
                                                             <option value="{{ $job_title->job_title_id }}"
