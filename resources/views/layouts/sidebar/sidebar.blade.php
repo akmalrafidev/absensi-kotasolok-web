@@ -9,12 +9,14 @@
     <!-- Sidebar -->
     <div class="sidebar">
         <!-- Sidebar user panel (optional) -->
-        <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+        <div class="user-panel mt-3 pb-3 mb-3 d-flex align-self-center">
             <div class="image">
                 <img src="{{ asset('dist/img/user2-160x160.jpg') }}" class="img-circle elevation-2" alt="User Image">
             </div>
             <div class="info">
-                <a href="#" class="d-block">{{ Auth::user()->user_first_name }} {{ Auth::user()->user_last_name }}</a>
+                <a class="d-block">{{ Auth::user()->user_first_name }}
+                    {{ Auth::user()->user_last_name }}</a>
+                    <a class="d-block">{{ Auth::user()->jobTitle->job_title_role }} {{ Auth::user()->jobTitle->job_title_name }}</a>
             </div>
         </div>
 
@@ -53,42 +55,28 @@
                             <i class="nav-icon ion ion-person-stalker mr-2"></i>
                             <p>
                                 Pegawai
-                                <span class="badge badge-info right">2</span>
+
                             </p>
                         </a>
                     </li>
+                    {{-- @if (Auth::user()->jobTitle->job_title_role != 'Employee') --}}
                     <li class="nav-item">
+
                         <a href="{{ route('attendance.list') }}"
                             class="nav-link  {{ $title == 'List Presensi Pegawai' ? 'active' : '' }}">
                             <i class="nav-icon ion ion-folder mr-2"></i>
                             <p>Presensi</p>
                         </a>
                     </li>
-                    {{-- <li class="nav-item">
-                                <a href="{{ route('attendance.list') }}" class="nav-link">
-                                    <i class="far fa-circle nav-icon"></i>
-                                    <p>Presensi Terkendala</p>
-                                </a>
-                            </li> --}}
-                    </li>
-                    {{-- <li class="nav-item">
-                        <a href="{{ route('attendance.list') }}" class="nav-link">
-                            <i class="nav-icon fas fa-users"></i>
-                            <p>
-                                Presensi
-                                <span class="badge badge-info right">2</span>
-                            </p>
-                        </a>
-                    </li> --}}
                     <li class="nav-item">
                         <a href="{{ route('leave.list') }}" class="nav-link">
-                            <i class="nav-icon fas fa-users"></i>
+                            <i class="nav-icon ion ion-coffee mr-2"></i>
                             <p>
                                 Cuti
-                                <span class="badge badge-info right">2</span>
                             </p>
                         </a>
                     </li>
+                    {{-- @endif --}}
                 </div>
 
                 <div class="">

@@ -41,13 +41,6 @@ Route::get('reset-password/{token}', [PasswordManagementController::class, 'show
 // Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
 
-// QR Code Management
-Route::prefix('qr-code')->group(function () {
-    Route::get('/generator', [QrCodeController::class, 'index'])->name('qr-code.generator');
-    // Route::get('/generate-code', [QrCodeController::class, 'generateQrCode'])->name('qr-code.generate');
-});
-
-
 // Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 //     return response()->json([
 //         'status' => 'Success',
@@ -64,6 +57,12 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
+    // QR Code Management
+    Route::prefix('qr-code')->group(function () {
+        Route::get('/generator', [QrCodeController::class, 'index'])->middleware('auth', 'checkRole:Admin')->name('qr-code.generator');
+        // Route::get('/generate-code', [QrCodeController::class, 'generateQrCode'])->name('qr-code.generate');
+    });
+
     // Presence Management
     Route::prefix('attendance')->group(function () {
         Route::get('/list', [AttendanceController::class, 'index'])->name('attendance.list');
@@ -72,10 +71,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/edit/{attendanceId}', [AttendanceController::class, 'edit'])->name('attendance.edit');
     });
 
-
     // Employee Management
     Route::prefix('employee')->group(function () {
-        Route::get('/list', [UserController::class, 'index'])->middleware('auth', 'checkRole:Admin,Head of Department,Secretary, Head of Unit')->name('employee.list');
+        Route::get('/list', [UserController::class, 'index'])->name('employee.list');
         Route::get('/show/{userId}', [UserController::class, 'showEmployee'])->name('employee.show');
         Route::get('/create', [UserController::class, 'create'])->middleware('auth', 'checkRole:Admin,Head of Department,Secretary')->name('employee.create');
         Route::get('/edit/{userId}', [UserController::class, 'edit'])->middleware('auth', 'checkRole:Admin,Head of Department,Secretary')->name('employee.edit');
@@ -83,7 +81,7 @@ Route::middleware('auth')->group(function () {
 
     // Presence Management
     Route::prefix('leave')->group(function () {
-        Route::get('/list', [LeaveController::class, 'index'])->name('leave.list');
+        Route::get('/list', [LeaveController::class, 'index'])->middleware('auth', 'checkRole:Admin,Head of Department,Secretary, Head of Unit')->name('leave.list');
         Route::get('/show/{leaveId}', [LeaveController::class, 'edit'])->middleware('auth', 'checkRole:Admin,Head of Department,Secretary,Head of Unit')->name('leave.edit');
         Route::get('/create', [UserController::class, 'create'])->name('leave.create');
         // Route::get('/edit/{userId}', [UserController::class, 'edit'])->name('leave.edit');

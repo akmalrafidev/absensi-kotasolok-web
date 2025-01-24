@@ -43,7 +43,25 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <!-- Rows will be populated dynamically -->
+                                        @forelse ($employees as $employee)
+                                            <tr>
+                                                <td>{{ $employee->user_nip ?? 'N/A' }}</td>
+                                                <td>{{ $employee->user_first_name }} {{ $employee->user_last_name }}</td>
+                                                <td>{{ $employee->workUnits->work_unit_name ?? 'N/A' }}</td>
+                                                <td>{{ $employee->jobTitle->job_title_name ?? 'N/A' }}</td>
+                                                <td>{{ $employee->user_work_period ?? 'N/A' }}</td>
+                                                <td>
+                                                    <a href="{{ route('employee.edit', ['userId' => $employee->user_id]) }}"
+                                                       class="btn btn-primary btn-sm">
+                                                        <i class="fa fa-edit"></i> Edit
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        @empty
+                                            <tr>
+                                                <td colspan="6" class="text-center">No employee data available</td>
+                                            </tr>
+                                        @endforelse
                                     </tbody>
                                     <tfoot>
                                         <tr>

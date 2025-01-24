@@ -20,10 +20,41 @@ class UserController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        return view('user.index', ['title' => "List Pegawai"]);
+        // Get the authenticated user
+        $user = $request->user()->load(['jobTitle', 'workUnits']);
+
+        // Determine the user's role
+        $role = $user->jobTitle ? $user->jobTitle->job_title_role : 'Undefined Role';
+
+        if ($role === 'Employee') {
+            // Redirect Employee to their profile page
+            return view('user.profile', [
+                'title' => "My Profile",
+                'user' => $user,
+            ]);
+        }
+
+        // Role-based data filtering
+        $query = User::with(['jobTitle', 'workUnits']);
+        if ($role === 'Head of Unit') {
+            // Restrict to employees in the same work unit
+            $employees = $query->where('user_work_unit', $user->user_work_unit)->get();
+        } elseif (in_array($role, ['Admin', 'Head of Department', 'Secretary'])) {
+            // No restrictions for these roles
+            $employees = $query->get();
+        } else {
+            // For undefined roles or unauthorized access, show an empty list
+            $employees = collect();
+        }
+
+        return view('user.index', [
+            'title' => "List Pegawai",
+            'employees' => $employees,
+        ]);
     }
+
 
     public function listOfEmployee()
     {

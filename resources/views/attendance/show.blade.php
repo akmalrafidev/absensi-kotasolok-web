@@ -47,11 +47,16 @@
                                         {{ $attendanceData->attendance_entry_status }}
                                     <dt class="col-sm-4">Bukti Keterlambatan/Dinas di Luar Kantor</dt>
                                     <dd class="col-sm-8">
+                                        @if ($attendanceData->attendance_file_evidence == null)
+                                            Tidak ada file bukti
+                                        @else
                                         <a target="_blank" href="{{ asset('storage/' . $attendanceData->attendance_file_evidence) }}">Lihat di sini</a>
+                                        @endif
                                     </dd>
                                 </dl>
 
                             <section class="mt-5"></section>
+                            @if (Auth::user()->jobTitle->job_title_role != "Employee")
                             <hr>
                             <form method="POST" id="attendance_acceptance_form">
                                 @csrf
@@ -74,6 +79,7 @@
                                     </div>
                                 </div>
                             </form>
+                            @endif
                             </div>
 
                         </div>

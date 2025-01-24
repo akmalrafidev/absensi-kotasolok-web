@@ -17,8 +17,20 @@ class QrCodeController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
+        // Get the authenticated user
+        $user = $request->user();
+
+        // Check if the user has one of the allowed roles
+        $allowedRoles = ['Admin'];
+        $userRole = $user->jobTitle->job_title_role ?? null; // Assume job_title_role exists in jobTitle relationship
+
+        if (!in_array($userRole, $allowedRoles)) {
+            // Redirect to unauthorized page if the role is not allowed
+            return redirect()->route('unauthorized');
+        }
+
         return view('qr_code.index', ['title' => "QR Code Presensi"]);
     }
 
@@ -93,7 +105,7 @@ class QrCodeController extends Controller
         try {
             // Check if the current time is past the allowed generation time (e.g., 8:00 AM)
             $currentTimestamp = now();
-            $stopTime = Carbon::createFromTime(7, 30, 0);
+            $stopTime = Carbon::createFromTime(22, 30, 0);
 
             if ($currentTimestamp->greaterThanOrEqualTo($stopTime)) {
                 return response()->json([
