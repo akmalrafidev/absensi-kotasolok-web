@@ -71,7 +71,7 @@
                                                 <td>{{ $attendance->attendance_entry_time ?? 'Belum ada data' }}</td>
                                                 <td>{{ $attendance->attendance_exit_time ?? 'Belum ada data' }}</td>
                                                 <td>
-                                                    @if ($attendance->attendance_entry_status === 'On Hold')
+                                                    @if ($attendance->attendance_entry_status === 'On Hold' && Auth::user()->jobTitle->job_title_role != "Employee")
                                                         <a
                                                             href="{{ route('attendance.edit', ['attendanceId' => $attendance->attendance_id]) }}">
                                                             {{ $attendance->attendance_entry_status }} - <i

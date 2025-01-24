@@ -74,11 +74,13 @@
                             class="fas fa-bars"></i></a>
                 </li>
                 <li class="nav-item d-none d-sm-inline-block">
-                    <a href="index3.html" class="nav-link">Home</a>
+                    <a href="{{ route('dashboard') }}" class="nav-link">Home</a>
                 </li>
+                @if (Auth::user()->jobTitle->job_title_role === "Admin")
                 <li class="nav-item d-none d-sm-inline-block">
-                    <a href="#" class="nav-link">Contact</a>
+                    <a href="{{ route('qr-code.generator') }}" class="nav-link">QR Code Presensi</a>
                 </li>
+                @endif
             </ul>
 
             <!-- Right navbar links -->

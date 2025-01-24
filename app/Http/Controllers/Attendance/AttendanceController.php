@@ -27,30 +27,38 @@ class AttendanceController extends Controller
     {
         // Check if the user is authenticated
         if (!$request->user()) {
-            // Redirect to login page if not authenticated
             return redirect()->route('login')->with('error', 'Please log in to access the dashboard.');
         }
 
-        // Get the authenticated user
-        $user = $request->user();
+        // Get the authenticated user and their role
+        $user = $request->user()->load(['jobTitle', 'workUnits']);
+        $userRole = $user->jobTitle->job_title_role ?? null;
 
-        // Check if the user has one of the allowed roles
-        $allowedRoles = ['Admin', 'Head of Department', 'Secretary'];
-        $userRole = $user->jobTitle->job_title_role ?? null; // Assume job_title_role exists in jobTitle relationship
+        // Role-based filtering
+        $query = Attendance::with(['user', 'user.jobTitle', 'user.workUnits']);
 
-        if (!in_array($userRole, $allowedRoles)) {
-            // Redirect to unauthorized page if the role is not allowed
+        if (in_array($userRole, ['Admin', 'Head of Department', 'Secretary'])) {
+            // No restrictions for these roles
+            $attendanceHistory = $query->get();
+        } elseif ($userRole === 'Head of Unit') {
+            // Restrict to employees in the same work unit
+            $attendanceHistory = $query->whereHas('user', function ($q) use ($user) {
+                $q->where('user_work_unit', $user->user_work_unit);
+            })->get();
+        } elseif ($userRole === 'Employee') {
+            // Restrict to the current user
+            $attendanceHistory = $query->where('user_id', $user->user_id)->get();
+        } else {
+            // Redirect unauthorized roles to the unauthorized page
             return redirect()->route('unauthorized');
         }
-
-        // Fetch initial data for the dashboard
-        $attendanceHistory = Attendance::with(['user', 'user.jobTitle', 'user.workUnits'])->get();
 
         return view('attendance.index', [
             'title' => "List Presensi Pegawai",
             'attendanceHistory' => $attendanceHistory,
         ]);
     }
+
 
 
     public function showAttendanceForToday()
@@ -122,7 +130,7 @@ class AttendanceController extends Controller
 
             // Time validation logic
             $officeStartTime = \Carbon\Carbon::createFromFormat('H:i', env('OFFICE_START_TIME', '06:30'));
-            $officeEndTime = \Carbon\Carbon::createFromFormat('H:i', env('OFFICE_END_TIME', '07:30'));
+            $officeEndTime = \Carbon\Carbon::createFromFormat('H:i', env('OFFICE_ON_TIME', '07:30'));
             $entryTime = $currentDateTime;
 
             $entryStatus = 'On Hold'; // Default status
