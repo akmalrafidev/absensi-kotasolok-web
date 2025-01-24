@@ -91,7 +91,7 @@ class UserSeeder extends Seeder
             "email" => "akmalrafi81@gmail.com",
             "user_phone_number" => "089635478133",
             "user_work_unit" => 2,
-            "user_job_title" => 3,
+            "user_job_title" => 4,
             "user_work_period" => "18/05/2023",
             "user_photo_url" => "https://picsum.photos/200/300",
             "user_is_on_leave" => false
@@ -107,7 +107,7 @@ class UserSeeder extends Seeder
             "email" => "tiaraandini@gmail.com",
             "user_phone_number" => "08128578433",
             "user_work_unit" => 3,
-            "user_job_title" => 3,
+            "user_job_title" => 5,
             "user_work_period" => "29/09/2020",
             "user_photo_url" => "https://picsum.photos/200/300",
             "user_is_on_leave" => false

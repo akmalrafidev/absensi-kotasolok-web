@@ -18,8 +18,8 @@ return new class extends Migration
             $table->integer('user_id');
             $table->integer('qr_code_id')->nullable();
             $table->integer('leave_history_id')->nullable();
-            $table->enum('attendance_entry_status', ['On Time', 'Late', 'On Hold', 'Invalid'])->nullable();
-            $table->enum('attendance_exit_status', ['On Time', 'Early Exit', 'Invalid'])->nullable();
+            $table->enum('attendance_entry_status', ['On Time', 'Late', 'On Hold', 'Invalid', 'Leave'])->nullable();
+            $table->enum('attendance_exit_status', ['On Time', 'Early Exit', 'Invalid', 'Leave'])->nullable();
             $table->string('attendance_entry_description')->nullable();
             $table->string('attendance_exit_description')->nullable();
             $table->boolean('attendance_is_work_outside')->nullable();

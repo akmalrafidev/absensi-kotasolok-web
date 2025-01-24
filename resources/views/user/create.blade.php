@@ -129,7 +129,7 @@
                                                         <option disabled selected>Pilih Unit Kerja</option>
                                                         @foreach ($work_units as $work_unit)
                                                             <option value="{{ $work_unit->work_unit_id }}">
-                                                                {{ $work_unit->work_unit_name }}
+                                                                {{ $work_unit->work_unit_name }} - {{ $work_unit->work_unit_id }}
                                                             </option>
                                                         @endforeach
                                                     </select>
@@ -271,7 +271,7 @@
                     jobTitleSelect.html('<option value="">Select Job Title</option>'); // Reset options
                     response.data.data.forEach(jobTitle => {
                         jobTitleSelect.append(
-                            `<option value="${jobTitle.job_title_id}">${jobTitle.job_title_name}</option>`
+                            `<option value="${jobTitle.job_title_id}">${jobTitle.job_title_name} - ${jobTitle.job_title_id}</option>`
                         );
                     });
 

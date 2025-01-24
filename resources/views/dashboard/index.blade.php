@@ -48,9 +48,9 @@
                             <div class="inner">
                                 {{-- <h3>53<sup style="font-size: 20px">%</sup></h3> --}}
 
-                                <h3>{{ $leaveCount }}</h3>
+                                <h3>{{ $usersWithLeaveCount }}</h3>
 
-                                <p>Pegawai Cuti</p>
+                                <p>Data Cuti</p>
                             </div>
                             <div class="icon">
                                 <i class="ion ion-stats-bars"></i>

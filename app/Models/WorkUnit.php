@@ -9,6 +9,7 @@ class WorkUnit extends Model
 {
     use HasFactory;
 
+    protected $primaryKey = 'work_unit_id';
     protected $table = 'work_units';
 
     protected $fillable = ['name'];

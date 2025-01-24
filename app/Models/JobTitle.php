@@ -9,6 +9,7 @@ class JobTitle extends Model
 {
     use HasFactory;
 
+    protected $primaryKey = 'job_title_id';
     protected $table = 'job_titles';
 
     protected $fillable = [
