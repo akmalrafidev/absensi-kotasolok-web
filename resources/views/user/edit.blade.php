@@ -31,7 +31,8 @@
                                 <form id="create_user_form" method="POST">
                                     @csrf
 
-                                    <input required type="text" name="user_id" id="user_id" hidden value="{{ $user->user_id }}">
+                                    <input required type="text" name="user_id" id="user_id" hidden
+                                        value="{{ $user->user_id }}">
                                     <div class="card-body">
                                         <div class="row">
                                             <div class="col-sm-6">
@@ -62,16 +63,16 @@
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <label for="exampleInputEmail1">Nama Depan Pegawai</label>
-                                                    <input required type="text" class="form-control" name="user_first_name"
-                                                        placeholder="Nama Depan Pegawai"
+                                                    <input required type="text" class="form-control"
+                                                        name="user_first_name" placeholder="Nama Depan Pegawai"
                                                         value="{{ $user->user_first_name }}">
                                                 </div>
                                             </div>
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <label for="exampleInputEmail1">Nama Tengah dan Terakhir Pegawai</label>
-                                                    <input required type="text" class="form-control" name="user_last_name"
-                                                        placeholder="Nama Tengah dan Terakhir Pegawai"
+                                                    <input required type="text" class="form-control"
+                                                        name="user_last_name" placeholder="Nama Tengah dan Terakhir Pegawai"
                                                         value="{{ $user->user_last_name }}">
                                                 </div>
                                             </div>
@@ -103,9 +104,9 @@
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <label for="exampleInputEmail1">Nomor Handphone (08xxxxxxx)</label>
-                                                    <input required type="number" class="form-control" name="user_phone_number"
-                                                        id="user_phone_number" placeholder="08xxxxxx"
-                                                        value="{{ $user->user_phone_number }}">
+                                                    <input required type="number" class="form-control"
+                                                        name="user_phone_number" id="user_phone_number"
+                                                        placeholder="08xxxxxx" value="{{ $user->user_phone_number }}">
                                                 </div>
                                             </div>
                                             <div class="col-sm-6">
@@ -168,7 +169,8 @@
                                                     <label>Masa Aktif Kerja</label>
                                                     <div class="input-group date" id="user_work_period"
                                                         data-target-input="nearest">
-                                                        <input required type="text" class="form-control datetimepicker-input"
+                                                        <input required type="text"
+                                                            class="form-control datetimepicker-input"
                                                             name="user_work_period" data-target="#user_work_period"
                                                             value="{{ $user->user_work_period }}">
                                                         <div class="input-group-append" data-target="#user_work_period"
@@ -317,18 +319,19 @@
                 } catch (error) {
                     console.log('error', error);
 
-                    // Extract and format the error messages
+                    // Extract error messages
                     const errorMessages = error.response?.data?.errors?.map(err => err.message).join(
-                        '\n') || 'An error occurred.';
+                        '\n') || 'An error occurred!';
 
-                    // Show the errors using SweetAlert
+                    // Show errors using SweetAlert
                     Swal.fire({
                         title: 'Error!',
-                        text: errorMessages, // Display the concatenated error messages
+                        text: errorMessages, // Display error messages
                         icon: 'error',
                         confirmButtonText: 'Try Again',
                     });
                 }
+
 
             });
 
