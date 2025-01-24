@@ -21,39 +21,39 @@ class UserController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
-    {
-        // Get the authenticated user
-        $user = $request->user()->load(['jobTitle', 'workUnits']);
+{
+    // Get the authenticated user
+    $user = $request->user()->load(['jobTitle', 'workUnits']);
 
-        // Determine the user's role
-        $role = $user->jobTitle ? $user->jobTitle->job_title_role : 'Undefined Role';
+    // Determine the user's role
+    $role = $user->jobTitle ? $user->jobTitle->job_title_role : 'Undefined Role';
 
-        if ($role === 'Employee') {
-            // Redirect Employee to their profile page
-            return view('user.profile', [
-                'title' => "My Profile",
-                'user' => $user,
-            ]);
-        }
-
-        // Role-based data filtering
-        $query = User::with(['jobTitle', 'workUnits']);
-        if ($role === 'Head of Unit') {
-            // Restrict to employees in the same work unit
-            $employees = $query->where('user_work_unit', $user->user_work_unit)->get();
-        } elseif (in_array($role, ['Admin', 'Head of Department', 'Secretary'])) {
-            // No restrictions for these roles
-            $employees = $query->get();
-        } else {
-            // For undefined roles or unauthorized access, show an empty list
-            $employees = collect();
-        }
-
-        return view('user.index', [
-            'title' => "List Pegawai",
-            'employees' => $employees,
+    if ($role === 'Employee') {
+        // Redirect Employee to their profile page
+        return view('user.profile', [
+            'title' => "My Profile",
+            'user' => $user,
         ]);
     }
+
+    // Role-based data filtering
+    $query = User::with(['jobTitle', 'workUnits']);
+    if ($role === 'Head of Unit') {
+        // Restrict to employees in the same work unit
+        $employees = $query->where('user_work_unit', $user->user_work_unit)->get();
+    } elseif (in_array($role, ['Admin', 'Head of Department', 'Secretary'])) {
+        // No restrictions for these roles
+        $employees = $query->get();
+    } else {
+        // For undefined roles or unauthorized access, show an empty list
+        $employees = collect();
+    }
+
+    return view('user.index', [
+        'title' => "List Pegawai",
+        'employees' => $employees,
+    ]);
+}
 
 
     public function listOfEmployee()
@@ -325,32 +325,27 @@ class UserController extends Controller
     }
 
     public function showUserSpecific()
-    {
+{
+    try {
+        // Retrieve the authenticated user and load relationships
+        $user = Auth::user()->load(['workUnits', 'jobTitle']);
 
-        try {
-            $user = Auth::user()->with(['workUnits', 'jobTitle'])->first();
+        // Calculate work period (if needed)
+        $workPeriod = $user->workPeriod();
 
-            // dd($user);
-            $workPeriod = $user->workPeriod();
-            // $attendanceHistoryById = $user->attendances()->with([
-            //     'user'
-            // ])->where('attendance_id', $attendanceId)->first();
-            return response()->json([
-                'status' => 'success',
-                'data' => $user,
-                'user_work_period_parsed' => $workPeriod
-            ], 200);
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => 'error',
-                'message' => $e->getMessage()
-            ], 500);
-        }
-
-        // dd($employee->attendances);
-        // dd($employee);
-        // return view('user.show', ['employee' => $employee, 'workPeriod' => $workPeriod, 'title' => $employee->user_first_name]);
+        return response()->json([
+            'status' => 'success',
+            'data' => $user,
+            'user_work_period_parsed' => $workPeriod,
+        ], 200);
+    } catch (\Exception $e) {
+        return response()->json([
+            'status' => 'error',
+            'message' => $e->getMessage(),
+        ], 500);
     }
+}
+
 
     /**
      * Show the form for editing the specified resource.

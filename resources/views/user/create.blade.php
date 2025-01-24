@@ -129,7 +129,8 @@
                                                         <option disabled selected>Pilih Unit Kerja</option>
                                                         @foreach ($work_units as $work_unit)
                                                             <option value="{{ $work_unit->work_unit_id }}">
-                                                                {{ $work_unit->work_unit_name }} - {{ $work_unit->work_unit_id }}
+                                                                {{ $work_unit->work_unit_name }} -
+                                                                {{ $work_unit->work_unit_id }}
                                                             </option>
                                                         @endforeach
                                                     </select>
@@ -225,12 +226,13 @@
                 }
             });
 
-            // Synchronize input value on date change
-            $('#user_work_period').on("change.datetimepicker", function(e) {
+            // Synchronize input value on date update
+            $('#user_work_period').on("update.datetimepicker", function(e) {
                 const selectedDate = e.date ? e.date.format('DD/MM/YYYY') : ''; // Handle clearing of date
                 $(this).find("input").val(selectedDate);
             });
         });
+
 
 
         $(document).ready(function() {
