@@ -28,8 +28,12 @@
                             </div>
                             <div class="card-body">
                                 <div class="col-sm-2">
-                                    <a href="{{ route('employee.create') }}" class="btn btn-block btn-primary"> + Tambah
-                                        Pegawai</a>
+                                    @if (Auth::user()->jobTitle->job_title_role == 'Admin' ||
+                                            Auth::user()->jobTitle->job_title_role == 'Head of Department' ||
+                                            Auth::user()->jobTitle->job_title_role == 'Secretary')
+                                        <a href="{{ route('employee.create') }}" class="btn btn-block btn-primary"> + Tambah
+                                            Pegawai</a>
+                                    @endif
                                 </div>
                                 <table id="employeeTable" class="table table-bordered table-striped">
                                     <thead>
@@ -43,6 +47,38 @@
                                         </tr>
                                     </thead>
                                     <tbody>
+                                        @foreach ($employees as $employee)
+                                            <tr id="employee-row-{{ $employee->user_id }}">
+                                                <td>{{ $employee->user_nip }}</td>
+                                                <td>
+                                                    <a href="{{ route('employee.show', $employee->user_id) }}">
+                                                        {{ $employee->user_first_name }} {{ $employee->user_last_name }}
+                                                    </a>
+                                                </td>
+                                                <td>{{ $employee->workUnits->work_unit_name }}</td>
+                                                <td>{{ $employee->jobTitle->job_title_name }}</td>
+                                                <td>{{ $employee->workPeriod() }}</td>
+                                                <td>
+
+                                                    @if (Auth::user()->jobTitle->job_title_role == 'Head of Unit' || Auth::user()->jobTitle->job_title_role == 'Employee')
+                                                        Tidak tersedia
+                                                    @else
+                                                        <a href="
+                                                    {{ route('employee.edit', ['userId' => $employee->user_id]) }}
+                                                    "
+                                                            class="btn btn-primary btn-sm" title="Edit">
+                                                            <i class="fas fa-edit"></i>
+                                                        </a>
+                                                        <button class="btn btn-danger btn-sm" title="Delete"
+                                                            onclick="confirmDelete({{ $employee->user_id }}, '{{ addslashes($employee->user_first_name) }}')">
+                                                            <i class="fas fa-trash"></i>
+                                                        </button>
+                                                    @endif
+
+
+                                                </td>
+                                            </tr>
+                                        @endforeach
                                     </tbody>
                                     <tfoot>
                                         <tr>
@@ -66,97 +102,6 @@
 
 @push('scripts')
     <script>
-        async function fetchEmployees() {
-            const updateUserBaseUrl = "{{ route('employee.edit', ['userId' => ':userId']) }}";
-            const showEmployeeBaseUrl = "{{ route('employee.show', ['userId' => ':userId']) }}";
-            const deleteUserBaseUrl = "{{ route('api.delete.user', ['userId' => ':userId']) }}";
-
-            try {
-                const response = await axios.get('{{ route('api.index.user') }}', {
-                    headers: {
-                        'Authorization': `Bearer ${sessionStorage.getItem('auth_token')}`
-                    }
-                });
-
-                // Access the table defined globally
-                const table = $("#employeeTable").DataTable();
-
-                table.clear();
-
-                response.data.data.forEach(employee => {
-                    const updateUrl = updateUserBaseUrl.replace(':userId', employee.user_id);
-                    const deleteUrl = deleteUserBaseUrl.replace(':userId', employee.user_id);
-                    const showEmployeeUrl = showEmployeeBaseUrl.replace(':userId', employee.user_id);
-
-                    table.row.add([
-                        employee.user_nip || 'N/A',
-                        `<a href="${showEmployeeUrl}">${employee.user_first_name} ${employee.user_last_name}</a>`,
-                        employee.user_work_unit || 'N/A',
-                        employee.user_job_titles || 'N/A',
-                        employee.user_work_period || 'N/A',
-                        `
-                    <a href="${updateUrl}" class="btn btn-primary btn-sm" title="Edit">
-                        <i class="fas fa-edit"></i>
-                    </a>
-                    <button class="btn btn-danger btn-sm" title="Delete" onclick="deleteEmployee('${deleteUrl}')">
-                        <i class="fas fa-trash"></i>
-                    </button>
-                    `
-                    ]).draw();
-                });
-
-            } catch (error) {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Oops...',
-                    text: 'Failed to fetch employee data!',
-                });
-
-                console.error('Failed to fetch employees:', error.response?.data?.message || error.message);
-            }
-        }
-
-        async function deleteEmployee(deleteUrl) {
-            Swal.fire({
-                title: 'Are you sure?',
-                text: "This action cannot be undone!",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText: 'Yes, delete it!'
-            }).then(async (result) => {
-                if (result.isConfirmed) {
-                    try {
-                        await axios.delete(deleteUrl, {
-                            headers: {
-                                'Authorization': `Bearer ${sessionStorage.getItem('auth_token')}`
-                            }
-                        });
-
-                        Swal.fire(
-                            'Deleted!',
-                            'The employee has been deleted.',
-                            'success'
-                        );
-
-                        // Refresh the table after deletion
-                        fetchEmployees();
-
-                    } catch (error) {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Oops...',
-                            text: 'Failed to delete employee!',
-                        });
-
-                        console.error('Failed to delete employee:', error.response?.data?.message || error
-                            .message);
-                    }
-                }
-            });
-        }
-
         document.addEventListener("DOMContentLoaded", function() {
             // Initialize DataTable
             const table = $("#employeeTable").DataTable({
@@ -165,9 +110,47 @@
                 "autoWidth": false,
                 "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
             });
-
-            // Fetch employees on page load
-            fetchEmployees();
         });
+
+        function confirmDelete(userId, userName) {
+            Swal.fire({
+                title: 'Hapus data pegawai?',
+                text: `Apakah Anda yakin ingin menghapus ${userName}? Data yang sudah terhapus tidak bisa dikembalikan!`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Hapus Data Pegawai!',
+                cancelButtonText: 'Batal',
+            }).then(async (result) => {
+                if (result.isConfirmed) {
+                    try {
+                        const response = await axios.delete(`{{ url('api/employees') }}/${userId}`, {
+
+                        });
+
+                        Swal.fire({
+                            title: 'Data sudah dihapus!',
+                            text: `${userName} sudah dihapus dari sistem.`,
+                            icon: 'success',
+                            timer: 5000,
+                            showConfirmButton: false,
+                        });
+
+                        const row = document.getElementById(`employee-row-${userId}`);
+                        if (row) row.remove();
+                    } catch (error) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Oops...',
+                            text: error.response?.data?.message || `Failed to delete ${userName}!`,
+                        });
+
+                        console.error('Failed to delete employee:', error.response?.data?.message || error
+                            .message);
+                    }
+                }
+            });
+        }
     </script>
 @endpush

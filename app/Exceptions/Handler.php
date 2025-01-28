@@ -57,12 +57,12 @@ class Handler extends ExceptionHandler
         //         'errors' => $exception->errors(),
         //     ], 422);
         // }
-    
+
         // return parent::render($request, $exception);
 
         if ($exception instanceof ValidationValidationException) {
             $errors = $exception->errors();
-            
+
             // Reformat the errors to use a "message" key
             $formattedErrors = [];
             foreach ($errors as $field => $messages) {
@@ -70,12 +70,12 @@ class Handler extends ExceptionHandler
                     'message' => $messages[0] // Take the first error message for simplicity
                 ];
             }
-    
+
             return response()->json([
                 'errors' => $formattedErrors
             ], 422);
         }
-    
+
         return parent::render($request, $exception);
     }
 }

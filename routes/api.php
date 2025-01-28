@@ -45,6 +45,9 @@ Route::get('/attendance-history-for-web', [AttendanceController::class, "attenda
     ->name('api.attendance-history-for-web');
 Route::post('/generate-qr-code', [QrCodeController::class, 'generateQrCode'])->name('api.qr-code.generate');
 
+// Employees
+Route::delete('/employees/{userId}', [UserController::class, 'destroy'])->name('api.delete.user');
+
 
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -58,7 +61,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/employees/list', [UserController::class, 'listOfEmployee'])->name('api.index.user');
     Route::post('/employees', [UserController::class, 'store'])->name('api.create.user');
     Route::post('/employees/update/{userId}', [UserController::class, 'update'])->name('api.update.user');
-    Route::delete('/employees/{userId}', [UserController::class, 'destroy'])->name('api.delete.user');;
+    Route::delete('/employees/{userId}', [UserController::class, 'destroy'])->name('api.delete.user');
 
     // AJAX for User Management
     Route::get('/get-job-titles/{workUnitId}', [UserController::class, 'getJobTitlesByWorkUnit'])->name('api.ajax.get-job-titles');

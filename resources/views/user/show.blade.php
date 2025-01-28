@@ -50,7 +50,7 @@
                                     <dt class="col-sm-4">Bagian</dt>
                                     <dd class="col-sm-8">{{ $employee->jobTitle->job_title_name }}
                                     <dt class="col-sm-4">Periode Bekerja</dt>
-                                    <dd class="col-sm-8">{{ $workPeriod }}
+                                    <dd class="col-sm-8">{{ $employee->workPeriod() }}
                                     </dd>
                                 </dl>
                                 <hr>

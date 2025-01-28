@@ -136,9 +136,19 @@ class LeaveController extends Controller
         // Check if the requested leave exceeds the quota
         if ($daysRequested > $remainingQuota) {
             return response()->json([
-                'error' => 'Leave quota exceeded. Remaining days: ' . $remainingQuota
+                'error' => 'Kuota cuti berlebih. Sisa cuti Anda: ' . $remainingQuota . ' hari'
             ], 400);
         }
+
+        $rejectAllRemainingPendingLeaveSubmission = LeaveHistory::where('leave_history_status', 'In Review')->where('user_id', $user->user_id)->update(['leave_history_status' => 'Rejected']);
+
+        if (!$rejectAllRemainingPendingLeaveSubmission) {
+            return response()->json([
+                'error' => 'Terjadi kesalahan ketika mengubah status submisi cuti'
+            ], 400);
+        }
+
+        // change leave_history_status of the specific user requested to Rejected before creating the new one.
 
         // Store the leave request
         $leaveRequest = LeaveHistory::create([

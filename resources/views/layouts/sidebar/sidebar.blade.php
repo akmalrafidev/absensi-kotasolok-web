@@ -11,12 +11,15 @@
         <!-- Sidebar user panel (optional) -->
         <div class="user-panel mt-3 pb-3 mb-3 d-flex align-self-center">
             <div class="image">
-                <img src="{{ asset('dist/img/user2-160x160.jpg') }}" class="img-circle elevation-2" alt="User Image">
+                <img src="{{ Auth::user()->user_photo_url ? asset('storage/' . Auth::user()->user_photo_url) : asset('images/default-user.png') }}"
+                    class="img-circle elevation-2" alt="User Image">
+
             </div>
             <div class="info">
                 <a class="d-block">{{ Auth::user()->user_first_name }}
                     {{ Auth::user()->user_last_name }}</a>
-                    <a class="d-block">{{ Auth::user()->jobTitle->job_title_role }} {{ Auth::user()->jobTitle->job_title_name }}</a>
+                <a class="d-block">{{ Auth::user()->jobTitle->job_title_role }}
+                    {{ Auth::user()->jobTitle->job_title_name }}</a>
             </div>
         </div>
 
@@ -54,7 +57,11 @@
                             class="nav-link  {{ $title == 'List Pegawai' ? 'active' : '' }}">
                             <i class="nav-icon ion ion-person-stalker mr-2"></i>
                             <p>
-                                Pegawai
+                                @if (Auth::user()->jobTitle->job_title_role === 'Employee')
+                                    Profil
+                                @else
+                                    Pegawai
+                                @endif
 
                             </p>
                         </a>

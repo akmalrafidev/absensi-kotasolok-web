@@ -28,7 +28,7 @@
                             </div>
                             <div class="card-body">
                                 <!-- form start -->
-                                <form id="create_user_form" method="POST">
+                                <form id="update_user_form" method="POST">
                                     @csrf
 
                                     <input required type="text" name="user_id" id="user_id" hidden
@@ -112,14 +112,12 @@
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <label for="exampleInputFile">Foto Pegawai (.jpg, .png)</label>
-                                                    <div class="input-group">
-                                                        <div class="custom-file">
-                                                            <input type="file" name="user_photo_url"
-                                                                class="custom-file-input" id="exampleInputFile">
+                                                    {{-- <div class="input-group">
+                                                            <input type="file" name="user_photo_url"/>
                                                             <label class="custom-file-label" for="exampleInputFile">Pilih
                                                                 file...</label>
-                                                        </div>
-                                                    </div>
+                                                    </div> --}}
+                                                    <input type="file" name="user_photo_url" id="">
                                                 </div>
                                             </div>
                                         </div>
@@ -212,14 +210,35 @@
     <script>
         $(function() {
             // Get today's date in the required format
-            var today = new Date();
-            var formattedToday = today.getFullYear() + '-' + (today.getMonth() + 1).toString().padStart(2, '0') +
-                '-' + today.getDate().toString().padStart(2, '0');
+            const today = new Date();
+            const formattedToday =
+                today.getFullYear() +
+                '-' +
+                (today.getMonth() + 1).toString().padStart(2, '0') +
+                '-' +
+                today.getDate().toString().padStart(2, '0');
 
             // TempusDominus date picker configuration
             $('#user_work_period').datetimepicker({
                 format: 'MM/DD/YYYY',
-                maxDate: formattedToday // Disable the current day and all future dates
+                maxDate: formattedToday, // Disable future dates
+                icons: {
+                    time: 'far fa-clock',
+                    date: 'far fa-calendar',
+                    up: 'fas fa-chevron-up',
+                    down: 'fas fa-chevron-down',
+                    previous: 'fas fa-chevron-left',
+                    next: 'fas fa-chevron-right',
+                    today: 'far fa-calendar-check',
+                    clear: 'fas fa-trash-alt',
+                    close: 'fas fa-times',
+                },
+            });
+
+            // Handle date selection and update input value
+            $('#user_work_period').on('dp.change', function(e) {
+                const selectedDate = e.date ? e.date.format('MM/DD/YYYY') : '';
+                $(this).find('input').val(selectedDate);
             });
         });
 
@@ -229,84 +248,79 @@
             const jobTitleSelect = $('#user_job_title');
             const workUnitSelect = $('#user_work_unit');
 
-            // Disable Job Title select initially
-            jobTitleSelect.prop('disabled', true);
-
-            // Handle Work Unit select change event
-            workUnitSelect.on('change', async function() {
-                const workUnitId = $(this).val();
-
+            // Fetch and populate Job Titles based on Work Unit
+            async function fetchAndSetJobTitles(workUnitId, selectedJobTitleId = null) {
                 if (!workUnitId) {
-                    // If no work unit is selected, reset and disable job title
-                    jobTitleSelect.html('<option value="">Select Job Title</option>').prop('disabled',
-                        true);
+                    jobTitleSelect.html('<option value="">Select Job Title</option>').prop('disabled', true);
                     return;
                 }
 
                 try {
-                    // Fetch job titles based on selected work unit
-                    // const response = await axios.get(`/api/get-job-titles/${workUnitId}`);
+                    // Fetch job titles from the API
+                    const response = await axios.get(`{{ url('/api/get-job-titles') }}/${workUnitId}`, {
+                        headers: {
+                            Authorization: 'Bearer ' + token,
+                        },
+                    });
 
-                    // Dynamically construct the URL with the workUnitId
-                    const response = await axios.get(
-                        `{{ url('/api/get-job-titles') }}/${workUnitId}`, {
-                            headers: {
-                                Authorization: 'Bearer ' + token
-                            }
-                        });
-
-                    // Populate Job Title dropdown
+                    // Populate the Job Title dropdown
                     jobTitleSelect.html('<option value="">Select Job Title</option>'); // Reset options
-                    response.data.data.forEach(jobTitle => {
+                    response.data.data.forEach((jobTitle) => {
                         jobTitleSelect.append(
-                            `<option value="${jobTitle.job_title_id}">${jobTitle.job_title_name}</option>`
+                            `<option value="${jobTitle.job_title_id}" ${
+                        jobTitle.job_title_id == selectedJobTitleId ? 'selected' : ''
+                    }>${jobTitle.job_title_name}</option>`
                         );
                     });
 
-                    // Enable Job Title select
+                    // Enable the dropdown
                     jobTitleSelect.prop('disabled', false);
                 } catch (error) {
-                    // SweetAlert error handling
-                    const errorMessage = error.response?.data?.message ||
-                        'An unexpected error occurred.';
+                    // Show error message using SweetAlert
                     Swal.fire({
                         icon: 'error',
                         title: 'Error',
-                        text: errorMessage,
+                        text: 'Failed to fetch job titles. Please try again.',
                         confirmButtonText: 'OK',
                     });
 
-                    // Reset and disable Job Title dropdown
-                    jobTitleSelect.html('<option value="">Select Job Title</option>').prop('disabled',
-                        true);
+                    // Reset and disable the dropdown
+                    jobTitleSelect.html('<option value="">Select Job Title</option>').prop('disabled', true);
                 }
+            }
+
+            // Handle Work Unit change
+            workUnitSelect.on('change', function() {
+                const workUnitId = $(this).val();
+                fetchAndSetJobTitles(workUnitId);
             });
 
-            document.getElementById('create_user_form').addEventListener('submit', async (e) => {
+            // Pre-fetch job titles for the user's current work unit
+            const userWorkUnitId = workUnitSelect.val(); // Assume the work unit dropdown has a default value
+            const selectedJobTitleId = jobTitleSelect.data(
+                'selected-id'); // Pass the current job title ID as a data attribute
+            fetchAndSetJobTitles(userWorkUnitId, selectedJobTitleId);
+
+            // Handle form submission
+            document.getElementById('update_user_form').addEventListener('submit', async (e) => {
                 e.preventDefault(); // Prevent the default form submission behavior.
 
                 const token = sessionStorage.getItem('auth_token');
                 const formData = new FormData(e.target);
 
-                // Retrieve the user_id from the form input
                 const userId = formData.get('user_id'); // Assumes an input with name="user_id"
-
-                for (let pair of formData.entries()) {
-                    console.log(pair[0] + ': ' + pair[1]);
-                }
-
-                // Replace :userId in the URL with the actual user ID
                 const updateUserBaseUrl = "{{ route('api.update.user', ['userId' => ':userId']) }}";
                 const updateUserUrl = updateUserBaseUrl.replace(':userId', userId);
 
                 try {
-                    // Send the PUT request to the updated URL
+                    // Send the POST request
                     const response = await axios.post(updateUserUrl, formData, {
                         headers: {
                             Authorization: 'Bearer ' + token,
                         },
                     });
 
+                    // Show success message and redirect
                     Swal.fire({
                         title: 'Success!',
                         text: response.data.message,
@@ -315,26 +329,31 @@
                     }).then(() => {
                         window.location.href = "/employee/list";
                     });
-
                 } catch (error) {
-                    console.log('error', error);
+                    console.error('Error:', error);
 
-                    // Extract error messages
-                    const errorMessages = error.response?.data?.errors?.map(err => err.message).join(
-                        '\n') || 'An error occurred!';
+                    // Safely extract error messages
+                    let errorMessages = 'An unexpected error occurred.';
+                    if (error.response?.data?.errors) {
+                        const errors = error.response.data.errors;
+
+                        // Handle array and object formats
+                        if (Array.isArray(errors)) {
+                            errorMessages = errors.map((err) => err.message).join('\n');
+                        } else if (typeof errors === 'object') {
+                            errorMessages = Object.values(errors).flat().join('\n');
+                        }
+                    }
 
                     // Show errors using SweetAlert
                     Swal.fire({
                         title: 'Error!',
-                        text: errorMessages, // Display error messages
+                        text: errorMessages,
                         icon: 'error',
                         confirmButtonText: 'Try Again',
                     });
                 }
-
-
             });
-
 
         });
     </script>
