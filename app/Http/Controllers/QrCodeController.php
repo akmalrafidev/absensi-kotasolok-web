@@ -105,7 +105,7 @@ class QrCodeController extends Controller
         try {
             // Check if the current time is past the allowed generation time (e.g., 8:00 AM)
             $currentTimestamp = now();
-            $stopTime = Carbon::createFromTime(22, 30, 0);
+            $stopTime = Carbon::createFromTime(23, 59, 0);
 
             if ($currentTimestamp->greaterThanOrEqualTo($stopTime)) {
                 return response()->json([

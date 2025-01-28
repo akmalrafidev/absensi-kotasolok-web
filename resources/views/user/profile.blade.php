@@ -29,7 +29,7 @@
                         <p><strong>NIP:</strong> {{ $user->user_nip }}</p>
                         <p><strong>Bidang Unit:</strong> {{ $user->workUnits->work_unit_name ?? 'N/A' }}</p>
                         <p><strong>Jabatan:</strong> {{ $user->jobTitle->job_title_name ?? 'N/A' }}</p>
-                        <p><strong>Periode Aktif:</strong> {{ $user->user_work_period ?? 'N/A' }}</p>
+                        <p><strong>Periode Aktif:</strong> {{ $user->workPeriod ?? 'N/A' }}</p>
                     </div>
                 </div>
             </div>

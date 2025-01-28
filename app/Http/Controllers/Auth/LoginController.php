@@ -39,16 +39,14 @@ class LoginController extends Controller
      */
     public function store(UserLoginRequest $request): JsonResponse
     {
-
         $user = User::where('user_nip', $request->user_nip)->first();
 
         if (!$user || !Hash::check($request->user_password, $user->user_password)) {
             return response()->json([
                 "errors" => [
                     'status' => 'Error',
-                    // 'message' => 'Invalid credentials.'
-                    'message' => 'NIP atau Password tidak sesuai. Silahkan coba lagi.'
-                ]
+                    'message' => 'NIP atau Password tidak sesuai. Silahkan coba lagi.',
+                ],
             ], 401);
         }
 
@@ -60,10 +58,13 @@ class LoginController extends Controller
             'data' => [
                 'user' => $user,
                 'access_token' => $token,
-                'token_type' => 'Bearer'
-            ]
+                'token_type' => 'Bearer',
+            ],
         ], 200);
     }
+
+
+
 
     /**
      * Display the specified resource.
