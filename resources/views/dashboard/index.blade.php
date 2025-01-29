@@ -96,6 +96,10 @@
                 <!-- /.row -->
                 <!-- Main row -->
                 <div class="row">
+                    <div class="container-fluid">
+
+                    {{-- Content goes here --}}
+                    </div>
                 </div>
                 <!-- /.row (main row) -->
             </div><!-- /.container-fluid -->
