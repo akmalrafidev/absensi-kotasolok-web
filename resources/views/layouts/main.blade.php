@@ -276,6 +276,10 @@
 
     <script src="{{ asset('js/roleGuard.js') }}" defer></script>
 
+    <!-- AdminLTE App -->
+    <script src="{{ asset('dist/js/adminlte.js') }}"></script>
+    <script src="{{ asset('js/roleGuard.js') }}"></script>
+
 
     {{-- DataTable --}}
     <script src="{{ asset('plugins/datatables/jquery.dataTables.min.js') }}"></script>
@@ -306,9 +310,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 
-    <!-- AdminLTE App -->
-    <script src="{{ asset('dist/js/adminlte.js') }}"></script>
-    <script src="{{ asset('js/roleGuard.js') }}"></script>
 
     <script>
         // Pass Blade routes to JS

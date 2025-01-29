@@ -81,7 +81,7 @@
             const loginButton = document.getElementById('loginButton');
 
             loginButton.addEventListener('click', async function(e) {
-                alert('alerttt')
+                // alert('alerttt')
                 e.preventDefault(); // Prevent the default `<a>` click behavior
 
                 // Clear previous errors

@@ -40,7 +40,7 @@
                                     <dt class="col-sm-4">Tanggal Akhir</dt>
                                     <dd class="col-sm-8">{{ $leaveData->leave_history_to }}</dd>
                                     <dt class="col-sm-4">Jenis Cuti</dt>
-                                    <dd class="col-sm-8">Cuti {{ $leaveData->leave_history_type }}</dd>
+                                    <dd class="col-sm-8">Cuti {{ $leaveData->getTranslatedLeaveTypeAttribute() }}</dd>
                                     <dt class="col-sm-4">Deskripsi Pengajuan Cuti</dt>
                                     <dd class="col-sm-8">{{ $leaveData->leave_history_description }}</dd>
                                     <dt class="col-sm-4">Alamat selama Cuti</dt>
@@ -48,12 +48,19 @@
                                     <dt class="col-sm-4">Nomor yang Bisa Dihubungi selama Cuti</dt>
                                     <dd class="col-sm-8">{{ $leaveData->leave_history_phone }}</dd>
                                     <dt class="col-sm-4">Status Pengajuan Cuti</dt>
-                                    <dd class="col-sm-8">{{ $leaveData->leave_history_status }}</dd>
+                                    <dd class="col-sm-8">
+                                        <span
+                                            class="badge
+        @if ($leaveData->leave_history_status === 'In Review') badge-info
+        @elseif($leaveData->leave_history_status === 'Approved') badge-success
+        @elseif($leaveData->leave_history_status === 'Rejected') badge-danger
+        @else badge-secondary @endif">
+                                            {{ $leaveData->getTranslatedLeaveStatusAttribute() }}
+                                        </span>
+                                    </dd>
                                     <dt class="col-sm-4">Cuti Diterima oleh</dt>
-                                    <dd class="col-sm-8">{{ isset($leaveData->user)
-                                        ? $leaveData->user->user_first_name . ' ' . $leaveData->user->user_last_name . ' (' . $leaveData->user->user_nip . ')'
-                                        : 'Belum Ada Data'
-                                    }}
+                                    <dd class="col-sm-8">
+                                        {{ $leaveData->approvedBy ? $leaveData->approvedBy->user_first_name . ' ' . $leaveData->approvedBy->user_last_name : 'Belum disetujui' }}
 
                                     </dd>
                                 </dl>
@@ -62,7 +69,8 @@
                                 <form method="POST" id="leave_acceptance_form">
                                     @csrf
 
-                                    <input type="hidden" name="leave_history_id" value="{{ $leaveData->leave_history_id }}">
+                                    <input type="hidden" name="leave_history_id"
+                                        value="{{ $leaveData->leave_history_id }}">
 
                                     <div class="col-sm-6">
                                         <div class="form-group">
@@ -70,8 +78,12 @@
                                             <select class="custom-select rounded-0" name="leave_history_status"
                                                 id="leave_history_status">
                                                 <option selected disabled>-- Pilih Keputusan --</option>
-                                                <option value="Rejected" {{ $leaveData->leave_history_id === "Rejected" ? 'selected' : '' }}>Tolak Pengajuan</option>
-                                                <option value="Approved" {{ $leaveData->leave_history_id === "Approved" ? 'selected' : '' }}>Terima Pengajuan</option>
+                                                <option value="Rejected"
+                                                    {{ $leaveData->leave_history_id === 'Rejected' ? 'selected' : '' }}>
+                                                    Tolak Pengajuan</option>
+                                                <option value="Approved"
+                                                    {{ $leaveData->leave_history_id === 'Approved' ? 'selected' : '' }}>
+                                                    Terima Pengajuan</option>
                                             </select>
                                         </div>
                                         <div class="card-footer">
@@ -100,7 +112,8 @@
             const leaveId = formData.get('leave_history_id'); // Assumes an input with name="user_id"
 
             // Replace :leaveId in the URL with the actual user ID
-            const updateUserLeaveBaseUrl = "{{ route('api.leave-history.acceptance', ['leaveId' => ':leaveId']) }}";
+            const updateUserLeaveBaseUrl =
+                "{{ route('api.leave-history.acceptance', ['leaveId' => ':leaveId']) }}";
             const updateUserLeaveUrl = updateUserLeaveBaseUrl.replace(':leaveId', leaveId);
 
             try {

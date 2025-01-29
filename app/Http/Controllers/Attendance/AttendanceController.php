@@ -34,19 +34,20 @@ class AttendanceController extends Controller
         $user = $request->user()->load(['jobTitle', 'workUnits']);
         $userRole = $user->jobTitle->job_title_role ?? null;
 
-        // Role-based filtering
+        // Base query for attendance data
         $query = Attendance::with(['user', 'user.jobTitle', 'user.workUnits']);
 
         if (in_array($userRole, ['Admin', 'Head of Department', 'Secretary'])) {
             // No restrictions for these roles
             $attendanceHistory = $query->get();
         } elseif ($userRole === 'Head of Unit') {
-            // Restrict to employees in the same work unit
+            // Restrict to employees in the same work unit **excluding the Head of Unit themselves**
             $attendanceHistory = $query->whereHas('user', function ($q) use ($user) {
-                $q->where('user_work_unit', $user->user_work_unit);
+                $q->where('user_work_unit', $user->user_work_unit)
+                    ->where('user_id', '!=', $user->user_id); // Exclude the Head of Unit's own attendance
             })->get();
         } elseif ($userRole === 'Employee') {
-            // Restrict to the current user
+            // Restrict to only the current user's attendance
             $attendanceHistory = $query->where('user_id', $user->user_id)->get();
         } else {
             // Redirect unauthorized roles to the unauthorized page
@@ -58,6 +59,7 @@ class AttendanceController extends Controller
             'attendanceHistory' => $attendanceHistory,
         ]);
     }
+
 
 
 

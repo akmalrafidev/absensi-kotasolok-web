@@ -21,4 +21,34 @@ class LeaveHistory extends Model
         return $this->belongsTo(User::class, "user_id", "user_id");
     }
 
+    // Relationship to get the approver's data
+    public function approvedBy()
+    {
+        return $this->belongsTo(User::class, 'leave_history_approved_by', 'user_id');
+    }
+
+    public function getTranslatedLeaveTypeAttribute()
+    {
+        $translations = [
+            'Sick' => 'Sakit',
+            'Maternity' => 'Melahirkan',
+            'Yearly' => 'Tahunan',
+            'Important Reasons' => 'Kepentingan',
+            'Major' => 'Besar',
+            'Other' => 'Lainnya',
+        ];
+
+        return $translations[$this->leave_history_type] ?? $this->leave_history_type;
+    }
+
+    public function getTranslatedLeaveStatusAttribute()
+    {
+        $translations = [
+            'In Review' => 'Sedang Diproses', //
+            'Approved' => 'Diterima',
+            'Rejected' => 'Ditolak'
+        ];
+
+        return $translations[$this->leave_history_status] ?? $this->leave_history_status;
+    }
 }

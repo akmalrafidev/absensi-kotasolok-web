@@ -40,7 +40,8 @@ class UserController extends Controller
         $query = User::with(['jobTitle', 'workUnits']);
         if ($role === 'Head of Unit') {
             // Restrict to employees in the same work unit
-            $employees = $query->where('user_work_unit', $user->user_work_unit)->get();
+            $employees = $query->where('user_work_unit', $user->user_work_unit)
+            ->where('user_id', '!=', $user->user_id)->get();
         } elseif (in_array($role, ['Admin', 'Head of Department', 'Secretary'])) {
             // No restrictions for these roles
             $employees = $query->get();

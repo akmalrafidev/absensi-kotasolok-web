@@ -31,11 +31,11 @@
                                     @if (Auth::user()->jobTitle->job_title_role == 'Admin' ||
                                             Auth::user()->jobTitle->job_title_role == 'Head of Department' ||
                                             Auth::user()->jobTitle->job_title_role == 'Secretary')
-                                        <a href="{{ route('employee.create') }}" class="btn btn-block btn-primary"> + Tambah
+                                        <a href="{{ route('employee.create') }}" class="btn btn-block btn-primary mb-3"> + Tambah
                                             Pegawai</a>
                                     @endif
                                 </div>
-                                <table id="employeeTable" class="table table-bordered table-striped">
+                                <table id="employeeTable" class="table table-bordered table-hover">
                                     <thead>
                                         <tr>
                                             <th>NIP</th>
@@ -103,13 +103,12 @@
 @push('scripts')
     <script>
         document.addEventListener("DOMContentLoaded", function() {
-            // Initialize DataTable
-            const table = $("#employeeTable").DataTable({
+            $("#employeeTable").DataTable({
                 "responsive": true,
                 "lengthChange": false,
                 "autoWidth": false,
-                "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
-            });
+                "buttons": ["copy", "csv", "excel", "pdf", "colvis"]
+            }).buttons().container().appendTo('#employeeTable_wrapper .col-md-6:eq(0)');
         });
 
         function confirmDelete(userId, userName) {
