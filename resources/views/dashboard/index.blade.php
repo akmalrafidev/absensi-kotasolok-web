@@ -95,177 +95,211 @@
                 </div>
                 <!-- /.row -->
 
-                <!-- Main row -->
-                <div class="container-fluid">
-                    <div class="row">
-                        <!-- Employee Distribution Chart -->
-                        <div class="col-md-6">
-                            <div class="card bg-light">
-                                <div class="card-header">
-                                    <h3 class="card-title">Distribusi Pegawai Berdasarkan Unit</h3>
+                @if (Auth::user()->jobTitle->job_title_role == 'Admin' ||
+                        Auth::user()->jobTitle->job_title_role == 'Secretary' ||
+                        Auth::user()->jobTitle->job_title_role == 'Head of Unit')
+                    <!-- Main row -->
+                    <div class="container-fluid">
+                        <div class="row">
+                            <!-- Employee Distribution Chart -->
+                            <div class="col-md-6">
+                                <div class="card bg-light">
+                                    <div class="card-header">
+                                        <h3 class="card-title">Distribusi Pegawai Berdasarkan Unit</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        @if (empty($employeeCounts))
+                                            <p class="text-center text-muted">Data belum tersedia.</p>
+                                        @else
+                                            <canvas id="employeeChart"></canvas>
+                                        @endif
+                                    </div>
                                 </div>
-                                <div class="card-body">
-                                    @if(empty($employeeCounts))
-                                        <p class="text-center text-muted">Data belum tersedia.</p>
-                                    @else
-                                        <canvas id="employeeChart"></canvas>
-                                    @endif
+                            </div>
+
+                            <!-- Monthly Attendance Chart -->
+                            <div class="col-md-6">
+                                <div class="card bg-light">
+                                    <div class="card-header">
+                                        <h3 class="card-title">Statistik Presensi Bulan Ini</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        @if (empty($monthlyAttendance))
+                                            <p class="text-center text-muted">Data belum tersedia.</p>
+                                        @else
+                                            <canvas id="monthlyAttendanceChart"></canvas>
+                                        @endif
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Monthly Attendance Chart -->
-                        <div class="col-md-6">
-                            <div class="card bg-light">
-                                <div class="card-header">
-                                    <h3 class="card-title">Statistik Presensi Bulan Ini</h3>
+                        <div class="row">
+                            <!-- Weekly Attendance Chart -->
+                            <div class="col-md-4">
+                                <div class="card bg-light">
+                                    <div class="card-header">
+                                        <h3 class="card-title">Statistik Presensi Minggu Ini</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        @if (empty($weeklyAttendance))
+                                            <p class="text-center text-muted">Data belum tersedia.</p>
+                                        @else
+                                            <canvas id="weeklyAttendanceChart"></canvas>
+                                        @endif
+                                    </div>
                                 </div>
-                                <div class="card-body">
-                                    @if(empty($monthlyAttendance))
-                                        <p class="text-center text-muted">Data belum tersedia.</p>
-                                    @else
-                                        <canvas id="monthlyAttendanceChart"></canvas>
-                                    @endif
+                            </div>
+
+                            <!-- Late Attendance by Work Unit Chart -->
+                            <div class="col-md-4">
+                                <div class="card bg-light">
+                                    <div class="card-header">
+                                        <h3 class="card-title">Unit dengan Keterlambatan Tertinggi</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        @if (empty($lateByWorkUnit))
+                                            <p class="text-center text-muted">Data belum tersedia.</p>
+                                        @else
+                                            <canvas id="lateByWorkUnitChart"></canvas>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Logbook Rating Chart -->
+                            <div class="col-md-4">
+                                <div class="card bg-light">
+                                    <div class="card-header">
+                                        <h3 class="card-title">Rating Logbook Pegawai</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        @if (empty($logbookRatings))
+                                            <p class="text-center text-muted">Data belum tersedia.</p>
+                                        @else
+                                            <canvas id="logbookRatingsChart"></canvas>
+                                        @endif
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-
-                    <div class="row">
-                        <!-- Weekly Attendance Chart -->
-                        <div class="col-md-4">
-                            <div class="card bg-light">
-                                <div class="card-header">
-                                    <h3 class="card-title">Statistik Presensi Minggu Ini</h3>
-                                </div>
-                                <div class="card-body">
-                                    @if(empty($weeklyAttendance))
-                                        <p class="text-center text-muted">Data belum tersedia.</p>
-                                    @else
-                                        <canvas id="weeklyAttendanceChart"></canvas>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Late Attendance by Work Unit Chart -->
-                        <div class="col-md-4">
-                            <div class="card bg-light">
-                                <div class="card-header">
-                                    <h3 class="card-title">Unit dengan Keterlambatan Tertinggi</h3>
-                                </div>
-                                <div class="card-body">
-                                    @if(empty($lateByWorkUnit))
-                                        <p class="text-center text-muted">Data belum tersedia.</p>
-                                    @else
-                                        <canvas id="lateByWorkUnitChart"></canvas>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Logbook Rating Chart -->
-                        <div class="col-md-4">
-                            <div class="card bg-light">
-                                <div class="card-header">
-                                    <h3 class="card-title">Rating Logbook Pegawai</h3>
-                                </div>
-                                <div class="card-body">
-                                    @if(empty($logbookRatings))
-                                        <p class="text-center text-muted">Data belum tersedia.</p>
-                                    @else
-                                        <canvas id="logbookRatingsChart"></canvas>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <!-- /.row (main row) -->
+                    <!-- /.row (main row) -->
+                @else
+                @endif
             </div><!-- /.container-fluid -->
         </section>
         <!-- /.content -->
     </div>
     @push('scripts')
-    {{-- <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> --}}
+        {{-- <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> --}}
 
-    <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            const pastelColors = [
-                '#FFB6C1', '#FFDDC1', '#B5EAD7', '#A2D5F2', '#E2B3D6',
-                '#F9E79F', '#C5E1A5', '#F7CAC9', '#D4A5A5', '#C1E1C1'
-            ];
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                const pastelColors = [
+                    '#FFB6C1', '#FFDDC1', '#B5EAD7', '#A2D5F2', '#E2B3D6',
+                    '#F9E79F', '#C5E1A5', '#F7CAC9', '#D4A5A5', '#C1E1C1'
+                ];
 
-            // Employee Count Chart (only render if data exists)
-            @if(!empty($employeeCounts))
-            new Chart(document.getElementById('employeeChart'), {
-                type: 'bar',
-                data: {
-                    labels: ['Bidang Tata Kelola', 'Bidang Informatika', 'Bidang Komunikasi'],
-                    datasets: [{
-                        label: 'Jumlah Pegawai',
-                        data: @json(array_values($employeeCounts)),
-                        backgroundColor: pastelColors.slice(0, 3),
-                        borderWidth: 1
-                    }]
-                },
-                options: { responsive: true, plugins: { legend: { display: false } } }
+                // Employee Count Chart (only render if data exists)
+                @if (!empty($employeeCounts))
+                    new Chart(document.getElementById('employeeChart'), {
+                        type: 'bar',
+                        data: {
+                            labels: ['Bidang Tata Kelola', 'Bidang Informatika', 'Bidang Komunikasi'],
+                            datasets: [{
+                                label: 'Jumlah Pegawai',
+                                data: @json(array_values($employeeCounts)),
+                                backgroundColor: pastelColors.slice(0, 3),
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: {
+                                    display: false
+                                }
+                            }
+                        }
+                    });
+                @endif
+
+                // Monthly Attendance Chart
+                @if (!empty($monthlyAttendance))
+                    new Chart(document.getElementById('monthlyAttendanceChart'), {
+                        type: 'pie',
+                        data: {
+                            labels: @json(array_keys($monthlyAttendance)),
+                            datasets: [{
+                                data: @json(array_values($monthlyAttendance)),
+                                backgroundColor: pastelColors.slice(3, 7)
+                            }]
+                        },
+                        options: {
+                            responsive: true
+                        }
+                    });
+                @endif
+
+                // Weekly Attendance Chart
+                @if (!empty($weeklyAttendance))
+                    new Chart(document.getElementById('weeklyAttendanceChart'), {
+                        type: 'pie',
+                        data: {
+                            labels: @json(array_keys($weeklyAttendance)),
+                            datasets: [{
+                                data: @json(array_values($weeklyAttendance)),
+                                backgroundColor: pastelColors.slice(5, 9)
+                            }]
+                        },
+                        options: {
+                            responsive: true
+                        }
+                    });
+                @endif
+
+                // Late Attendance by Work Unit Chart
+                @if (!empty($lateByWorkUnit))
+                    new Chart(document.getElementById('lateByWorkUnitChart'), {
+                        type: 'bar',
+                        data: {
+                            labels: ['Bidang Tata Kelola', 'Bidang Informatika', 'Bidang Komunikasi'],
+                            datasets: [{
+                                label: 'Terlambat',
+                                data: @json(array_values($lateByWorkUnit)),
+                                backgroundColor: pastelColors.slice(7, 10),
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: {
+                                    display: false
+                                }
+                            }
+                        }
+                    });
+                @endif
+
+                // Logbook Ratings Chart
+                @if (!empty($logbookRatings))
+                    new Chart(document.getElementById('logbookRatingsChart'), {
+                        type: 'pie',
+                        data: {
+                            labels: ['1 (Buruk)', '2', '3', '4', '5 (Bagus)'],
+                            datasets: [{
+                                data: @json(array_values($logbookRatings)),
+                                backgroundColor: pastelColors.slice(0, 5)
+                            }]
+                        },
+                        options: {
+                            responsive: true
+                        }
+                    });
+                @endif
             });
-            @endif
-
-            // Monthly Attendance Chart
-            @if(!empty($monthlyAttendance))
-            new Chart(document.getElementById('monthlyAttendanceChart'), {
-                type: 'pie',
-                data: {
-                    labels: @json(array_keys($monthlyAttendance)),
-                    datasets: [{ data: @json(array_values($monthlyAttendance)), backgroundColor: pastelColors.slice(3, 7) }]
-                },
-                options: { responsive: true }
-            });
-            @endif
-
-            // Weekly Attendance Chart
-            @if(!empty($weeklyAttendance))
-            new Chart(document.getElementById('weeklyAttendanceChart'), {
-                type: 'pie',
-                data: {
-                    labels: @json(array_keys($weeklyAttendance)),
-                    datasets: [{ data: @json(array_values($weeklyAttendance)), backgroundColor: pastelColors.slice(5, 9) }]
-                },
-                options: { responsive: true }
-            });
-            @endif
-
-            // Late Attendance by Work Unit Chart
-            @if(!empty($lateByWorkUnit))
-            new Chart(document.getElementById('lateByWorkUnitChart'), {
-                type: 'bar',
-                data: {
-                    labels: ['Bidang Tata Kelola', 'Bidang Informatika', 'Bidang Komunikasi'],
-                    datasets: [{
-                        label: 'Terlambat',
-                        data: @json(array_values($lateByWorkUnit)),
-                        backgroundColor: pastelColors.slice(7, 10),
-                        borderWidth: 1
-                    }]
-                },
-                options: { responsive: true, plugins: { legend: { display: false } } }
-            });
-            @endif
-
-            // Logbook Ratings Chart
-            @if(!empty($logbookRatings))
-            new Chart(document.getElementById('logbookRatingsChart'), {
-                type: 'pie',
-                data: {
-                    labels: ['1 (Buruk)', '2', '3', '4', '5 (Bagus)'],
-                    datasets: [{ data: @json(array_values($logbookRatings)), backgroundColor: pastelColors.slice(0, 5) }]
-                },
-                options: { responsive: true }
-            });
-            @endif
-        });
-    </script>
+        </script>
     @endpush
 @endsection
