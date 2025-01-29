@@ -100,12 +100,12 @@
     <script>
         document.addEventListener("DOMContentLoaded", function() {
             // Initialize DataTable with preloaded data
-            const table = $("#attendanceTable").DataTable({
+            $("#attendanceTable").DataTable({
                 "responsive": true,
                 "lengthChange": false,
                 "autoWidth": false,
-                "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
-            });
+                "buttons": ["copy", "csv", "excel", "pdf", "colvis"]
+            }).buttons().container().appendTo('#attendanceTable_wrapper .col-md-6:eq(0)');
 
             let startDate = '';
             let endDate = '';

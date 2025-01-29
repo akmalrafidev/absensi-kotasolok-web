@@ -253,8 +253,18 @@ class LeaveController extends Controller
      */
     public function edit($leaveId)
     {
-        $leaveData = LeaveHistory::where('leave_history_id', $leaveId)->with(['user'])->first();
-        return view('leave.show', ['leaveData' => $leaveData, 'title' => "Peninjauan Cuti"]);
+        $leaveData = LeaveHistory::where('leave_history_id', $leaveId)
+            ->with(['user', 'approvedBy']) // Load the approver's data
+            ->first();
+
+        if (!$leaveData) {
+            return redirect()->route('leave.list')->with('error', 'Data cuti tidak ditemukan.');
+        }
+
+        return view('leave.show', [
+            'leaveData' => $leaveData,
+            'title' => "Peninjauan Cuti"
+        ]);
     }
 
     /**
@@ -281,7 +291,7 @@ class LeaveController extends Controller
     }
     public function leaveSubmissionAcceptance(Request $request, $leaveId)
     {
-        $user = auth()->user(); // Get the logged-in user
+        $user = Auth::user(); // Get the logged-in user
         $leave = LeaveHistory::where("leave_history_id", $leaveId)->firstOrFail(); // Find the leave request
 
         // Check if the user is allowed to approve/reject the leave

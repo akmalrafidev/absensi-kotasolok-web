@@ -24,12 +24,12 @@
                     <section class="col-lg-12 connectedSortable">
                         <div class="card">
                             <div class="card-header">
-                                <h3 class="card-title">DataTable with default features</h3>
+                                <h3 class="card-title"></h3>
                             </div>
                             <div class="card-body">
                                 <div class="col-sm-2">
                                 </div>
-                                <table id="leaveTable" class="table table-bordered table-striped">
+                                <table id="leaveTable" class="table table-bordered table-hover">
                                     <thead>
                                         <tr>
                                             <th>NIP</th>
@@ -37,6 +37,8 @@
                                             <th>Mulai Cuti</th>
                                             <th>Akhir Cuti</th>
                                             <th>Kategori Cuti</th>
+                                            <th>Alamat selama Cuti</th>
+                                            <th>Nomor Telpon selama Cuti</th>
                                             <th>Status</th>
                                             <th>Aksi</th>
                                         </tr>
@@ -45,16 +47,33 @@
                                         @forelse ($leaveHistories as $leave)
                                             <tr>
                                                 <td>{{ $leave->user->user_nip ?? 'N/A' }}</td>
-                                                <td>{{ $leave->user->user_first_name ?? '' }} {{ $leave->user->user_last_name ?? '' }}</td>
+                                                <td>{{ $leave->user->user_first_name ?? '' }}
+                                                    {{ $leave->user->user_last_name ?? '' }}</td>
                                                 <td>{{ $leave->leave_history_from ?? 'N/A' }}</td>
                                                 <td>{{ $leave->leave_history_to ?? 'N/A' }}</td>
-                                                <td>{{ $leave->leave_history_type ?? 'N/A' }}</td>
-                                                <td>{{ $leave->leave_history_status ?? 'N/A' }}</td>
+                                                <td>{{ $leave->getTranslatedLeaveTypeAttribute() ?? 'N/A' }}</td>
+                                                <td>{{ $leave->leave_history_address ?? 'N/A' }}</td>
+                                                <td>{{ $leave->leave_history_phone ?? 'N/A' }}</td>
                                                 <td>
-                                                    <a href="{{ route('leave.edit', ['leaveId' => $leave->leave_history_id]) }}"
-                                                       class="btn btn-primary btn-block">
-                                                        <i class="fa fa-bell"></i> Lihat Detail
-                                                    </a>
+                                                    <span
+                                                        class="badge
+        @if ($leave->leave_history_status === 'In Review') badge-info
+        @elseif($leave->leave_history_status === 'Approved') badge-success
+        @elseif($leave->leave_history_status === 'Rejected') badge-danger
+        @else badge-secondary @endif">
+                                                        {{ $leave->getTranslatedLeaveStatusAttribute() }}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    @if ($leave->leave_history_status == 'Rejected')
+                                                        Tidak ada aksi tersedia
+                                                    @else
+                                                        <a href="{{ route('leave.edit', ['leaveId' => $leave->leave_history_id]) }}"
+                                                            class="btn btn-primary btn-block">
+                                                            <i class="fa fa-bell"></i> Lihat Detail
+                                                        </a>
+                                                    @endif
+
                                                 </td>
                                             </tr>
                                         @empty
@@ -88,6 +107,18 @@
 
 
 @push('scripts')
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+            $("#leaveTable").DataTable({
+                "responsive": true,
+                "lengthChange": false,
+                "autoWidth": false,
+                "buttons": ["copy", "csv", "excel", "pdf", "colvis"]
+            }).buttons().container().appendTo('#leaveTable_wrapper .col-md-6:eq(0)');
+        });
+</script>
+
     {{-- <script>
         async function fetchLeaveHistoryData() {
             const showEmployeeLeaveBaseUrl = "{{ route('leave.edit', ['leaveId' => ':leaveId']) }}";
