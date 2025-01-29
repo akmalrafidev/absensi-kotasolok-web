@@ -94,6 +94,7 @@
                     <!-- ./col -->
                 </div>
                 <!-- /.row -->
+
                 <!-- Main row -->
                 <div class="container-fluid">
                     <div class="row">
