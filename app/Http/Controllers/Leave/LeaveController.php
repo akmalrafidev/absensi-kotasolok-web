@@ -25,6 +25,9 @@ class LeaveController extends Controller
         // Get the authenticated user
         $user = $request->user()->load(['jobTitle', 'workUnits']);
 
+        $getRole = Auth::user()->jobTitle->job_title_role;
+        dd($getRole);
+
         // Determine the user's role
         $role = $user->jobTitle ? $user->jobTitle->job_title_role : 'Undefined Role';
 
@@ -83,6 +86,7 @@ class LeaveController extends Controller
         ]);
 
         $user = auth()->user();
+        $getRole = Auth::user()->jobTitle->job_title_role;
 
         // Calculate days requested (excluding weekends)
         $leaveFrom = Carbon::parse($request->leave_history_from);
@@ -164,6 +168,7 @@ class LeaveController extends Controller
             'leave_history_address' => $request->leave_history_address,
             'leave_history_phone' => $request->leave_history_phone,
             'leave_history_description' => $request->leave_history_description,
+            'leave_history_status' => $getRole == "Head of Department" ? 'Approved' : 'In Review',
             'leave_history_approved_by' => null,
         ]);
 
@@ -214,7 +219,7 @@ class LeaveController extends Controller
         try {
             $user = Auth::user();
 
-            $leaveHistories = $user->leaves()->get();
+            $leaveHistories = $user->leaves()->orderBy('leave_history_from', 'desc')->get();
 
             // Return the response with attendance history
             return response()->json([
@@ -302,7 +307,7 @@ class LeaveController extends Controller
         // Check if the user is allowed to approve/reject the leave
         if (!$this->canApprove($user, $leave)) {
             return response()->json([
-                'error' => 'You do not have permission to approve this leave.'
+                'error' => 'Anda tidak memiliki izin untuk mengubah data cuti ini!'
             ], 403);
         }
 

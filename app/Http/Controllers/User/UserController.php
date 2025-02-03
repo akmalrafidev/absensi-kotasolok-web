@@ -168,7 +168,7 @@ class UserController extends Controller
                 return response()->json([
                     "errors" => [
                         'status' => 'Error',
-                        'message' => 'You do not have permission to create an employee data.'
+                        'message' => 'Anda tidak memiliki izin untuk mengelola data pegawai!'
                     ]
                 ], 403);
             }
