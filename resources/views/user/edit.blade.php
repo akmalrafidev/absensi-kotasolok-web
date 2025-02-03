@@ -119,6 +119,10 @@
                                                     </div> --}}
                                                     <input type="file" name="user_photo_url" id="">
                                                 </div>
+
+                                                <p>Foto saat ini:</p>
+                                                <img class="img-fluid" src="{{ asset('storage/' . $user->user_photo_url) }}"
+                                                    alt="Foto pegawai..." style="max-height: 120px; object-fit: contain;">
                                             </div>
                                         </div>
 

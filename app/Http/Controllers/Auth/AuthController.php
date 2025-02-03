@@ -20,35 +20,36 @@ class AuthController extends Controller
     }
 
     public function login(Request $request)
-{
-    try {
-        // Validate the request
-        $credentials = $request->validate([
-            'user_nip' => ['required'],
-            'user_password' => ['required'],
-        ]);
+    {
+        try {
+            // Validate the request
+            $credentials = $request->validate([
+                'user_nip' => ['required'],
+                'user_password' => ['required'],
+            ]);
 
-        // Attempt to authenticate using user_nip and user_password
-        if (Auth::attempt([
-            'user_nip' => $credentials['user_nip'],
-            'password' => $credentials['user_password']
-        ])) {
-            $request->session()->regenerate();
+            // Attempt authentication
+            if (Auth::attempt([
+                'user_nip' => $credentials['user_nip'],
+                'password' => $credentials['user_password']
+            ])) {
+                $request->session()->regenerate();
+                return redirect('/dashboard')->with('success', 'Login successful!');
+            }
 
-            return redirect('/dashboard')->with('success', 'Login successful!');
+            // If authentication fails, return with errors
+            return back()->withErrors([
+                'errors' => 'NIP atau Password tidak sesuai. Silahkan coba lagi.',
+            ])->withInput(); // Keep the previous input for convenience
+
+        } catch (\Exception $e) {
+            // Handle unexpected errors
+            return back()->withErrors([
+                'error' => 'Terjadi kesalahan: ' . $e->getMessage(),
+            ]);
         }
-
-        // If authentication fails
-        return back()->withErrors([
-            'user_nip' => 'The provided credentials do not match our records.',
-        ])->withInput($request->only('user_nip'));
-    } catch (\Exception $e) {
-        // Handle unexpected errors
-        return back()->withErrors([
-            'error' => 'An unexpected error occurred: ' . $e->getMessage(),
-        ]);
     }
-}
+
 
 
     public function logout(Request $request)

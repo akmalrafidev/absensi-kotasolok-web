@@ -29,36 +29,47 @@
 
         <div class="card">
             <div class="card-body login-card-body">
-                <p class="login-box-msg">Sign in to start your session</p>
+                <form action="{{ route('login-process') }}" method="post">
+                    @csrf
+                    <p class="login-box-msg">Sign in to start your session</p>
 
-                <div class="input-group mb-3">
-                    <input type="text" id="user_nip" class="form-control"
-                        placeholder="Nomor Identitas Pegawai (NIP)">
-                    <div class="input-group-append">
-                        <div class="input-group-text">
-                            <span class="fas fa-envelope"></span>
+                    @error('errors')
+                        <p class="alert alert-danger">{{ $message }}</p> <!-- Display validation error for user_nip -->
+                    @enderror
+
+                    <div class="input-group mb-3">
+                        <input type="text" id="user_nip" class="form-control"
+                            placeholder="Nomor Identitas Pegawai (NIP)" name="user_nip">
+                        <div class="input-group-append">
+                            <div class="input-group-text">
+                                <span class="fas fa-user"></span>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div id="error-user-nip" class="text-danger"></div> <!-- Error message for NIP -->
+                    <div id="error-user-nip" class="text-danger"></div> <!-- Error message for NIP -->
 
-                <div class="input-group mb-3">
-                    <input type="password" id="user_password" class="form-control" placeholder="Password">
-                    <div class="input-group-append">
-                        <div class="input-group-text">
-                            <span class="fas fa-lock"></span>
+                    <div class="input-group mb-3">
+                        <input type="password" id="user_password" class="form-control" placeholder="Password"
+                            name="user_password">
+                        <div class="input-group-append">
+                            <div class="input-group-text">
+                                <span class="fas fa-eye-slash" id="togglePassword" style="cursor: pointer;"></span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    {{-- @if ($errors->has('error'))
+                        <p class="alert alert-danger">{{ $errors->first('error') }}</p> <!-- Display general error message -->
+                    @endif --}}
+
+                    <div class="row">
+                        <div class="col-12">
+                            {{-- <a href="#" id="loginButton" >Sign In</a> --}}
+                            <button type="submit" class="btn btn-primary btn-block">Login</button>
                         </div>
                     </div>
-                </div>
-                <div id="error-user-password" class="text-danger"></div> <!-- Error message for Password -->
-
-                <div id="error-general" class="alert alert-danger d-none"></div> <!-- General error message -->
-
-                <div class="row">
-                    <div class="col-12">
-                        <a href="#" id="loginButton" class="btn btn-primary btn-block">Sign In</a>
-                    </div>
-                </div>
+                </form>
             </div>
         </div>
     </div>
@@ -77,6 +88,29 @@
 
 
     <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const togglePassword = document.getElementById("togglePassword");
+            const passwordInput = document.getElementById("user_password");
+
+            togglePassword.addEventListener("click", function() {
+                // Toggle password visibility
+                const type = passwordInput.type === "password" ? "text" : "password";
+                passwordInput.type = type;
+
+                // Change icon based on state
+                if (type === "password") {
+                    togglePassword.classList.remove("fa-eye");
+                    togglePassword.classList.add("fa-eye-slash");
+                } else {
+                    togglePassword.classList.remove("fa-eye-slash");
+                    togglePassword.classList.add("fa-eye");
+                }
+            });
+        });
+    </script>
+
+
+    {{-- <script>
         document.addEventListener('DOMContentLoaded', function() {
             const loginButton = document.getElementById('loginButton');
 
@@ -136,7 +170,7 @@
                 }
             });
         });
-    </script>
+    </script> --}}
 </body>
 
 </html>
