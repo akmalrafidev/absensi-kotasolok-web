@@ -65,32 +65,34 @@
                                     </dd>
                                 </dl>
                                 <section class="mt-5"></section>
-                                <hr>
-                                <form method="POST" id="leave_acceptance_form">
-                                    @csrf
+                                @if ($leaveData->leave_history_status != 'Approved')
+                                    <hr>
+                                    <form method="POST" id="leave_acceptance_form">
+                                        @csrf
 
-                                    <input type="hidden" name="leave_history_id"
-                                        value="{{ $leaveData->leave_history_id }}">
+                                        <input type="hidden" name="leave_history_id"
+                                            value="{{ $leaveData->leave_history_id }}">
 
-                                    <div class="col-sm-6">
-                                        <div class="form-group">
-                                            <label for="kedinasan">Pilih Keputusan untuk Pengajuan Cuti</label>
-                                            <select class="custom-select rounded-0" name="leave_history_status"
-                                                id="leave_history_status">
-                                                <option selected disabled>-- Pilih Keputusan --</option>
-                                                <option value="Rejected"
-                                                    {{ $leaveData->leave_history_id === 'Rejected' ? 'selected' : '' }}>
-                                                    Tolak Pengajuan</option>
-                                                <option value="Approved"
-                                                    {{ $leaveData->leave_history_id === 'Approved' ? 'selected' : '' }}>
-                                                    Terima Pengajuan</option>
-                                            </select>
+                                        <div class="col-sm-6">
+                                            <div class="form-group">
+                                                <label for="kedinasan">Pilih Keputusan untuk Pengajuan Cuti</label>
+                                                <select class="custom-select rounded-0" name="leave_history_status"
+                                                    id="leave_history_status">
+                                                    <option selected disabled>-- Pilih Keputusan --</option>
+                                                    <option value="Rejected"
+                                                        {{ $leaveData->leave_history_id === 'Rejected' ? 'selected' : '' }}>
+                                                        Tolak Pengajuan</option>
+                                                    <option value="Approved"
+                                                        {{ $leaveData->leave_history_id === 'Approved' ? 'selected' : '' }}>
+                                                        Terima Pengajuan</option>
+                                                </select>
+                                            </div>
+                                            <div class="card-footer">
+                                                <button type="submit" class="btn btn-primary">Submit</button>
+                                            </div>
                                         </div>
-                                        <div class="card-footer">
-                                            <button type="submit" class="btn btn-primary">Submit</button>
-                                        </div>
-                                    </div>
-                                </form>
+                                    </form>
+                                @endif
                             </div>
                         </div>
                     </section>

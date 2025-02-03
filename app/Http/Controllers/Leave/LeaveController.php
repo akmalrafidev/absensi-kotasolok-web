@@ -140,12 +140,17 @@ class LeaveController extends Controller
             ], 400);
         }
 
-        $rejectAllRemainingPendingLeaveSubmission = LeaveHistory::where('leave_history_status', 'In Review')->where('user_id', $user->user_id)->update(['leave_history_status' => 'Rejected']);
+        $pendingLeaves = LeaveHistory::where('leave_history_status', 'In Review')
+            ->where('user_id', $user->user_id);
 
-        if (!$rejectAllRemainingPendingLeaveSubmission) {
-            return response()->json([
-                'error' => 'Terjadi kesalahan ketika mengubah status submisi cuti'
-            ], 400);
+        if ($pendingLeaves->exists()) {
+            $rejectAllRemainingPendingLeaveSubmission = $pendingLeaves->update(['leave_history_status' => 'Rejected']);
+
+            if (!$rejectAllRemainingPendingLeaveSubmission) {
+                return response()->json([
+                    'error' => 'Terjadi kesalahan ketika mengubah status submisi cuti'
+                ], 400);
+            }
         }
 
         // change leave_history_status of the specific user requested to Rejected before creating the new one.

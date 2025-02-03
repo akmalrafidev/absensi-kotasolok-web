@@ -152,26 +152,34 @@
                             </div>
 
                             <!-- Late Attendance by Work Unit Chart -->
-                            <div class="col-md-4">
-                                <div class="card bg-light">
-                                    <div class="card-header">
-                                        <h3 class="card-title">Unit dengan Keterlambatan Tertinggi</h3>
-                                    </div>
-                                    <div class="card-body">
-                                        @if (empty($lateByWorkUnit))
-                                            <p class="text-center text-muted">Data belum tersedia.</p>
-                                        @else
-                                            <canvas id="lateByWorkUnitChart"></canvas>
-                                        @endif
+                            @if ($role != 'Employee')
+                                <div class="col-md-4">
+                                    <div class="card bg-light">
+                                        <div class="card-header">
+                                            <h3 class="card-title">Unit dengan Keterlambatan Tertinggi</h3>
+                                        </div>
+                                        <div class="card-body">
+                                            @if (empty($lateByWorkUnit))
+                                                <p class="text-center text-muted">Data belum tersedia.</p>
+                                            @else
+                                                <canvas id="lateByWorkUnitChart"></canvas>
+                                            @endif
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
+                            @endif
 
                             <!-- Logbook Rating Chart -->
                             <div class="col-md-4">
                                 <div class="card bg-light">
                                     <div class="card-header">
-                                        <h3 class="card-title">Rating Logbook Pegawai</h3>
+                                        @if ($role === 'Employee')
+                                            <h3 class="card-title">Rating Logbook Anda</h3>
+                                        @else
+                                            <h3 class="card-title">Rating Logbook Pegawai</h3>
+                                        @endif
+                                        <canvas id="logbookChart"></canvas>
+
                                     </div>
                                     <div class="card-body">
                                         @if (empty($logbookRatings))
@@ -264,7 +272,7 @@
                     new Chart(document.getElementById('lateByWorkUnitChart'), {
                         type: 'bar',
                         data: {
-                            labels: ['Bidang Tata Kelola', 'Bidang Informatika', 'Bidang Komunikasi'],
+                            labels: ['Bidang Tata Kelola', 'Bidang Informatika dan Persandian', 'Bidang Informasi dan Komunikasi Publik'],
                             datasets: [{
                                 label: 'Terlambat',
                                 data: @json(array_values($lateByWorkUnit)),
