@@ -78,7 +78,7 @@
                 </li>
                 @if (Auth::user()->jobTitle->job_title_role === "Admin")
                 <li class="nav-item d-none d-sm-inline-block">
-                    <a href="{{ route('qr-code.generator') }}" class="nav-link">QR Code Presensi</a>
+                    <a href="{{ route('qr-code.generator') }}" class="nav-link" target="_blank">QR Code Presensi</a>
                 </li>
                 @endif
             </ul>

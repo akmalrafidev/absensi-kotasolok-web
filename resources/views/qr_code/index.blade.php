@@ -77,6 +77,28 @@
 
     @push('scripts')
         <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                // Function to request full-screen mode
+                function openFullScreen() {
+                    let docElement = document.documentElement; // Get the full document
+
+                    if (docElement.requestFullscreen) {
+                        docElement.requestFullscreen();
+                    } else if (docElement.mozRequestFullScreen) { // Firefox
+                        docElement.mozRequestFullScreen();
+                    } else if (docElement.webkitRequestFullscreen) { // Chrome, Safari, and Opera
+                        docElement.webkitRequestFullscreen();
+                    } else if (docElement.msRequestFullscreen) { // IE/Edge
+                        docElement.msRequestFullscreen();
+                    }
+                }
+
+                // Call full-screen function after a short delay to prevent user blocking
+                setTimeout(() => {
+                    openFullScreen();
+                }, 500); // Delay for smooth execution
+            });
+
             $(document).ready(function() {
                 // const token = sessionStorage.getItem('auth_token');
 

@@ -288,13 +288,19 @@ class AttendanceController extends Controller
     public function attendanceHistoryForWeb(Request $request): JsonResponse
     {
         try {
-            $query = Attendance::with(['user', 'user.jobTitle', 'user.workUnits']);
+            // Get today's date
+            $today = Carbon::today()->toDateString();
+
+            // Query attendance records with user relationships
+            $query = Attendance::with(['user', 'user.jobTitle', 'user.workUnits'])
+                ->whereDate('attendance_entry_time', $today)
+                ->where('attendance_entry_status', '!=', 'Leave'); // Exclude Leave
 
             // Apply date range filter if provided
             if ($request->has('start_date') && $request->has('end_date')) {
                 $query->whereBetween('attendance_entry_time', [
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59'
+                    Carbon::parse($request->start_date)->startOfDay(),
+                    Carbon::parse($request->end_date)->endOfDay(),
                 ]);
             }
 
