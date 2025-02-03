@@ -89,6 +89,8 @@
                                             <th>Mulai Cuti</th>
                                             <th>Akhir Cuti</th>
                                             <th>Kategori Cuti</th>
+                                            <th>Alamat selama Cuti</th>
+                                            <th>Nomor Telpon selama Cuti</th>
                                             <th>Status</th>
                                             <th>Aksi</th>
                                         </tr>
