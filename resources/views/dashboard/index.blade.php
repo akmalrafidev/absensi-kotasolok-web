@@ -228,6 +228,13 @@
                                 legend: {
                                     display: false
                                 }
+                            },
+                            scales: {
+                                yAxes: [{
+                                    ticks: {
+                                        beginAtZero: true
+                                    }
+                                }]
                             }
                         }
                     });
@@ -258,11 +265,11 @@
                             labels: @json(array_keys($weeklyAttendance)),
                             datasets: [{
                                 data: @json(array_values($weeklyAttendance)),
-                                backgroundColor: pastelColors.slice(5, 9)
+                                backgroundColor: pastelColors.slice(5, 9, 2)
                             }]
                         },
                         options: {
-                            responsive: true
+                            responsive: true,
                         }
                     });
                 @endif
@@ -272,7 +279,9 @@
                     new Chart(document.getElementById('lateByWorkUnitChart'), {
                         type: 'bar',
                         data: {
-                            labels: ['Bidang Tata Kelola', 'Bidang Informatika dan Persandian', 'Bidang Informasi dan Komunikasi Publik'],
+                            labels: ['Bidang Tata Kelola', 'Bidang Informatika dan Persandian',
+                                'Bidang Informasi dan Komunikasi Publik'
+                            ],
                             datasets: [{
                                 label: 'Terlambat',
                                 data: @json(array_values($lateByWorkUnit)),

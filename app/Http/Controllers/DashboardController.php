@@ -40,36 +40,38 @@ class DashboardController extends Controller
         $lateByWorkUnit = [];
         $logbookRatings = [];
 
-        // Filter data based on user role
+        // Define the base query
         $query = Attendance::query();
 
+        // Role-based filtering
         if (in_array($role, ['Admin', 'Head of Department', 'Secretary'])) {
-            // No restrictions for these roles
+            // Admin, Head of Department, and Secretary: No restrictions
         } elseif ($role === 'Head of Unit') {
-            // Restrict to employees in the same unit (excluding the Head of Unit itself)
+            // Head of Unit: Show only employees in the same unit, but exclude themselves
             $query->whereHas('user', function ($q) use ($user) {
                 $q->where('user_work_unit', $user->user_work_unit)
                     ->where('user_id', '!=', $user->user_id);
             });
         } elseif ($role === 'Employee') {
-            // Restrict to the current user only
+            // Employee: Only their own data
             $query->where('user_id', $user->user_id);
         } else {
             return redirect()->route('unauthorized');
         }
 
-        // **Existing counts (KEEPING PREVIOUS LOGIC)**
-        $todayAttendanceCount = $query->whereDate('attendance_entry_time', $today)->count();
-        $leaveCount = $query->where('attendance_entry_status', 'Leave')->count();
-        $lateCount = $query->where('attendance_entry_status', 'Late')->count();
-        $earlyExitCount = $query->where('attendance_exit_status', 'Early Exit')->count();
-        $usersWithLeaveCount = $query->where('attendance_entry_status', 'Leave')
+        // **Existing counts (keeping previous logic)**
+        $todayAttendanceCount = (clone $query)->whereDate('attendance_entry_time', $today)->count();
+        $leaveCount = (clone $query)->where('attendance_entry_status', 'Leave')->count();
+        $lateCount = (clone $query)->where('attendance_entry_status', 'Late')->count();
+        $earlyExitCount = (clone $query)->where('attendance_exit_status', 'Early Exit')->count();
+
+        $usersWithLeaveCount = (clone $query)
+            ->where('attendance_entry_status', 'Leave')
             ->whereDate('attendance_entry_time', '<=', $today)
             ->distinct('user_id')
             ->count('user_id');
 
-        // **New Data for Chart.js**
-        // Employee count per unit including Head of Unit (Rounded)
+        // **Employee count per unit including Head of Unit (rounded)**
         if (in_array($role, ['Admin', 'Head of Department', 'Secretary'])) {
             $employeeCounts = User::whereIn('user_work_unit', [1, 2, 3])
                 ->whereHas('jobTitle', function ($query) {
@@ -78,19 +80,21 @@ class DashboardController extends Controller
                 ->selectRaw('user_work_unit, COUNT(*) as total')
                 ->groupBy('user_work_unit')
                 ->pluck('total', 'user_work_unit')
-                ->map(fn($count) => round($count))
+                ->map(fn($count) => round($count)) // Ensure whole numbers
                 ->toArray();
         }
 
         // **Monthly Attendance Data (Pie Chart)**
-        $monthlyAttendance = $query->whereBetween('attendance_entry_time', [now()->startOfMonth(), now()->endOfDay()])
+        $monthlyAttendance = (clone $query)
+            ->whereBetween('attendance_entry_time', [$startOfMonth, now()->endOfDay()])
             ->selectRaw('attendance_entry_status, COUNT(*) as total')
             ->groupBy('attendance_entry_status')
             ->pluck('total', 'attendance_entry_status')
             ->toArray();
 
         // **Weekly Attendance Data (Pie Chart)**
-        $weeklyAttendance = $query->whereBetween('attendance_entry_time', [now()->startOfWeek(), now()->endOfDay()])
+        $weeklyAttendance = (clone $query)
+            ->whereBetween('attendance_entry_time', [$startOfWeek, now()->endOfDay()])
             ->selectRaw('attendance_entry_status, COUNT(*) as total')
             ->groupBy('attendance_entry_status')
             ->pluck('total', 'attendance_entry_status')
@@ -104,22 +108,23 @@ class DashboardController extends Controller
                 })
                 ->selectRaw('user_work_unit, COUNT(*) as total')
                 ->groupBy('user_work_unit')
-                ->pluck('total', 'user_work_unit')->toArray();
+                ->pluck('total', 'user_work_unit')
+                ->toArray();
         }
-
-        // dd($lateByWorkUnit);
 
         // **Logbook Ratings (Pie Chart)**
         if (in_array($role, ['Admin', 'Head of Department', 'Secretary', 'Head of Unit'])) {
             // Higher roles can see all employees' logbook ratings
-            $logbookRatings = Attendance::whereNotNull('attendance_logbook_rating')
+            $logbookRatings = (clone $query)
+                ->whereNotNull('attendance_logbook_rating')
                 ->selectRaw('attendance_logbook_rating, COUNT(*) as total')
                 ->groupBy('attendance_logbook_rating')
                 ->pluck('total', 'attendance_logbook_rating')
                 ->toArray();
         } elseif ($role === 'Employee') {
             // Employees can only see their own logbook ratings
-            $logbookRatings = Attendance::whereNotNull('attendance_logbook_rating')
+            $logbookRatings = (clone $query)
+                ->whereNotNull('attendance_logbook_rating')
                 ->where('user_id', $user->user_id)
                 ->selectRaw('attendance_logbook_rating, COUNT(*) as total')
                 ->groupBy('attendance_logbook_rating')
@@ -142,6 +147,7 @@ class DashboardController extends Controller
             'logbookRatings' => $logbookRatings,
         ]);
     }
+
 
 
     /**
