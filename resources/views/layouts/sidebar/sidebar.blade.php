@@ -88,19 +88,38 @@
 
                 <div class="">
                     <li class="nav-item">
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button type="submit" class="btn btn-block bg-gradient-danger">Logout</button>
-
-                        </form>
-                        <a href="{{ route('logout') }}" class="nav-link" id="logout-link">
-
-                        </a>
+                        <button type="button" class="btn btn-block bg-gradient-danger"
+                            onclick="confirmLogout()">Logout</button>
                     </li>
+
+                    <form id="logoutForm" method="POST" action="{{ route('logout') }}" style="display: none;">
+                        @csrf
+                    </form>
                 </div>
             </ul>
         </nav>
         <!-- /.sidebar-menu -->
     </div>
+
+    @push('scripts')
+        <script>
+            function confirmLogout() {
+                Swal.fire({
+                    title: 'Logout?',
+                    text: "Apakah Anda yakin ingin logout dari sistem?",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Logout',
+                    cancelButtonText: 'Batal',
+                    reverseButtons: true
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        document.getElementById('logoutForm').submit();
+                    }
+                });
+            }
+        </script>
+    @endpush
+
 
 </aside>

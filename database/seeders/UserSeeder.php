@@ -29,7 +29,7 @@ class UserSeeder extends Seeder
             "user_work_unit" => 4,
             "user_job_title" => 1,
             "user_work_period" => "27/01/2022",
-            "user_photo_url" => "https://picsum.photos/200/300",
+            "user_photo_url" => "photos/kl7ptPjD0CqDVqIlXxoOtLiDa3lwXjkWLPhspuQW.jpg",
             "user_is_on_leave" => false
         ]);
 
@@ -45,7 +45,7 @@ class UserSeeder extends Seeder
             "user_work_unit" => 4,
             "user_job_title" => 2,
             "user_work_period" => "11/01/2016",
-            "user_photo_url" => "https://picsum.photos/200/300",
+            "user_photo_url" => "photos/kl7ptPjD0CqDVqIlXxoOtLiDa3lwXjkWLPhspuQW.jpg",
             "user_is_on_leave" => false
         ]);
 
@@ -61,7 +61,7 @@ class UserSeeder extends Seeder
             "user_work_unit" => 4,
             "user_job_title" => 9,
             "user_work_period" => "11/01/2016",
-            "user_photo_url" => "https://picsum.photos/200/300",
+            "user_photo_url" => "photos/kl7ptPjD0CqDVqIlXxoOtLiDa3lwXjkWLPhspuQW.jpg",
             "user_is_on_leave" => false
         ]);
 
@@ -77,7 +77,7 @@ class UserSeeder extends Seeder
             "user_work_unit" => 1,
             "user_job_title" => 3,
             "user_work_period" => "18/05/2021",
-            "user_photo_url" => "https://picsum.photos/200/300",
+            "user_photo_url" => "photos/kl7ptPjD0CqDVqIlXxoOtLiDa3lwXjkWLPhspuQW.jpg",
             "user_is_on_leave" => false
         ]);
 
@@ -93,7 +93,7 @@ class UserSeeder extends Seeder
             "user_work_unit" => 2,
             "user_job_title" => 4,
             "user_work_period" => "18/05/2023",
-            "user_photo_url" => "https://picsum.photos/200/300",
+            "user_photo_url" => "photos/kl7ptPjD0CqDVqIlXxoOtLiDa3lwXjkWLPhspuQW.jpg",
             "user_is_on_leave" => false
         ]);
 
@@ -109,7 +109,7 @@ class UserSeeder extends Seeder
             "user_work_unit" => 3,
             "user_job_title" => 5,
             "user_work_period" => "29/09/2020",
-            "user_photo_url" => "https://picsum.photos/200/300",
+            "user_photo_url" => "photos/kl7ptPjD0CqDVqIlXxoOtLiDa3lwXjkWLPhspuQW.jpg",
             "user_is_on_leave" => false
         ]);
     }

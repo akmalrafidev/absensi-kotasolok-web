@@ -60,7 +60,7 @@
                                     </dd>
                                     <dt class="col-sm-4">Cuti Diterima oleh</dt>
                                     <dd class="col-sm-8">
-                                        {{ $leaveData->approvedBy ? $leaveData->approvedBy->user_first_name . ' ' . $leaveData->approvedBy->user_last_name : 'Belum disetujui' }}
+                                        {{ $leaveData->approvedBy ? $leaveData->approvedBy->user_first_name . ' ' . $leaveData->approvedBy->user_last_name : 'Tidak ada data' }}
 
                                     </dd>
                                 </dl>

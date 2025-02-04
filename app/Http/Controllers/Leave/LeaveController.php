@@ -26,7 +26,7 @@ class LeaveController extends Controller
         $user = $request->user()->load(['jobTitle', 'workUnits']);
 
         $getRole = Auth::user()->jobTitle->job_title_role;
-        dd($getRole);
+        // dd($getRole);
 
         // Determine the user's role
         $role = $user->jobTitle ? $user->jobTitle->job_title_role : 'Undefined Role';
