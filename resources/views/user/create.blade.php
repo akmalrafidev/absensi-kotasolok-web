@@ -105,14 +105,12 @@
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <label for="exampleInputFile">Foto Pegawai (.jpg, .png)</label>
-                                                    <div class="input-group">
-                                                        <div class="custom-file">
-                                                            <input type="file" name="user_photo_url"
-                                                                class="custom-file-input" id="exampleInputFile">
+                                                    {{-- <div class="input-group">
+                                                            <input type="file" name="user_photo_url"/>
                                                             <label class="custom-file-label" for="exampleInputFile">Pilih
                                                                 file...</label>
-                                                        </div>
-                                                    </div>
+                                                    </div> --}}
+                                                    <input type="file" name="user_photo_url" id="">
                                                 </div>
                                             </div>
                                         </div>

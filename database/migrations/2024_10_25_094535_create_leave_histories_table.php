@@ -23,6 +23,7 @@ return new class extends Migration
             $table->string("leave_history_address");
             $table->string("leave_history_phone");
             $table->enum("leave_history_status", ["In Review", "Rejected", "Approved"]);
+            $table->string("leave_history_approval_reason")->default("-");
             $table->string("leave_history_approved_by")->nullable();
             $table->timestamps();
 

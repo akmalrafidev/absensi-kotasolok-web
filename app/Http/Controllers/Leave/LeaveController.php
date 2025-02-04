@@ -318,6 +318,7 @@ class LeaveController extends Controller
 
         // Update the leave status
         $leave->update([
+            'leave_history_approval_reason' => $request->leave_history_approval_reason,
             'leave_history_status' => $request->leave_history_status,
             'leave_history_approved_by' => $user->user_id, // Log approver's ID
         ]);

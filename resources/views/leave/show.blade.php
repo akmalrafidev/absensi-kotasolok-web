@@ -58,14 +58,18 @@
                                             {{ $leaveData->getTranslatedLeaveStatusAttribute() }}
                                         </span>
                                     </dd>
-                                    <dt class="col-sm-4">Cuti Diterima oleh</dt>
+                                    <dt class="col-sm-4">Cuti Diproses oleh</dt>
                                     <dd class="col-sm-8">
                                         {{ $leaveData->approvedBy ? $leaveData->approvedBy->user_first_name . ' ' . $leaveData->approvedBy->user_last_name : 'Tidak ada data' }}
 
                                     </dd>
+                                    <dt class="col-sm-4">Alasan Penerimaan/Penolakan Cuti</dt>
+                                    <dd class="col-sm-8">
+                                        {{ $leaveData->leave_history_approval_reason}}
+                                    </dd>
                                 </dl>
                                 <section class="mt-5"></section>
-                                @if ($leaveData->leave_history_status != 'Approved')
+                                @if ($leaveData->leave_history_status == 'In Review')
                                     <hr>
                                     <form method="POST" id="leave_acceptance_form">
                                         @csrf
@@ -87,9 +91,18 @@
                                                         Terima Pengajuan</option>
                                                 </select>
                                             </div>
-                                            <div class="card-footer">
-                                                <button type="submit" class="btn btn-primary">Submit</button>
+                                        </div>
+
+                                        <div class="col-sm-6">
+                                            <div class="form-group">
+                                                <label for="exampleInputEmail1">Alasan Penerimaan/Penolakan Cuti</label>
+                                                <input type="text" class="form-control" name="leave_history_approval_reason"
+                                                    placeholder="Isi alasan">
                                             </div>
+                                        </div>
+
+                                        <div class="card-footer">
+                                            <button type="submit" class="btn btn-primary">Submit</button>
                                         </div>
                                     </form>
                                 @endif

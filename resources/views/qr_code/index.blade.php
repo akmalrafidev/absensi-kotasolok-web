@@ -1,279 +1,215 @@
-@extends('layouts.main')
+<!DOCTYPE html>
+<html lang="en">
 
-@section('container')
-    <div class="content-wrapper">
-        <!-- Content Header (Page header) -->
-        <div class="content-header">
-            <div class="container-fluid">
-                <div class="row mb-2">
-                    <div class="col-sm-6">
-                        <h1 class="m-0">QR Code Scanning</h1>
-                    </div><!-- /.col -->
-                    <div class="col-sm-6">
-                        <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="#">Home</a></li>
-                            <li class="breadcrumb-item active">QR Code Scanning</li>
-                        </ol>
-                    </div><!-- /.col -->
-                </div><!-- /.row -->
-            </div><!-- /.container-fluid -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Scanning - E-Attend</title>
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <!-- SweetAlert -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- QR Code Generator -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+    <!-- Axios -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <style>
+        /* Background */
+        body {
+            background-color: #3d5191;
+            /* Soft blue */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        /* Centered container */
+        .qr-container {
+            max-width: 900px;
+            width: 100%;
+            padding: 20px;
+            background: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        /* QR code styling */
+        #qrCodeCanvas {
+            display: flex;
+            justify-content: center;
+            padding: 15px;
+        }
+
+        /* Table styling */
+        .table-hover tbody tr:hover {
+            background-color: #e3f2fd;
+            /* Light blue */
+            transition: background-color 0.3s ease-in-out;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="qr-container">
+        <h3><i class="fas fa-qr-code"></i> QR Code Presensi</h3>
+        <p>Silahkan scan QR Code ini pada aplikasi presensi</p>
+
+        <div id="qrCodeCanvas"></div>
+        <p><strong>Berlaku dari:</strong> <span id="validBy">Loading...</span></p>
+        <p><strong>Berlaku sampai:</strong> <span id="validUntil">Loading...</span></p>
+
+        <p id="countdown"></p>
+
+        <div class="table-container mt-3">
+            <table id="attendanceTable" class="table table-bordered table-hover">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>NIP</th>
+                        <th>Nama Pegawai</th>
+                        <th>Jabatan</th>
+                        <th>Unit Kerja</th>
+                        <th>Jam Masuk</th>
+                        <th>Jam Keluar</th>
+                        <th>Status Masuk</th>
+                        <th>Status Keluar</th>
+                    </tr>
+                </thead>
+                <tbody id="attendanceTableBody">
+                    <!-- Data populated dynamically -->
+                </tbody>
+            </table>
         </div>
-        <!-- /.content-header -->
-
-        <!-- Main content -->
-        <section class="content">
-            <div class="container-fluid">
-                <div class="row justify-content-center">
-                    <div class="col-sm-12">
-                        <div class="card">
-                            <div class="card-header">
-                                <h3 class="card-title">
-                                    <i class="fas fa-qr-code mr-1"></i>
-                                    QR Code Scan
-                                </h3>
-                            </div><!-- /.card-header -->
-                            {{-- <div class="card-body">
-                                <p>Current QR Code: <img id="qrCode" src="" alt="QR Code"
-                                        style="max-width: 200px; height: auto;" /></p>
-
-                                <p>Valid From: <span id="validBy">Loading...</span></p>
-                                <p>Valid Until: <span id="validUntil">Loading...</span></p>
-                            </div> --}}
-
-
-                            <div class="card-body">
-                                <p>Current QR Code:</p>
-                                <div id="qrCodeCanvas"></div>
-                                <p>Valid From: <span id="validBy">Loading...</span></p>
-                                <p>Valid Until: <span id="validUntil">Loading...</span></p>
-                            </div>
-                            <table id="attendanceTable" class="table table-bordered table-striped">
-                                <thead>
-                                    <tr>
-                                        <th>NIP</th>
-                                        <th>Nama Pegawai</th>
-                                        <th>Jabatan</th>
-                                        <th>Unit Kerja</th>
-                                        <th>Jam Masuk</th>
-                                        <th>Jam Keluar</th>
-                                        <th>Status Masuk Kerja</th>
-                                        <th>Status Keluar Kerja</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="attendanceTableBody">
-                                    <!-- Rows will be dynamically populated here -->
-                                </tbody>
-
-                            </table>
-
-                        </div>
-                    </div>
-                </div>
-            </div><!-- /.container-fluid -->
-        </section>
-        <!-- /.content -->
     </div>
 
-
-    @push('scripts')
-        <script>
-            document.addEventListener("DOMContentLoaded", function() {
-                // Function to request full-screen mode
-                function openFullScreen() {
-                    let docElement = document.documentElement; // Get the full document
-
-                    if (docElement.requestFullscreen) {
-                        docElement.requestFullscreen();
-                    } else if (docElement.mozRequestFullScreen) { // Firefox
-                        docElement.mozRequestFullScreen();
-                    } else if (docElement.webkitRequestFullscreen) { // Chrome, Safari, and Opera
-                        docElement.webkitRequestFullscreen();
-                    } else if (docElement.msRequestFullscreen) { // IE/Edge
-                        docElement.msRequestFullscreen();
-                    }
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Full-screen function
+            function openFullScreen() {
+                let docElement = document.documentElement;
+                if (docElement.requestFullscreen) {
+                    docElement.requestFullscreen();
+                } else if (docElement.mozRequestFullScreen) {
+                    docElement.mozRequestFullScreen();
+                } else if (docElement.webkitRequestFullscreen) {
+                    docElement.webkitRequestFullscreen();
+                } else if (docElement.msRequestFullscreen) {
+                    docElement.msRequestFullscreen();
                 }
+            }
+            setTimeout(() => openFullScreen(), 500);
 
-                // Call full-screen function after a short delay to prevent user blocking
-                setTimeout(() => {
-                    openFullScreen();
-                }, 500); // Delay for smooth execution
-            });
+            // Generate QR Code
+            async function generateQrCode() {
+                try {
+                    const response = await axios.post('{{ route('api.qr-code.generate') }}');
+                    const {
+                        status,
+                        message,
+                        data
+                    } = response.data;
 
-            $(document).ready(function() {
-                // const token = sessionStorage.getItem('auth_token');
+                    if (status === 'success') {
+                        // Swal.fire({ title: 'QR Code Baru!', text: message, icon: 'success', timer: 1500 });
 
-                // restrictAccess(['Employee', 'Head of Unit', 'Head of Department', 'Secretary']);
+                        document.getElementById('validBy').textContent = data.valid_by;
+                        document.getElementById('validUntil').textContent = data.valid_until;
 
-                async function generateQrCode() {
-                    try {
-                        const response = await axios.post(
-                            '{{ route('api.qr-code.generate') }}'
-                        );
+                        const qrCodeCanvas = document.getElementById('qrCodeCanvas');
+                        qrCodeCanvas.innerHTML = '';
 
-                        const {
-                            status,
-                            message,
-                            data
-                        } = response.data;
+                        new QRCode(qrCodeCanvas, data.code.toString());
 
-                        if (status === 'success') {
-                            Swal.fire({
-                                title: 'QR Code Baru!',
-                                text: message,
-                                icon: 'success',
-                                timer: 1500,
-                                timerProgressBar: true,
-                                confirmButtonText: 'OK',
-                            });
+                        document.getElementById('validUntil').textContent = data.valid_until;
+                        startCountdown(data.valid_until);
 
-                            // Update the UI with the new QR code data
-                            $('#validBy').text(data.valid_by);
-                            $('#validUntil').text(data.valid_until);
-
-                            // Ensure the QR code data is valid
-                            if (!data.code || typeof data.code !== 'string') {
-                                console.error('Invalid QR code data:', data.code);
-                                return;
-                            }
-                            // Generate the QR code in the frontend
-                            const getCode = data.code.toString(); // Ensure the code is a string
-                            const qrCodeCanvas = document.getElementById('qrCodeCanvas');
-                            qrCodeCanvas.innerHTML = ''; // Clear previous QR code
-
-                            console.log('QR Code Data:', data.code);
-                            console.log('Type of Data:', typeof data.code);
-
-
-                            new QRCode(qrCodeCanvas, getCode, function(error) {
-                                if (error) {
-                                    console.error('Error generating QR code!', error);
-                                } else {
-                                    console.log('QR code successfully generated:', getCode);
-                                }
-                            });
-
-
-                        }
-                    } catch (error) {
-                        if (error.response && error.response.status === 403) {
-                            Swal.fire({
-                                title: "Time's up!",
-                                text: error.response.data.message,
-                                icon: 'info',
-                                confirmButtonText: 'Go to Dashboard',
-                            }).then(() => {
-                                window.location.href = '{{ route('dashboard') }}';
-                            });
-                        } else {
-                            Swal.fire({
-                                title: 'Error!',
-                                text: 'An unexpected error occurred while generating the QR code.',
-                                icon: 'error',
-                                confirmButtonText: 'Retry',
-                            });
-                        }
-
-                        console.error('Error generating QR Code:', error);
                     }
+                } catch (error) {
+                    Swal.fire({
+                        title: "Error!",
+                        text: "Failed to generate QR code.",
+                        icon: 'error'
+                    });
+                    console.error(error);
                 }
+            }
 
+            setInterval(generateQrCode, 60 * 1000);
+            generateQrCode();
 
-                // Automatically generate QR code every 1 minutes
-                setInterval(generateQrCode, 1 * 60 * 1000);
+            function startCountdown(validUntil) {
+                const countdownElement = document.getElementById(
+                    'countdown'); // Ensure you have an element for this
+                const expiryTime = new Date(validUntil).getTime();
 
-                // Call the function initially to generate the first QR code
-                generateQrCode();
+                const timer = setInterval(() => {
+                    const now = new Date().getTime();
+                    const timeRemaining = Math.max(0, Math.floor((expiryTime - now) /
+                        1000)); // Prevent negative values
 
+                    countdownElement.textContent = `Waktu tersisa: ${timeRemaining} detik`;
 
-
-            });
-
-            document.addEventListener("DOMContentLoaded", async function() {
-
-                let renderedAttendanceIds = new Set(); // Track rendered attendance IDs
-
-                // Function to fetch and render attendance data
-                async function fetchAndRenderAttendance() {
-                    try {
-                        // Fetch today's attendance data
-                        const response = await axios.get('{{ route('api.attendance-history-for-web') }}');
-
-                        // Handle attendance data
-                        const attendanceData = response.data
-                            .data; // Adjust according to your API response structure
-                        console.log('Attendance Data:', attendanceData);
-
-                        // Prepare for sending the data
-                        const updateEmployeeAttendanceBaseUrl =
-                            "{{ route('attendance.edit', ['attendanceId' => ':attendanceId']) }}";
-
-                        // Get the table body and clear its content to avoid duplicates
-                        const tableBody = document.getElementById('attendanceTableBody');
-                        tableBody.innerHTML = ''; // Clear existing rows
-
-                        // Populate the table
-                        attendanceData.forEach(attendance => {
-                            const updateAttendanceData = updateEmployeeAttendanceBaseUrl.replace(
-                                ':attendanceId', attendance.attendance_id);
-
-                            const row = document.createElement('tr');
-                            row.dataset.attendanceId = attendance
-                                .attendance_id; // Store attendance ID for tracking
-
-                            // Add click event listener to the entire row
-                            row.addEventListener('click', () => {
-                                window.location.href = updateAttendanceData;
-                            });
-
-                            // Add table row content
-                            row.innerHTML = `
-    <td>${attendance.user.user_nip}</td>
-    <td>${attendance.user.user_first_name} ${attendance.user.user_last_name}</td>
-    <td>${attendance.user.job_title.job_title_name}</td>
-    <td>${attendance.user.work_units.work_unit_name}</td>
-    <td>${attendance.attendance_entry_time}</td>
-    <td>${attendance.attendance_exit_time ?? "Belum ada data"}</td>
-    <td>${attendance.attendance_entry_status}</td>
-    <td>${attendance.attendance_exit_status ?? "Belum ada data"}</td>
-`;
-
-                            // Add the flashing background for new rows
-                            row.classList.add('new-row');
-                            setTimeout(() => {
-                                row.classList.remove('new-row');
-                            }, 3000); // Remove highlight after 3 seconds
-
-                            // Change cursor style to indicate it's clickable
-                            row.style.cursor = 'pointer';
-
-                            // Append the row to the table body
-                            tableBody.appendChild(row);
-
-                            // Mark the row as rendered
-                            renderedAttendanceIds.add(attendance.attendance_id);
-                        });
-                    } catch (error) {
-                        console.error('Error fetching attendance data:', error);
-
-                        // Handle unauthorized error
-                        if (error.response?.status === 401) {
-                            alert('Your session has expired. Please log in again.');
-                            sessionStorage.clear(); // Clear the session storage
-                            window.location.href = "{{ route('login') }}";
-                        } else {
-                            alert('Failed to fetch attendance data.');
-                        }
+                    if (timeRemaining <= 0) {
+                        clearInterval(timer);
+                        countdownElement.textContent = "QR Code telah kedaluwarsa!";
                     }
+                }, 1000);
+            }
+
+
+            // Fetch and render attendance data
+            async function fetchAndRenderAttendance() {
+                try {
+                    const response = await axios.get('{{ route('api.attendance-history-for-web') }}');
+                    const attendanceData = response.data.data;
+                    const tableBody = document.getElementById('attendanceTableBody');
+
+                    tableBody.innerHTML = ''; // Clear table
+
+                    attendanceData.forEach(attendance => {
+                        const row = document.createElement('tr');
+
+                        row.innerHTML = `
+                            <td>${attendance.user.user_nip}</td>
+                            <td>${attendance.user.user_first_name} ${attendance.user.user_last_name}</td>
+                            <td>${attendance.user.job_title.job_title_name}</td>
+                            <td>${attendance.user.work_units.work_unit_name}</td>
+                            <td>${attendance.attendance_entry_time || 'Belum ada data'}</td>
+                            <td>${attendance.attendance_exit_time || 'Belum ada data'}</td>
+                            <td>${attendance.attendance_entry_status}</td>
+                            <td>${attendance.attendance_exit_status || 'Belum ada data'}</td>
+                        `;
+
+                        tableBody.appendChild(row);
+                    });
+                } catch (error) {
+                    console.error('Error fetching attendance:', error);
+                    Swal.fire({
+                        title: "Error!",
+                        text: "Failed to fetch attendance data.",
+                        icon: 'error'
+                    });
                 }
+            }
 
-                // Run the function immediately on page load
-                fetchAndRenderAttendance();
-
-                // Set the function to run every 10 seconds
-                setInterval(fetchAndRenderAttendance, 10000);
+            setInterval(fetchAndRenderAttendance, 10000);
+            fetchAndRenderAttendance();
 
 
-            });
-        </script>
-    @endpush
-@endsection
+        });
+    </script>
+
+</body>
+
+</html>
