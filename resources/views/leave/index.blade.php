@@ -65,14 +65,14 @@
                                                     </span>
                                                 </td>
                                                 <td>
-                                                    @if ($leave->leave_history_status == 'Rejected')
+                                                    {{-- @if ($leave->leave_history_status == 'Rejected')
                                                         Tidak ada aksi tersedia
-                                                    @else
+                                                    @else --}}
                                                         <a href="{{ route('leave.edit', ['leaveId' => $leave->leave_history_id]) }}"
                                                             class="btn btn-primary btn-block">
                                                             <i class="fa fa-bell"></i> Lihat Detail
                                                         </a>
-                                                    @endif
+                                                    {{-- @endif --}}
 
                                                 </td>
                                             </tr>

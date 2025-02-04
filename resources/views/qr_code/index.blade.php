@@ -20,7 +20,7 @@
     <style>
         /* Background */
         body {
-            background-color: #023e8a;
+            background-color: #3d5191;
             /* Soft blue */
             display: flex;
             align-items: center;
@@ -185,10 +185,10 @@
                             <td>${attendance.user.user_first_name} ${attendance.user.user_last_name}</td>
                             <td>${attendance.user.job_title.job_title_name}</td>
                             <td>${attendance.user.work_units.work_unit_name}</td>
-                            <td>${attendance.attendance_entry_time || 'N/A'}</td>
-                            <td>${attendance.attendance_exit_time || 'N/A'}</td>
+                            <td>${attendance.attendance_entry_time || 'Belum ada data'}</td>
+                            <td>${attendance.attendance_exit_time || 'Belum ada data'}</td>
                             <td>${attendance.attendance_entry_status}</td>
-                            <td>${attendance.attendance_exit_status || 'N/A'}</td>
+                            <td>${attendance.attendance_exit_status || 'Belum ada data'}</td>
                         `;
 
                         tableBody.appendChild(row);
