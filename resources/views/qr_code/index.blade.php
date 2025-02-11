@@ -57,12 +57,17 @@
         .table-container {
             overflow-x: auto;
         }
+
+        #finished-message {
+            color: white;
+            text-align: center
+        }
     </style>
 </head>
 
 <body>
 
-    <div class="qr-container">
+    <div class="qr-container" id="qr-container">
         <h3><i class="fas fa-qr-code"></i> QR Code Presensi</h3>
         <p>Silahkan scan QR Code ini pada aplikasi presensi</p>
 
@@ -70,7 +75,10 @@
         <p><strong>Berlaku dari:</strong> <span id="validBy">Loading...</span></p>
         <p><strong>Berlaku sampai:</strong> <span id="validUntil">Loading...</span></p>
 
-        <p id="countdown"></p>
+        <div class="alert alert-warning" role="alert">
+            <span id="countdown"></span>
+        </div>
+
 
         <div class="table-container mt-3">
             <table id="attendanceTable" class="table table-bordered table-hover">
@@ -93,8 +101,20 @@
         </div>
     </div>
 
+    <div id="finished-message">
+        <h2>QR Code untuk Presensi sudah selesai</h2>
+        <p>Semangat untuk bekerja hari ini!</p>
+    </div>
+
     <script>
         document.addEventListener("DOMContentLoaded", function() {
+
+            const qrCodeSection = document.getElementById("qr-container");
+            const finishedMessageSection = document.getElementById("finished-message");
+            var isFinish = false
+
+            finishedMessageSection.style.display = "none"
+
             // Full-screen function
             function openFullScreen() {
                 let docElement = document.documentElement;
@@ -137,16 +157,24 @@
                     }
                 } catch (error) {
                     Swal.fire({
-                        title: "Error!",
-                        text: "Failed to generate QR code.",
-                        icon: 'error'
+                        title: "Waktu sudah habis!",
+                        text: "Waktu untuk scan QR Code sudah habis. Silahkan submit presensi manual!",
+                        icon: 'warning'
                     });
                     console.error(error);
+
+                    isFinish = true
+
+                    qrCodeSection.style.display = "none"
+                    finishedMessageSection.style.display = "block"
+
                 }
             }
 
-            setInterval(generateQrCode, 60 * 1000);
-            generateQrCode();
+            if (isFinish = true) {
+                setInterval(generateQrCode, 60 * 1000);
+                generateQrCode();
+            }
 
             function startCountdown(validUntil) {
                 const countdownElement = document.getElementById(
@@ -203,9 +231,10 @@
                 }
             }
 
-            setInterval(fetchAndRenderAttendance, 10000);
-            fetchAndRenderAttendance();
-
+            if (isFinish = true) {
+                setInterval(fetchAndRenderAttendance, 10000);
+                fetchAndRenderAttendance();
+            }
 
         });
     </script>
