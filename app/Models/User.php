@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Support\Str;
 
@@ -120,5 +121,39 @@ class User extends Authenticatable
     public function getAuthIdentifierName()
     {
         return 'email'; // Tell Laravel to use `user_email` for authentication
+    }
+
+    public function getLeaveQuota()
+    {
+        $currentYear = now()->year;
+        $years = [$currentYear - 2, $currentYear - 1, $currentYear];
+
+        // Leave quota settings
+        $yearlyQuota = 12;
+        $maxQuota = 24; // Max accumulated leave
+
+        // Fetch leave history for the last 3 years
+        $leaveQuery = $this->leaves()
+            ->whereIn(DB::raw('YEAR(leave_history_from)'), $years)
+            ->whereIn('leave_history_status', ['Approved', 'In Review']) // Only count approved or pending leave
+            ->selectRaw('YEAR(leave_history_from) as leave_year, SUM(DATEDIFF(leave_history_to, leave_history_from) + 1) as used_leave')
+            ->groupBy('leave_year')
+            ->get();
+
+        // Organize leave usage by year
+        $leaveUsage = $leaveQuery->pluck('used_leave', 'leave_year')->toArray();
+
+        // Initialize quota calculations
+        $remainingQuota = [];
+        $totalRemaining = $maxQuota;
+
+        foreach ($years as $year) {
+            $used = $leaveUsage[$year] ?? 0;
+            $yearlyRemaining = max(0, min($yearlyQuota, $totalRemaining) - $used);
+            $remainingQuota[$year] = $yearlyRemaining;
+            $totalRemaining -= ($yearlyQuota - $yearlyRemaining);
+        }
+
+        return $remainingQuota;
     }
 }

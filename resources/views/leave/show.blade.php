@@ -69,7 +69,7 @@
                                     </dd>
                                 </dl>
                                 <section class="mt-5"></section>
-                                @if ($leaveData->leave_history_status == 'In Review')
+                                @if ($leaveData->leave_history_status == 'In Review' && $leaveData->user_id != Auth::user()->user_id)
                                     <hr>
                                     <form method="POST" id="leave_acceptance_form">
                                         @csrf
@@ -105,7 +105,9 @@
                                             <button type="submit" class="btn btn-primary">Submit</button>
                                         </div>
                                     </form>
+
                                 @endif
+
                             </div>
                         </div>
                     </section>

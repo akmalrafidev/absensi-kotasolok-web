@@ -21,14 +21,68 @@
         <section class="content">
             <div class="container-fluid">
                 <div class="row">
+
+
                     <section class="col-lg-12 connectedSortable">
+
+                        @if (Auth::user()->jobTitle->job_title_role != 'Admin')
+                            <div class="card">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0">Sisa Kuota Cuti</h5>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table table-bordered table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Tahun</th>
+                                                <th>Kuota Awal</th>
+                                                <th>Kuota Digunakan</th>
+                                                <th>Sisa Kuota</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @php
+                                                $totalQuota = 0;
+                                                $maxQuota = 24; // Maximum allowed quota across 3 years
+                                            @endphp
+
+                                            @foreach ($remainingQuota as $year => $quota)
+                                                <tr>
+                                                    <td>{{ $year }}</td>
+                                                    <td>12 hari</td>
+                                                    <td>{{ $usedQuotaDetails[$year] ?? 0 }} hari</td>
+                                                    <td>{{ $quota }} hari</td>
+                                                </tr>
+
+                                                @php
+                                                    // Add the quota while keeping within the 24-day max limit
+                                                    $totalQuota += $quota;
+                                                    if ($totalQuota > $maxQuota) {
+                                                        $totalQuota = $maxQuota;
+                                                    }
+                                                @endphp
+                                            @endforeach
+                                        </tbody>
+
+                                        <!-- Total Row -->
+                                        <tfoot>
+                                            <tr>
+                                                <th colspan="3">Total Sisa Kuota (Maksimal 24 hari)</th>
+                                                <th>{{ $totalQuota }} hari</th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+
+
+                                </div>
+                            </div>
+                        @endif
                         <div class="card">
                             <div class="card-header">
                                 <h3 class="card-title"></h3>
                             </div>
                             <div class="card-body">
-                                <div class="col-sm-2">
-                                </div>
+
                                 <table id="leaveTable" class="table table-bordered table-hover">
                                     <thead>
                                         <tr>
@@ -64,14 +118,15 @@
                                                         {{ $leave->getTranslatedLeaveStatusAttribute() }}
                                                     </span>
                                                 </td>
+
                                                 <td>
                                                     {{-- @if ($leave->leave_history_status == 'Rejected')
                                                         Tidak ada aksi tersedia
                                                     @else --}}
-                                                        <a href="{{ route('leave.edit', ['leaveId' => $leave->leave_history_id]) }}"
-                                                            class="btn btn-primary btn-block">
-                                                            <i class="fa fa-bell"></i> Lihat Detail
-                                                        </a>
+                                                    <a href="{{ route('leave.edit', ['leaveId' => $leave->leave_history_id]) }}"
+                                                        class="btn btn-primary btn-block">
+                                                        <i class="fa fa-bell"></i> Lihat Detail
+                                                    </a>
                                                     {{-- @endif --}}
 
                                                 </td>
@@ -109,9 +164,8 @@
 
 
 @push('scripts')
-
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
             $("#leaveTable").DataTable({
                 "responsive": true,
                 "lengthChange": false,
@@ -119,7 +173,7 @@
                 "buttons": ["copy", "csv", "excel", "pdf", "colvis"]
             }).buttons().container().appendTo('#leaveTable_wrapper .col-md-6:eq(0)');
         });
-</script>
+    </script>
 
     {{-- <script>
         async function fetchLeaveHistoryData() {

@@ -12,6 +12,7 @@ use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class LeaveController extends Controller
 {
@@ -22,40 +23,76 @@ class LeaveController extends Controller
      */
     public function index(Request $request)
     {
-        // Get the authenticated user
         $user = $request->user()->load(['jobTitle', 'workUnits']);
-
-        $getRole = Auth::user()->jobTitle->job_title_role;
-        // dd($getRole);
-
-        // Determine the user's role
         $role = $user->jobTitle ? $user->jobTitle->job_title_role : 'Undefined Role';
 
-        // Initialize leave query
-        $query = LeaveHistory::with(['user']);
+        // Get leave quota
+        $remainingQuota = $user->getLeaveQuota();
+        $usedQuotaDetails = [];
 
-        // Role-based filtering
+        // Fetch leave histories based on role
+        $query = LeaveHistory::with(['user']);
         if (in_array($role, ['Admin', 'Secretary', 'Head of Department'])) {
-            // No restrictions for these roles
             $leaveHistories = $query->get();
         } elseif ($role === 'Head of Unit') {
-            // Filter by employees in the same work unit
             $leaveHistories = $query->whereHas('user', function ($q) use ($user) {
                 $q->where('user_work_unit', $user->user_work_unit);
             })->get();
         } elseif ($role === 'Employee') {
-            // Filter to only the current user's leave data
             $leaveHistories = $query->where('user_id', $user->user_id)->get();
         } else {
-            // If no valid role, return empty data
             $leaveHistories = collect();
+        }
+
+        // **Ensure correct leave deduction prioritization**
+        $yearKeys = array_keys($remainingQuota);
+        sort($yearKeys); // Ensure order 2023 → 2024 → 2025
+
+        // Initialize used quota for each year
+        foreach ($yearKeys as $year) {
+            $usedQuotaDetails[$year] = 0;
+        }
+
+        // Fetch all leave requests that are "In Review" or "Approved"
+        $leaveRequests = LeaveHistory::where('user_id', $user->user_id)
+            ->whereIn('leave_history_status', ['In Review', 'Approved'])
+            ->orderBy('leave_history_from', 'asc') // Oldest leave first
+            ->get();
+
+        foreach ($leaveRequests as $leave) {
+            $from = Carbon::parse($leave->leave_history_from);
+            $to = Carbon::parse($leave->leave_history_to);
+            $daysRequested = 0;
+
+            while ($from->lte($to)) {
+                if (!$from->isWeekend()) {
+                    $daysRequested++;
+                }
+                $from->addDay();
+            }
+
+            // **Deduct leave from the oldest available quota**
+            foreach ($yearKeys as $year) {
+                if ($daysRequested <= 0) break;
+
+                $available = $remainingQuota[$year] ?? 0;
+                if ($available > 0) {
+                    $deduct = min($daysRequested, $available);
+                    $usedQuotaDetails[$year] += $deduct;
+                    $remainingQuota[$year] -= $deduct;
+                    $daysRequested -= $deduct;
+                }
+            }
         }
 
         return view('leave.index', [
             'title' => "List Cuti Pegawai",
             'leaveHistories' => $leaveHistories,
+            'remainingQuota' => $remainingQuota, // Already sorted 2023 → 2024 → 2025
+            'usedQuotaDetails' => $usedQuotaDetails, // Already sorted 2023 → 2024 → 2025
         ]);
     }
+
 
 
     /**
@@ -88,62 +125,92 @@ class LeaveController extends Controller
         $user = auth()->user();
         $getRole = Auth::user()->jobTitle->job_title_role;
 
-        // Calculate days requested (excluding weekends)
-        $leaveFrom = Carbon::parse($request->leave_history_from);
-        $leaveTo = Carbon::parse($request->leave_history_to);
+        // Define years for tracking (n-2, n-1, current year)
+        $currentYear = now()->year;
+        $years = [$currentYear - 2, $currentYear - 1, $currentYear];
 
-        // Initialize leave days counter for the requested leave
-        $daysRequested = 0;
-        $leaveFromTemp = clone $leaveFrom;
+        // Leave Quota Configuration
+        $yearlyQuota = 12; // Each year has 12 days of leave
+        $maxQuota = 24; // Maximum accumulated leave over 3 years
 
-        // Loop through the range from leave start to leave end
-        while ($leaveFromTemp->lte($leaveTo)) {
-            // Check if the current day is a weekday (Monday to Friday)
-            if (!$leaveFromTemp->isWeekend()) {
-                $daysRequested++;
-            }
-
-            // Move to the next day
-            $leaveFromTemp->addDay();
-        }
-
-        // Calculate used leave quota for the year, broken down by month
-        $usedQuota = 0;
+        // Fetch leave history (ONLY "Approved" or "In Review")
         $leaveHistory = LeaveHistory::where('user_id', $user->user_id)
-            ->where('leave_history_status', 'Approved') // Only count approved leaves
+            ->whereIn(DB::raw('YEAR(leave_history_from)'), $years)
+            ->whereIn('leave_history_status', ['Approved', 'In Review'])
             ->get();
 
-        // Loop through each leave history entry to calculate leave days per month
+        // Initialize quota tracking arrays
+        $usedQuotaDetails = [];
+        $remainingQuota = array_fill_keys($years, $yearlyQuota);
+        $totalRemaining = $maxQuota;
+
+        // Process leave history
         foreach ($leaveHistory as $leave) {
             $from = Carbon::parse($leave->leave_history_from);
             $to = Carbon::parse($leave->leave_history_to);
+            $leaveYear = $from->year;
 
-            // Loop through the leave period and calculate leave days per month
+            $usedDays = 0;
+
             while ($from->lte($to)) {
-                // Only count weekdays (Monday to Friday)
                 if (!$from->isWeekend()) {
-                    // Add the day to the total quota
-                    $usedQuota++;
+                    $usedDays++;
                 }
-
-                // Move to the next day
                 $from->addDay();
+            }
+
+            // Track used quota per year
+            $usedQuotaDetails[$leaveYear] = ($usedQuotaDetails[$leaveYear] ?? 0) + $usedDays;
+        }
+
+        // Calculate remaining quota
+        foreach ($years as $year) {
+            $used = $usedQuotaDetails[$year] ?? 0;
+            $yearlyRemaining = max(0, min($yearlyQuota, $totalRemaining) - $used);
+            $remainingQuota[$year] = $yearlyRemaining;
+            $totalRemaining -= ($yearlyQuota - $yearlyRemaining);
+        }
+
+        // **Calculate Days Requested (Excluding Weekends)**
+        $leaveFrom = Carbon::parse($request->leave_history_from);
+        $leaveTo = Carbon::parse($request->leave_history_to);
+        $daysRequested = 0;
+        $leaveFromTemp = clone $leaveFrom;
+
+        while ($leaveFromTemp->lte($leaveTo)) {
+            if (!$leaveFromTemp->isWeekend()) {
+                $daysRequested++;
+            }
+            $leaveFromTemp->addDay();
+        }
+
+        // **Deduct leave days from oldest available year first**
+        $remainingDaysNeeded = $daysRequested;
+        $quotaUsage = [];
+
+        foreach ($years as $year) {
+            if ($remainingDaysNeeded <= 0) {
+                break;
+            }
+
+            $quotaAvailable = $remainingQuota[$year];
+
+            if ($quotaAvailable > 0) {
+                $quotaUsed = min($remainingDaysNeeded, $quotaAvailable);
+                $quotaUsage[$year] = $quotaUsed;
+                $remainingQuota[$year] -= $quotaUsed;
+                $remainingDaysNeeded -= $quotaUsed;
             }
         }
 
-        // Calculate the remaining quota
-        $remainingQuota = 12 - $usedQuota;
-
-        // Debugging output to check the remaining quota
-        // dd('Used Quota: ', $usedQuota, 'Remaining Quota: ', $remainingQuota);
-
-        // Check if the requested leave exceeds the quota
-        if ($daysRequested > $remainingQuota) {
+        // **If insufficient quota, reject request**
+        if ($remainingDaysNeeded > 0) {
             return response()->json([
-                'error' => 'Kuota cuti berlebih. Sisa cuti Anda: ' . $remainingQuota . ' hari'
+                'error' => 'Kuota cuti tidak mencukupi. Sisa cuti Anda: ' . array_sum($remainingQuota) . ' hari'
             ], 400);
         }
 
+        // **Reject previous "In Review" leave submissions**
         $pendingLeaves = LeaveHistory::where('leave_history_status', 'In Review')
             ->where('user_id', $user->user_id);
 
@@ -157,9 +224,7 @@ class LeaveController extends Controller
             }
         }
 
-        // change leave_history_status of the specific user requested to Rejected before creating the new one.
-
-        // Store the leave request
+        // **Store the leave request**
         $leaveRequest = LeaveHistory::create([
             'user_id' => $user->user_id,
             'leave_history_from' => $request->leave_history_from,
@@ -176,13 +241,11 @@ class LeaveController extends Controller
             'message' => 'Leave request submitted successfully.',
             'data' => [
                 'leave_request' => $leaveRequest,
-                // 'remaining_quota' => $remainingQuota
+                'remaining_quota' => $remainingQuota,
+                'used_quota_details' => $quotaUsage
             ],
         ]);
     }
-
-
-
 
     /**
      * Display the specified resource.
