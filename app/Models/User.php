@@ -128,22 +128,20 @@ class User extends Authenticatable
         $currentYear = now()->year;
         $years = [$currentYear - 2, $currentYear - 1, $currentYear];
 
-        // Leave quota settings
         $yearlyQuota = 12;
-        $maxQuota = 24; // Max accumulated leave
+        $maxQuota = 24;
 
-        // Fetch leave history for the last 3 years
+        // Fetch used leave for each year
         $leaveQuery = $this->leaves()
             ->whereIn(DB::raw('YEAR(leave_history_from)'), $years)
-            ->whereIn('leave_history_status', ['Approved', 'In Review']) // Only count approved or pending leave
+            ->whereIn('leave_history_status', ['In Review', 'Approved']) // Only valid leave statuses
             ->selectRaw('YEAR(leave_history_from) as leave_year, SUM(DATEDIFF(leave_history_to, leave_history_from) + 1) as used_leave')
             ->groupBy('leave_year')
             ->get();
 
-        // Organize leave usage by year
+        // Map used leaves
         $leaveUsage = $leaveQuery->pluck('used_leave', 'leave_year')->toArray();
 
-        // Initialize quota calculations
         $remainingQuota = [];
         $totalRemaining = $maxQuota;
 

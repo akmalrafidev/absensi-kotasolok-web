@@ -31,50 +31,41 @@
                                     <h5 class="mb-0">Sisa Kuota Cuti</h5>
                                 </div>
                                 <div class="card-body">
-                                    <table class="table table-bordered table-hover">
-                                        <thead>
-                                            <tr>
-                                                <th>Tahun</th>
-                                                <th>Kuota Awal</th>
-                                                <th>Kuota Digunakan</th>
-                                                <th>Sisa Kuota</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @php
-                                                $totalQuota = 0;
-                                                $maxQuota = 24; // Maximum allowed quota across 3 years
-                                            @endphp
-
-                                            @foreach ($remainingQuota as $year => $quota)
+                                    @if ($quotaMessage)
+                                        <div class="alert alert-warning">
+                                            {{ $quotaMessage }}
+                                        </div>
+                                    @else
+                                        <table class="table table-bordered table-hover">
+                                            <thead>
                                                 <tr>
-                                                    <td>{{ $year }}</td>
-                                                    <td>12 hari</td>
-                                                    <td>{{ $usedQuotaDetails[$year] ?? 0 }} hari</td>
-                                                    <td>{{ $quota }} hari</td>
+                                                    <th>Tahun</th>
+                                                    <th>Kuota Awal</th>
+                                                    <th>Kuota Digunakan</th>
+                                                    <th>Sisa Kuota</th>
                                                 </tr>
-
-                                                @php
-                                                    // Add the quota while keeping within the 24-day max limit
-                                                    $totalQuota += $quota;
-                                                    if ($totalQuota > $maxQuota) {
-                                                        $totalQuota = $maxQuota;
-                                                    }
-                                                @endphp
-                                            @endforeach
-                                        </tbody>
-
-                                        <!-- Total Row -->
-                                        <tfoot>
-                                            <tr>
-                                                <th colspan="3">Total Sisa Kuota (Maksimal 24 hari)</th>
-                                                <th>{{ $totalQuota }} hari</th>
-                                            </tr>
-                                        </tfoot>
-                                    </table>
-
-
+                                            </thead>
+                                            <tbody>
+                                                @foreach ($remainingQuota as $year => $quota)
+                                                    <tr>
+                                                        <td>{{ $year }}</td>
+                                                        <td>12 hari</td>
+                                                        <td>{{ $usedQuotaDetails[$year] ?? 0 }} hari</td>
+                                                        <td>{{ $quota }} hari</td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <th colspan="3">Total Sisa Kuota (Maksimal 24 hari)</th>
+                                                    <th>{{ $totalQuotaRemaining }} hari</th>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    @endif
                                 </div>
+
+
                             </div>
                         @endif
                         <div class="card">
@@ -154,10 +145,11 @@
 
                             </div>
                         </div>
-                    </section>
                 </div>
-            </div>
         </section>
+    </div>
+    </div>
+    </section>
     </div>
 @endsection
 
