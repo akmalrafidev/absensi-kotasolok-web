@@ -26,7 +26,7 @@ class LeaveController extends Controller
         $user = $request->user()->load(['jobTitle', 'workUnits']);
         $role = $user->jobTitle ? $user->jobTitle->job_title_role : 'Undefined Role';
 
-        // Get the employee's work start date
+        // **Get the employee's work start date**
         try {
             $workStartDate = Carbon::createFromFormat('d/m/Y', $user->user_work_period);
         } catch (\Exception $e) {
@@ -40,32 +40,31 @@ class LeaveController extends Controller
         }
 
         $workStartYear = $workStartDate->year;
-        $firstEligibleYear = $workStartYear + 1; // First year eligible for leave
+        $firstEligibleYear = $workStartYear + 1; // The year when leave starts
         $currentYear = now()->year;
 
-        // **Handle Employees Who Haven't Worked for 1 Year Yet**
-        if ($currentYear < $firstEligibleYear) {
-            return view('leave.index', [
-                'title' => "List Cuti Pegawai",
-                'leaveHistories' => collect(),
-                'remainingQuota' => [],
-                'usedQuotaDetails' => [],
-                'totalQuotaRemaining' => 0,
-                'quotaMessage' => "Anda belum bekerja selama 1 tahun. Kuota cuti akan tersedia mulai " . $firstEligibleYear . ".",
-            ]);
-        }
-
-        // Generate the valid years dynamically (max n-2 years back)
+        // **Determine the valid years dynamically**
         $validYears = [];
         for ($year = max($firstEligibleYear, $currentYear - 2); $year <= $currentYear; $year++) {
             $validYears[] = $year;
         }
 
-        // **Get Leave Quota**
+        // **Check if employee is new and set eligibility**
+        if ($workStartYear >= $currentYear) {
+            return view('leave.index', [
+                'title' => "List Cuti Pegawai",
+                'leaveHistories' => collect(),
+                'remainingQuota' => [],
+                'usedQuotaDetails' => [],
+                'quotaMessage' => "Anda belum bekerja selama 1 tahun. Kuota cuti akan tersedia mulai " . ($workStartYear + 1) . ".",
+            ]);
+        }
+
+        // **Fetch leave quota**
         $remainingQuota = $user->getLeaveQuota();
         $filteredQuota = collect($remainingQuota)->filter(fn($quota, $year) => in_array($year, $validYears));
 
-        // **Fetch Leave Usage Details**
+        // **Fetch Used Leave Details**
         $leaveHistories = LeaveHistory::where('user_id', $user->user_id)
             ->whereIn(DB::raw('YEAR(leave_history_from)'), $validYears)
             ->whereIn('leave_history_status', ['In Review', 'Approved']) // Only count valid statuses
@@ -74,42 +73,43 @@ class LeaveController extends Controller
             ->pluck('used_leave', 'leave_year')
             ->toArray();
 
-        // **Reset usedQuotaDetails before calculating**
+        // **Deduct Leave Quota in Order (n-2 → n-1 → current)**
         $usedQuotaDetails = [];
         $remainingForYear = $filteredQuota->toArray();
+        $totalUsed = 0;
 
-        // **Correct Leave Deduction Order (n-2 → n-1 → current)**
-        foreach ($leaveHistories as $year => $used) {
+        foreach ($validYears as $year) {
+            $used = $leaveHistories[$year] ?? 0;
+
+            // Deduct from the oldest available quota first
             foreach ($validYears as $deductYear) {
                 if ($used > 0 && isset($remainingForYear[$deductYear]) && $remainingForYear[$deductYear] > 0) {
                     if ($used >= $remainingForYear[$deductYear]) {
-                        // Use all remaining quota from this year
                         $used -= $remainingForYear[$deductYear];
                         $remainingForYear[$deductYear] = 0;
                     } else {
-                        // Use partial quota from this year
                         $remainingForYear[$deductYear] -= $used;
                         $used = 0;
                     }
                 }
             }
-        }
 
-        // **Store Used Quota Details**
-        foreach ($validYears as $year) {
+            // Store the correct used quota per year
             $usedQuotaDetails[$year] = 12 - ($remainingForYear[$year] ?? 12);
+            $totalUsed += $usedQuotaDetails[$year];
         }
 
-        // **Ensure Maximum Leave Quota is 24 Days**
-        $totalQuotaAvailable = min(24, array_sum($filteredQuota->toArray()));
-        $totalQuotaRemaining = max(0, $totalQuotaAvailable - array_sum($usedQuotaDetails));
+        // **Ensure total leave quota doesn’t exceed 24 days**
+        $totalQuotaAvailable = min(array_sum(array_filter($remainingForYear, fn($quota) => is_numeric($quota))), 24);
+        $totalQuotaRemaining = max(0, $totalQuotaAvailable - $totalUsed);
 
-        // **Set `quotaMessage` Properly**
-        $quotaMessage = count($validYears) > 0
-            ? null
-            : "Anda belum bekerja selama 1 tahun. Kuota cuti akan tersedia mulai " . $firstEligibleYear . ".";
+        // **Mark years as "invalid" if total exceeds 24**
+        while (array_sum(array_filter($remainingForYear, fn($quota) => is_numeric($quota))) > 24) {
+            $earliestYear = array_key_first($remainingForYear);
+            $remainingForYear[$earliestYear] = 'invalid';
+        }
 
-        // **Fetch Leave Histories Based on Role**
+        // **Fetch leave histories based on role**
         $query = LeaveHistory::with(['user']);
         if (in_array($role, ['Admin', 'Secretary', 'Head of Department'])) {
             $leaveHistories = $query->get();
@@ -129,10 +129,9 @@ class LeaveController extends Controller
             'remainingQuota' => $remainingForYear,
             'usedQuotaDetails' => $usedQuotaDetails,
             'totalQuotaRemaining' => $totalQuotaRemaining,
-            'quotaMessage' => $quotaMessage,
+            'quotaMessage' => null,
         ]);
     }
-
 
 
     /**

@@ -51,7 +51,13 @@
                                                         <td>{{ $year }}</td>
                                                         <td>12 hari</td>
                                                         <td>{{ $usedQuotaDetails[$year] ?? 0 }} hari</td>
-                                                        <td>{{ $quota }} hari</td>
+                                                        <td>
+                                                            @if ($quota === 'invalid')
+                                                                <span class="badge bg-danger">Tidak Berlaku</span>
+                                                            @else
+                                                                {{ $quota }} hari
+                                                            @endif
+                                                        </td>
                                                     </tr>
                                                 @endforeach
                                             </tbody>
