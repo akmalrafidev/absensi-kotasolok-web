@@ -79,7 +79,7 @@ class LeaveController extends Controller
         $request->validate([
             'leave_history_from' => 'required|date',
             'leave_history_to' => 'required|date|after_or_equal:leave_history_from',
-            'leave_history_type' => 'required|in:Sick,Maternity,Yearly,Important Reasons,Major,Other',
+            'leave_history_type' => 'required|in:Sick,Maternity,Yearly,Important Reasons',
             'leave_history_address' => 'nullable|string|max:255',
             'leave_history_phone' => 'nullable|string|max:15',
             'leave_history_description' => 'nullable|string',

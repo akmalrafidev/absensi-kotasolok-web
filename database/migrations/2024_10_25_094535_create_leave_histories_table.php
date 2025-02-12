@@ -19,12 +19,13 @@ return new class extends Migration
             $table->string("leave_history_description")->nullable();
             $table->dateTime("leave_history_from");
             $table->dateTime("leave_history_to");
-            $table->enum("leave_history_type", ["Sick", "Maternity", "Yearly", "Important Reasons", "Major", "Other"]);
+            $table->enum("leave_history_type", ["Sick", "Maternity", "Yearly", "Important Reasons"]); // to be delete = "Major", "Other"
             $table->string("leave_history_address");
             $table->string("leave_history_phone");
             $table->enum("leave_history_status", ["In Review", "Rejected", "Approved"]);
-            $table->string("leave_history_approval_reason")->default("-");
+            $table->string("leave_history_approval_reason")->default("Belum ada data");
             $table->string("leave_history_approved_by")->nullable();
+            $table->string("leave_history_head_of_department_approval")->nullable();
             $table->timestamps();
 
             // $table->foreign('user_id')->references('user_id')->on('users');

@@ -105,14 +105,14 @@ class QrCodeController extends Controller
         try {
             // Check if the current time is past the allowed generation time (e.g., 8:00 AM)
             $currentTimestamp = now();
-            $stopTime = Carbon::createFromTime(9, 00, 0);
+            // $stopTime = Carbon::createFromTime(9, 00, 0);
 
-            if ($currentTimestamp->greaterThanOrEqualTo($stopTime)) {
-                return response()->json([
-                    'status' => 'error',
-                    'message' => "Time's up! QR code generation is no longer allowed for today.",
-                ], 403); // Forbidden status code
-            }
+            // if ($currentTimestamp->greaterThanOrEqualTo($stopTime)) {
+            //     return response()->json([
+            //         'status' => 'error',
+            //         'message' => "Time's up! QR code generation is no longer allowed for today.",
+            //     ], 403); // Forbidden status code
+            // }
 
             // Generate a random code of length between 5 and 8
             $length = rand(5, 8);
