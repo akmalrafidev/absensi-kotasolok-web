@@ -380,20 +380,33 @@ class LeaveController extends Controller
 
         // Validate the request input
         $request->validate([
-            'leave_history_status' => 'required|in:Approved,Rejected'
+            'leave_history_status' => 'required|in:Approved,Rejected,In Review'
         ]);
 
         // Update the leave status
-        $leave->update([
-            'leave_history_approval_reason' => $request->leave_history_approval_reason,
-            'leave_history_status' => $request->leave_history_status,
-            'leave_history_approved_by' => $user->user_id, // Log approver's ID
-        ]);
+        if (Auth::user()->jobTitle->job_title_role == "Head of Department") {
+            $leave->update([
+                'leave_history_head_of_department_approval_reason' => $request->leave_history_approval_reason,
+                'leave_history_head_of_department_approval' => $request->leave_history_status
+            ]);
+
+            if ($request->leave_history_status == "Approved") {
+                $this->populateAttendanceWithLeave($leave);
+            }
+        } else if ($request->leave_history_status == "Rejected") {
+            $leave->update([
+                'leave_history_approval_reason' => $request->leave_history_approval_reason,
+                'leave_history_status' => $request->leave_history_status,
+                'leave_history_approved_by' => $user->user_id, // Log approver's ID
+                'leave_history_head_of_department_approval_reason' => "Ditolak oleh verifikator",
+                'leave_history_head_of_department_approval' => $request->leave_history_status
+            ]);
+        }
 
         // Populate attendance table if leave is approved
-        if ($request->leave_history_status === 'Approved') {
-            $this->populateAttendanceWithLeave($leave);
-        }
+        // if ($request->leave_history_status === 'Approved') {
+        // populateAttendanceWithLeave($leave);
+        // }
 
         return response()->json([
             'message' => 'Leave request ' . strtolower($request->leave_history_status) . ' successfully.',

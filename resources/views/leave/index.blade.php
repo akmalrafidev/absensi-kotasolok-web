@@ -91,6 +91,7 @@
                                             <th>Alamat selama Cuti</th>
                                             <th>Nomor Telpon selama Cuti</th>
                                             <th>Status</th>
+                                            <th>Status Persetujuan oleh Kadis</th>
                                             <th>Aksi</th>
                                         </tr>
                                     </thead>
@@ -113,6 +114,16 @@
         @elseif($leave->leave_history_status === 'Rejected') badge-danger
         @else badge-secondary @endif">
                                                         {{ $leave->getTranslatedLeaveStatusAttribute() }}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span
+                                                        class="badge
+        @if ($leave->leave_history_head_of_department_approval === 'In Review') badge-info
+        @elseif($leave->leave_history_head_of_department_approval === 'Approved') badge-success
+        @elseif($leave->leave_history_head_of_department_approval === 'Rejected') badge-danger
+        @else badge-secondary @endif">
+                                                        {{ $leave->getTranslatedLeaveHeadOfDepartmentStatusAttribute() }}
                                                     </span>
                                                 </td>
 
@@ -144,6 +155,7 @@
                                             <th>Alamat selama Cuti</th>
                                             <th>Nomor Telpon selama Cuti</th>
                                             <th>Status</th>
+                                            <th>Status Persetujuan oleh Kadis</th>
                                             <th>Aksi</th>
                                         </tr>
                                     </tfoot>

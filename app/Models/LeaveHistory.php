@@ -51,4 +51,15 @@ class LeaveHistory extends Model
 
         return $translations[$this->leave_history_status] ?? $this->leave_history_status;
     }
+
+    public function getTranslatedLeaveHeadOfDepartmentStatusAttribute()
+    {
+        $translations = [
+            'In Review' => 'Sedang Diproses', //
+            'Approved' => 'Diterima',
+            'Rejected' => 'Ditolak'
+        ];
+
+        return $translations[$this->leave_history_head_of_department_approval] ?? $this->leave_history_head_of_department_approval;
+    }
 }

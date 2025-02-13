@@ -39,7 +39,7 @@ class JobTitleSeeder extends Seeder
             "work_unit_id" => 1,
             "job_title_role" => "Head of Unit",
             "job_title_name" => "Kepala Bidang",
-            "job_title_level" => 2
+            "job_title_level" => 3
         ]);
 
         DB::table("job_titles")->insert([
@@ -47,7 +47,7 @@ class JobTitleSeeder extends Seeder
             "work_unit_id" => 2,
             "job_title_role" => "Head of Unit",
             "job_title_name" => "Kepala Bidang",
-            "job_title_level" => 2
+            "job_title_level" => 3
         ]);
 
         DB::table("job_titles")->insert([
