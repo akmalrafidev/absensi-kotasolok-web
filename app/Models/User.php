@@ -154,4 +154,12 @@ class User extends Authenticatable
 
         return $remainingQuota;
     }
+
+    public function getHeadofDepartment()
+    {
+        return User::whereHas('jobTitle', function ($query) {
+            $query->where('job_title_role', 'Head of Department'); // Adjust the column name if different
+        })->first(); // Returns the first Head of Department
+    }
+
 }

@@ -249,8 +249,6 @@ class LeaveController extends Controller
         ]);
     }
 
-
-
     /**
      * Display the specified resource.
      *
@@ -344,6 +342,31 @@ class LeaveController extends Controller
         ]);
     }
 
+    public function showLeaveForm($leaveId)
+    {
+        $formData = LeaveHistory::where('leave_history_id', $leaveId)
+            ->with(['user', 'approvedBy']) // Load the approver's data
+            ->first();
+
+        if (!$formData) {
+            return redirect()->route('leave.list')->with('error', 'Data cuti tidak ditemukan.');
+        }
+
+
+        $headOfDepartment = $formData->user->getHeadofDepartment();
+        if ($headOfDepartment) {
+            // echo "Head of Department: " . $headOfDepartment->user_first_name . " " . $headOfDepartment->user_last_name;
+        } else {
+            // echo "No Head of Department found.";
+        }
+
+        return view('leave.print', [
+            'formData' => $formData,
+            'headOfDepartment'=> $headOfDepartment,
+            'title' => "Peninjauan Cuti"
+        ]);
+    }
+
     /**
      * Update the specified resource in storage.
      *
@@ -366,6 +389,7 @@ class LeaveController extends Controller
     {
         //
     }
+
     public function leaveSubmissionAcceptance(Request $request, $leaveId)
     {
         $user = Auth::user(); // Get the logged-in user
