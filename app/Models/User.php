@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Support\Str;
 
@@ -121,4 +122,44 @@ class User extends Authenticatable
     {
         return 'email'; // Tell Laravel to use `user_email` for authentication
     }
+
+    public function getLeaveQuota()
+    {
+        $currentYear = now()->year;
+        $years = [$currentYear - 2, $currentYear - 1, $currentYear];
+
+        $yearlyQuota = 12;
+        $maxQuota = 24;
+
+        // Fetch used leave for each year
+        $leaveQuery = $this->leaves()
+            ->whereIn(DB::raw('YEAR(leave_history_from)'), $years)
+            ->whereIn('leave_history_status', ['In Review', 'Approved']) // Only valid leave statuses
+            ->selectRaw('YEAR(leave_history_from) as leave_year, SUM(DATEDIFF(leave_history_to, leave_history_from) + 1) as used_leave')
+            ->groupBy('leave_year')
+            ->get();
+
+        // Map used leaves
+        $leaveUsage = $leaveQuery->pluck('used_leave', 'leave_year')->toArray();
+
+        $remainingQuota = [];
+        $totalRemaining = $maxQuota;
+
+        foreach ($years as $year) {
+            $used = $leaveUsage[$year] ?? 0;
+            $yearlyRemaining = max(0, min($yearlyQuota, $totalRemaining) - $used);
+            $remainingQuota[$year] = $yearlyRemaining;
+            $totalRemaining -= ($yearlyQuota - $yearlyRemaining);
+        }
+
+        return $remainingQuota;
+    }
+
+    public function getHeadofDepartment()
+    {
+        return User::whereHas('jobTitle', function ($query) {
+            $query->where('job_title_role', 'Head of Department'); // Adjust the column name if different
+        })->first(); // Returns the first Head of Department
+    }
+
 }

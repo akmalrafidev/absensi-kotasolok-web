@@ -223,11 +223,11 @@
                     });
                 } catch (error) {
                     console.error('Error fetching attendance:', error);
-                    Swal.fire({
-                        title: "Error!",
-                        text: "Failed to fetch attendance data.",
-                        icon: 'error'
-                    });
+                    // Swal.fire({
+                    //     title: "Error!",
+                    //     text: "Failed to fetch attendance data.",
+                    //     icon: 'error'
+                    // });
                 }
             }
 

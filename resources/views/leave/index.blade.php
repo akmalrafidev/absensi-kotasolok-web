@@ -21,14 +21,65 @@
         <section class="content">
             <div class="container-fluid">
                 <div class="row">
+
+
                     <section class="col-lg-12 connectedSortable">
+
+                        @if (Auth::user()->jobTitle->job_title_role != 'Admin')
+                            <div class="card">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0">Sisa Kuota Cuti</h5>
+                                </div>
+                                <div class="card-body">
+                                    @if ($quotaMessage)
+                                        <div class="alert alert-warning">
+                                            {{ $quotaMessage }}
+                                        </div>
+                                    @else
+                                        <table class="table table-bordered table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Tahun</th>
+                                                    <th>Kuota Awal</th>
+                                                    <th>Kuota Digunakan</th>
+                                                    <th>Sisa Kuota</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach ($remainingQuota as $year => $quota)
+                                                    <tr>
+                                                        <td>{{ $year }}</td>
+                                                        <td>12 hari</td>
+                                                        <td>{{ $usedQuotaDetails[$year] ?? 0 }} hari</td>
+                                                        <td>
+                                                            @if ($quota === 'invalid')
+                                                                <span class="badge bg-danger">Tidak Berlaku</span>
+                                                            @else
+                                                                {{ $quota }} hari
+                                                            @endif
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <th colspan="3">Total Sisa Kuota (Maksimal 24 hari)</th>
+                                                    <th>{{ $totalQuotaRemaining }} hari</th>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    @endif
+                                </div>
+
+
+                            </div>
+                        @endif
                         <div class="card">
                             <div class="card-header">
                                 <h3 class="card-title"></h3>
                             </div>
                             <div class="card-body">
-                                <div class="col-sm-2">
-                                </div>
+
                                 <table id="leaveTable" class="table table-bordered table-hover">
                                     <thead>
                                         <tr>
@@ -40,6 +91,7 @@
                                             <th>Alamat selama Cuti</th>
                                             <th>Nomor Telpon selama Cuti</th>
                                             <th>Status</th>
+                                            <th>Status Persetujuan oleh Kadis</th>
                                             <th>Aksi</th>
                                         </tr>
                                     </thead>
@@ -65,13 +117,24 @@
                                                     </span>
                                                 </td>
                                                 <td>
+                                                    <span
+                                                        class="badge
+        @if ($leave->leave_history_head_of_department_approval === 'In Review') badge-info
+        @elseif($leave->leave_history_head_of_department_approval === 'Approved') badge-success
+        @elseif($leave->leave_history_head_of_department_approval === 'Rejected') badge-danger
+        @else badge-secondary @endif">
+                                                        {{ $leave->getTranslatedLeaveHeadOfDepartmentStatusAttribute() }}
+                                                    </span>
+                                                </td>
+
+                                                <td>
                                                     {{-- @if ($leave->leave_history_status == 'Rejected')
                                                         Tidak ada aksi tersedia
                                                     @else --}}
-                                                        <a href="{{ route('leave.edit', ['leaveId' => $leave->leave_history_id]) }}"
-                                                            class="btn btn-primary btn-block">
-                                                            <i class="fa fa-bell"></i> Lihat Detail
-                                                        </a>
+                                                    <a href="{{ route('leave.edit', ['leaveId' => $leave->leave_history_id]) }}"
+                                                        class="btn btn-primary btn-block">
+                                                        <i class="fa fa-bell"></i> Lihat Detail
+                                                    </a>
                                                     {{-- @endif --}}
 
                                                 </td>
@@ -92,6 +155,7 @@
                                             <th>Alamat selama Cuti</th>
                                             <th>Nomor Telpon selama Cuti</th>
                                             <th>Status</th>
+                                            <th>Status Persetujuan oleh Kadis</th>
                                             <th>Aksi</th>
                                         </tr>
                                     </tfoot>
@@ -99,19 +163,19 @@
 
                             </div>
                         </div>
-                    </section>
                 </div>
-            </div>
         </section>
+    </div>
+    </div>
+    </section>
     </div>
 @endsection
 
 
 
 @push('scripts')
-
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
             $("#leaveTable").DataTable({
                 "responsive": true,
                 "lengthChange": false,
@@ -119,7 +183,7 @@
                 "buttons": ["copy", "csv", "excel", "pdf", "colvis"]
             }).buttons().container().appendTo('#leaveTable_wrapper .col-md-6:eq(0)');
         });
-</script>
+    </script>
 
     {{-- <script>
         async function fetchLeaveHistoryData() {
