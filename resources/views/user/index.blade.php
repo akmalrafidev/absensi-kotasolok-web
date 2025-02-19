@@ -24,7 +24,7 @@
                     <section class="col-lg-12 connectedSortable">
                         <div class="card">
                             <div class="card-header">
-                                <h3 class="card-title">DataTable with default features</h3>
+                                <h3 class="card-title">Data Presensi</h3>
                             </div>
                             <div class="card-body">
                                 <div class="col-sm-2">

@@ -27,6 +27,7 @@ return new class extends Migration
             $table->string("leave_history_approved_by")->nullable();
             $table->enum("leave_history_head_of_department_approval", ["In Review", "Rejected", "Approved"]);
             $table->string("leave_history_head_of_department_approval_reason")->default("Belum ada data");
+            $table->string('leave_history_approval_file')->nullable();
             $table->timestamps();
 
             // $table->foreign('user_id')->references('user_id')->on('users');

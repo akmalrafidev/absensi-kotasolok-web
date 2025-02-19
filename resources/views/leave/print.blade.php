@@ -219,6 +219,7 @@
                 <td style="text-align: right" colspan="4">
 
                     ({{ $formData->approvedBy->user_first_name . ' ' . $formData->approvedBy->user_last_name }})
+                    <br> Keterangan: {{ $formData->leave_history_approval_reason }}
                     <br><br><br>
                     NIP{{ $formData->approvedBy->user_nip }}
                 </td>
@@ -247,6 +248,7 @@
                 <td style="text-align: right" colspan="4">
 
                     ({{ $headOfDepartment->user_first_name . ' ' . $headOfDepartment->user_last_name }})
+                    <br> Keterangan: {{ $formData->leave_history_head_of_department_approval_reason }}
                     <br><br><br>
                     NIP{{ $headOfDepartment->user_nip }}
                 </td>
