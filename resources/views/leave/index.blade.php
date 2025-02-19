@@ -21,65 +21,71 @@
         <section class="content">
             <div class="container-fluid">
                 <div class="row">
-
-
                     <section class="col-lg-12 connectedSortable">
-
                         @if (Auth::user()->jobTitle->job_title_role != 'Admin')
-                            <div class="card">
-                                <div class="card-header bg-primary text-white">
-                                    <h5 class="mb-0">Sisa Kuota Cuti</h5>
-                                </div>
-                                <div class="card-body">
-                                    @if ($quotaMessage)
-                                        <div class="alert alert-warning">
-                                            {{ $quotaMessage }}
-                                        </div>
-                                    @else
-                                        <table class="table table-bordered table-hover">
-                                            <thead>
-                                                <tr>
-                                                    <th>Tahun</th>
-                                                    <th>Kuota Awal</th>
-                                                    <th>Kuota Digunakan</th>
-                                                    <th>Sisa Kuota</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @foreach ($remainingQuota as $year => $quota)
-                                                    <tr>
-                                                        <td>{{ $year }}</td>
-                                                        <td>12 hari</td>
-                                                        <td>{{ $usedQuotaDetails[$year] ?? 0 }} hari</td>
-                                                        <td>
-                                                            @if ($quota === 'invalid')
-                                                                <span class="badge bg-danger">Tidak Berlaku</span>
-                                                            @else
-                                                                {{ $quota }} hari
-                                                            @endif
-                                                        </td>
-                                                    </tr>
-                                                @endforeach
-                                            </tbody>
-                                            <tfoot>
-                                                <tr>
-                                                    <th colspan="3">Total Sisa Kuota (Maksimal 24 hari)</th>
-                                                    <th>{{ $totalQuotaRemaining }} hari</th>
-                                                </tr>
-                                            </tfoot>
-                                        </table>
-                                    @endif
-                                </div>
-
-
-                            </div>
-                        @endif
                         <div class="card">
-                            <div class="card-header">
-                                <h3 class="card-title"></h3>
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Sisa Kuota Cuti</h5>
                             </div>
                             <div class="card-body">
+                                @if ($quotaMessage)
+                                    <div class="alert alert-warning">
+                                        {{ $quotaMessage }}
+                                    </div>
+                                @else
+                                <table class="table table-bordered table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Tahun</th>
+                                            <th>Kuota Awal</th>
+                                            <th>Kuota Digunakan</th>
+                                            <th>Sisa Kuota</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>{{ now()->year - 2 }}</td>
+                                            <td>12 hari</td>
+                                            <td>{{ $usedN2 }} hari</td>
+                                            <td>
+                                                @if ($remainingN2 === 0)
+                                                    <span class="badge bg-danger">Tidak Berlaku</span>
+                                                @else
+                                                    {{ $remainingN2 }} hari
+                                                @endif
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>{{ now()->year - 1 }}</td>
+                                            <td>12 hari</td>
+                                            <td>{{ $usedN1 }} hari</td>
+                                            <td>{{ $remainingN1 }} hari</td>
+                                        </tr>
+                                        <tr>
+                                            <td>{{ now()->year }}</td>
+                                            <td>12 hari</td>
+                                            <td>{{ $usedN0 }} hari</td>
+                                            <td>{{ $remainingN0 }} hari</td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <th colspan="3">Total Sisa Kuota (Maksimal 24 hari)</th>
+                                            <th>{{ $totalQuotaRemaining }} hari</th>
+                                        </tr>
+                                    </tfoot>
+                                </table>
 
+                                @endif
+                            </div>
+                        </div>
+                        @endif
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Daftar Cuti Pegawai</h3>
+                            </div>
+                            <div class="card-body">
                                 <table id="leaveTable" class="table table-bordered table-hover">
                                     <thead>
                                         <tr>
@@ -97,51 +103,57 @@
                                     </thead>
                                     <tbody>
                                         @forelse ($leaveHistories as $leave)
-                                            <tr>
-                                                <td>{{ $leave->user->user_nip ?? 'N/A' }}</td>
-                                                <td>{{ $leave->user->user_first_name ?? '' }}
-                                                    {{ $leave->user->user_last_name ?? '' }}</td>
-                                                <td>{{ $leave->leave_history_from ?? 'N/A' }}</td>
-                                                <td>{{ $leave->leave_history_to ?? 'N/A' }}</td>
-                                                <td>{{ $leave->getTranslatedLeaveTypeAttribute() ?? 'N/A' }}</td>
-                                                <td>{{ $leave->leave_history_address ?? 'N/A' }}</td>
-                                                <td>{{ $leave->leave_history_phone ?? 'N/A' }}</td>
-                                                <td>
-                                                    <span
-                                                        class="badge
-        @if ($leave->leave_history_status === 'In Review') badge-info
-        @elseif($leave->leave_history_status === 'Approved') badge-success
-        @elseif($leave->leave_history_status === 'Rejected') badge-danger
-        @else badge-secondary @endif">
-                                                        {{ $leave->getTranslatedLeaveStatusAttribute() }}
-                                                    </span>
-                                                </td>
-                                                <td>
-                                                    <span
-                                                        class="badge
-        @if ($leave->leave_history_head_of_department_approval === 'In Review') badge-info
-        @elseif($leave->leave_history_head_of_department_approval === 'Approved') badge-success
-        @elseif($leave->leave_history_head_of_department_approval === 'Rejected') badge-danger
-        @else badge-secondary @endif">
-                                                        {{ $leave->getTranslatedLeaveHeadOfDepartmentStatusAttribute() }}
-                                                    </span>
-                                                </td>
+                                            @php
+                                                $userPeriod = Carbon\Carbon::createFromFormat(
+                                                    'd/m/Y',
+                                                    $leave->user->user_work_period,
+                                                );
+                                                $eligibleYear = $userPeriod->year + 1;
+                                                $currentYear = now()->year;
+                                                $isEligible = $eligibleYear <= $currentYear;
+                                            @endphp
 
-                                                <td>
-                                                    {{-- @if ($leave->leave_history_status == 'Rejected')
-                                                        Tidak ada aksi tersedia
-                                                    @else --}}
-                                                    <a href="{{ route('leave.edit', ['leaveId' => $leave->leave_history_id]) }}"
-                                                        class="btn btn-primary btn-block">
-                                                        <i class="fa fa-bell"></i> Lihat Detail
-                                                    </a>
-                                                    {{-- @endif --}}
-
-                                                </td>
-                                            </tr>
+                                            @if ($isEligible)
+                                                <tr>
+                                                    <td>{{ $leave->user->user_nip ?? 'N/A' }}</td>
+                                                    <td>{{ $leave->user->user_first_name ?? '' }}
+                                                        {{ $leave->user->user_last_name ?? '' }}</td>
+                                                    <td>{{ $leave->leave_history_from ?? 'N/A' }}</td>
+                                                    <td>{{ $leave->leave_history_to ?? 'N/A' }}</td>
+                                                    <td>{{ $leave->getTranslatedLeaveTypeAttribute() ?? 'N/A' }}</td>
+                                                    <td>{{ $leave->leave_history_address ?? 'N/A' }}</td>
+                                                    <td>{{ $leave->leave_history_phone ?? 'N/A' }}</td>
+                                                    <td>
+                                                        <span
+                                                            class="badge
+                                                            @if ($leave->leave_history_status === 'In Review') badge-info
+                                                            @elseif($leave->leave_history_status === 'Approved') badge-success
+                                                            @elseif($leave->leave_history_status === 'Rejected') badge-danger
+                                                            @else badge-secondary @endif">
+                                                            {{ $leave->getTranslatedLeaveStatusAttribute() }}
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <span
+                                                            class="badge
+                                                            @if ($leave->leave_history_head_of_department_approval === 'In Review') badge-info
+                                                            @elseif($leave->leave_history_head_of_department_approval === 'Approved') badge-success
+                                                            @elseif($leave->leave_history_head_of_department_approval === 'Rejected') badge-danger
+                                                            @else badge-secondary @endif">
+                                                            {{ $leave->getTranslatedLeaveHeadOfDepartmentStatusAttribute() }}
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <a href="{{ route('leave.edit', ['leaveId' => $leave->leave_history_id]) }}"
+                                                            class="btn btn-primary btn-block">
+                                                            <i class="fa fa-bell"></i> Lihat Detail
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            @endif
                                         @empty
                                             <tr>
-                                                <td colspan="7" class="text-center">No leave data available</td>
+                                                <td colspan="10" class="text-center">Tidak ada data cuti</td>
                                             </tr>
                                         @endforelse
                                     </tbody>
@@ -160,11 +172,12 @@
                                         </tr>
                                     </tfoot>
                                 </table>
-
                             </div>
                         </div>
                 </div>
         </section>
+
+
     </div>
     </div>
     </section>

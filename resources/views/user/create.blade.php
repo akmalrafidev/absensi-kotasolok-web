@@ -206,11 +206,20 @@
     <script src="{{ asset('plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js') }}"></script>
 
     <script>
-        $(function() {
-            // Initialize DateTimePicker
+       $(function() {
+            // Get today's date in the required format
+            const today = new Date();
+            const formattedToday =
+                today.getFullYear() +
+                '-' +
+                (today.getMonth() + 1).toString().padStart(2, '0') +
+                '-' +
+                today.getDate().toString().padStart(2, '0');
+
+            // TempusDominus date picker configuration
             $('#user_work_period').datetimepicker({
-                format: 'DD/MM/YYYY', // Set date format to DD/MM/YYYY
-                maxDate: moment(), // Disable future dates
+                format: 'MM/DD/YYYY',
+                maxDate: formattedToday, // Disable future dates
                 icons: {
                     time: 'far fa-clock',
                     date: 'far fa-calendar',
@@ -220,14 +229,14 @@
                     next: 'fas fa-chevron-right',
                     today: 'far fa-calendar-check',
                     clear: 'fas fa-trash-alt',
-                    close: 'fas fa-times'
-                }
+                    close: 'fas fa-times',
+                },
             });
 
-            // Synchronize input value on date update
-            $('#user_work_period').on("update.datetimepicker", function(e) {
-                const selectedDate = e.date ? e.date.format('DD/MM/YYYY') : ''; // Handle clearing of date
-                $(this).find("input").val(selectedDate);
+            // Handle date selection and update input value
+            $('#user_work_period').on('dp.change', function(e) {
+                const selectedDate = e.date ? e.date.format('MM/DD/YYYY') : '';
+                $(this).find('input').val(selectedDate);
             });
         });
 

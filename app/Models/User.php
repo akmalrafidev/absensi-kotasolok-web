@@ -39,6 +39,9 @@ class User extends Authenticatable
         'user_work_period',
         'user_photo_url',
         'user_is_on_leave',
+        'user_n2_leave_quota',
+        'user_n1_leave_quota',
+        'user_n0_leave_quota'
     ];
 
     /**
@@ -123,37 +126,37 @@ class User extends Authenticatable
         return 'email'; // Tell Laravel to use `user_email` for authentication
     }
 
-    public function getLeaveQuota()
-    {
-        $currentYear = now()->year;
-        $years = [$currentYear - 2, $currentYear - 1, $currentYear];
+    // public function getLeaveQuota()
+    // {
+    //     $currentYear = now()->year;
+    //     $years = [$currentYear - 2, $currentYear - 1, $currentYear];
 
-        $yearlyQuota = 12;
-        $maxQuota = 24;
+    //     $yearlyQuota = 12;
+    //     $maxQuota = 24;
 
-        // Fetch used leave for each year
-        $leaveQuery = $this->leaves()
-            ->whereIn(DB::raw('YEAR(leave_history_from)'), $years)
-            ->whereIn('leave_history_status', ['In Review', 'Approved']) // Only valid leave statuses
-            ->selectRaw('YEAR(leave_history_from) as leave_year, SUM(DATEDIFF(leave_history_to, leave_history_from) + 1) as used_leave')
-            ->groupBy('leave_year')
-            ->get();
+    //     // Fetch used leave for each year
+    //     $leaveQuery = $this->leaves()
+    //         ->whereIn(DB::raw('YEAR(leave_history_from)'), $years)
+    //         ->whereIn('leave_history_status', ['In Review', 'Approved']) // Only valid leave statuses
+    //         ->selectRaw('YEAR(leave_history_from) as leave_year, SUM(DATEDIFF(leave_history_to, leave_history_from) + 1) as used_leave')
+    //         ->groupBy('leave_year')
+    //         ->get();
 
-        // Map used leaves
-        $leaveUsage = $leaveQuery->pluck('used_leave', 'leave_year')->toArray();
+    //     // Map used leaves
+    //     $leaveUsage = $leaveQuery->pluck('used_leave', 'leave_year')->toArray();
 
-        $remainingQuota = [];
-        $totalRemaining = $maxQuota;
+    //     $remainingQuota = [];
+    //     $totalRemaining = $maxQuota;
 
-        foreach ($years as $year) {
-            $used = $leaveUsage[$year] ?? 0;
-            $yearlyRemaining = max(0, min($yearlyQuota, $totalRemaining) - $used);
-            $remainingQuota[$year] = $yearlyRemaining;
-            $totalRemaining -= ($yearlyQuota - $yearlyRemaining);
-        }
+    //     foreach ($years as $year) {
+    //         $used = $leaveUsage[$year] ?? 0;
+    //         $yearlyRemaining = max(0, min($yearlyQuota, $totalRemaining) - $used);
+    //         $remainingQuota[$year] = $yearlyRemaining;
+    //         $totalRemaining -= ($yearlyQuota - $yearlyRemaining);
+    //     }
 
-        return $remainingQuota;
-    }
+    //     return $remainingQuota;
+    // }
 
     public function getHeadofDepartment()
     {
@@ -162,4 +165,67 @@ class User extends Authenticatable
         })->first(); // Returns the first Head of Department
     }
 
+    public function initializeLeaveQuota()
+    {
+        if (!$this->user_work_period) {
+            return; // Exit if no work period is set
+        }
+
+        try {
+            $workStartDate = Carbon::createFromFormat('d/m/Y', $this->user_work_period);
+        } catch (\Exception $e) {
+            return; // Invalid format, don't set quota
+        }
+
+        $currentYear = now()->year;
+        $workStartYear = $workStartDate->year;
+
+        // Employee is not eligible if they have worked for <1 year
+        if ($workStartYear >= $currentYear) {
+            $this->update([
+                'user_n2_leave_quota' => 0,
+                'user_n1_leave_quota' => 0,
+                'user_n0_leave_quota' => 0,
+            ]);
+            return;
+        }
+
+        // **Calculate the available quota for n-2, n-1, current year**
+        $quotaN2 = 12;
+        $quotaN1 = 12;
+        $quotaN0 = 12;
+
+        // If only worked 1 year, they only get current year quota
+        if ($workStartYear == $currentYear - 1) {
+            $quotaN2 = 0;
+            $quotaN1 = 0;
+        }
+
+        // If worked 2 years, they get n-1 and current, but not n-2
+        if ($workStartYear == $currentYear - 2) {
+            $quotaN2 = 0;
+        }
+
+        // If leave quota sum exceeds 24 days, make adjustments
+        if (($quotaN2 + $quotaN1 + $quotaN0) > 24) {
+            $quotaN2 = 0; // Reduce the oldest year first
+        }
+
+        // Save updated leave quota
+        $this->update([
+            'user_n2_leave_quota' => $quotaN2,
+            'user_n1_leave_quota' => $quotaN1,
+            'user_n0_leave_quota' => $quotaN0,
+        ]);
+    }
+
+
+    public function getLeaveQuota()
+    {
+        return [
+            now()->year - 2 => $this->user_n2_leave_quota,
+            now()->year - 1 => $this->user_n1_leave_quota,
+            now()->year => $this->user_n0_leave_quota,
+        ];
+    }
 }
