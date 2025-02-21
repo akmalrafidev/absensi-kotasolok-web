@@ -95,7 +95,6 @@ Route::middleware('auth')->group(function () {
     })->name('unauthorized');
 });
 
-// Inside auth middleware
 Route::get('/unauthorized', function () {
     return view('errors.unathorized', ['title' => 'Unauthorized Access']);
 })->name('unauthorized');

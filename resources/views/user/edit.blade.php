@@ -27,6 +27,9 @@
                                 <h3 class="card-title">Silahkan isi form untuk mengubah data pegawai.</h3>
                             </div>
                             <div class="card-body">
+                                <div class="col-sm-12">
+                                    <div id="error-messages"></div> <!-- This will display errors -->
+                                </div>
                                 <!-- form start -->
                                 <form id="update_user_form" method="POST">
                                     @csrf
@@ -189,7 +192,7 @@
                                     <!-- /.card-body -->
 
                                     <div class="card-footer">
-                                        <button type="submit" class="btn btn-primary">Submit</button>
+                                        <button type="submit" class="btn btn-primary" id="submit-button">Update Data Pegawai</button>
                                     </div>
                                 </form>
                             </div>
@@ -307,24 +310,28 @@
 
             // Handle form submission
             document.getElementById('update_user_form').addEventListener('submit', async (e) => {
-                e.preventDefault(); // Prevent the default form submission behavior.
+                e.preventDefault();
 
-                const token = sessionStorage.getItem('auth_token');
-                const formData = new FormData(e.target);
+                const form = e.target;
+                const formData = new FormData(form);
+                const errorContainer = document.getElementById('error-messages');
+                const submitButton = document.getElementById('submit-button');
 
+                // Get the user ID
                 const userId = formData.get('user_id'); // Assumes an input with name="user_id"
                 const updateUserBaseUrl = "{{ route('api.update.user', ['userId' => ':userId']) }}";
                 const updateUserUrl = updateUserBaseUrl.replace(':userId', userId);
 
-                try {
-                    // Send the POST request
-                    const response = await axios.post(updateUserUrl, formData, {
-                        headers: {
-                            Authorization: 'Bearer ' + token,
-                        },
-                    });
+                // Clear previous error messages
+                errorContainer.innerHTML = '';
 
-                    // Show success message and redirect
+                // Disable button & show loading state
+                submitButton.disabled = true;
+                submitButton.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Processing...`;
+
+                try {
+                    const response = await axios.post(updateUserUrl, formData);
+
                     Swal.fire({
                         title: 'Success!',
                         text: response.data.message,
@@ -333,29 +340,35 @@
                     }).then(() => {
                         window.location.href = "/employee/list";
                     });
+
                 } catch (error) {
-                    console.error('Error:', error);
+                    // Re-enable button
+                    submitButton.disabled = false;
+                    submitButton.innerHTML = "Submit";
 
-                    // Safely extract error messages
-                    let errorMessages = 'An unexpected error occurred.';
-                    if (error.response?.data?.errors) {
-                        const errors = error.response.data.errors;
+                    if (error.response?.status === 422) {
+                        let errors = error.response.data.errors;
+                        let errorList = '';
 
-                        // Handle array and object formats
-                        if (Array.isArray(errors)) {
-                            errorMessages = errors.map((err) => err.message).join('\n');
-                        } else if (typeof errors === 'object') {
-                            errorMessages = Object.values(errors).flat().join('\n');
-                        }
+                        Object.keys(errors).forEach((key) => {
+                            errors[key].forEach((msg) => {
+                                errorList += `<li>${msg}</li>`;
+                            });
+                        });
+
+                        errorContainer.innerHTML = `
+                <div class="alert alert-danger">
+                    <strong>There were some issues with your input:</strong>
+                    <ul>${errorList}</ul>
+                </div>
+            `;
+                    } else {
+                        errorContainer.innerHTML = `
+                <div class="alert alert-danger">
+                    <strong>Error!</strong> ${error.response?.data?.errors?.message || 'An unexpected error occurred.'}
+                </div>
+            `;
                     }
-
-                    // Show errors using SweetAlert
-                    Swal.fire({
-                        title: 'Error!',
-                        text: errorMessages,
-                        icon: 'error',
-                        confirmButtonText: 'Try Again',
-                    });
                 }
             });
 
