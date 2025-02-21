@@ -176,7 +176,7 @@ class UserController extends Controller
             // Validate input
             $validated = $request->validate([
                 'office_id' => 'required|exists:offices,office_id',
-                'user_nip' => 'required|unique:users,user_nip',
+                'user_nip' => 'required|integer|unique:users,user_nip',
                 'user_password' => 'required|min:8',
                 'user_first_name' => 'required|string|max:255',
                 'user_last_name' => 'required|string|max:255',
@@ -206,7 +206,27 @@ class UserController extends Controller
                 return response()->json([
                     "errors" => [
                         'status' => 'Error',
-                        'message' => 'There can only be one Admin in the system.'
+                        'message' => 'Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!'
+                    ]
+                ], 400);
+            }
+
+            // Check HoD limit
+            if ($jobTitle->job_title_role == "Head of Department" && User::where('user_job_title', $jobTitle->job_title_id)->exists()) {
+                return response()->json([
+                    "errors" => [
+                        'status' => 'Error',
+                        'message' => 'Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!'
+                    ]
+                ], 400);
+            }
+
+            // Check Secretary limit
+            if ($jobTitle->job_title_role == "Secretary" && User::where('user_job_title', $jobTitle->job_title_id)->exists()) {
+                return response()->json([
+                    "errors" => [
+                        'status' => 'Error',
+                        'message' => 'Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!'
                     ]
                 ], 400);
             }
@@ -221,7 +241,7 @@ class UserController extends Controller
                 return response()->json([
                     "errors" => [
                         'status' => 'Error',
-                        'message' => 'Each Head of Unit can only have one user in their unit.'
+                        'message' => 'Kepala Bidang hanya bisa satu pegawai!'
                     ]
                 ], 400);
             }
@@ -259,12 +279,13 @@ class UserController extends Controller
                 'message' => 'Employee created successfully!',
                 'data' => $newUser,
             ], 201);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                "errors" => $e->errors() // Return array of validation errors
+            ], 422);
         } catch (Exception $e) {
             return response()->json([
-                "errors" => [
-                    'status' => 'Error',
-                    'message' => $e->getMessage()
-                ]
+                "errors" => ['message' => 'Terjadi kesalahan: ' . $e->getMessage()]
             ], 400);
         }
     }
@@ -368,76 +389,122 @@ class UserController extends Controller
      */
     public function update(Request $request, $userId)
     {
-        $user = User::findOrFail($userId);
+        try {
+            $user = User::findOrFail($userId);
 
-        // Validate input
-        $validated = $request->validate([
-            'office_id' => 'nullable|exists:offices,office_id',
-            'user_nip' => 'nullable|unique:users,user_nip,' . $userId . ',user_id',
-            'user_password' => 'nullable|min:8',
-            'user_first_name' => 'nullable|string|max:255',
-            'user_last_name' => 'nullable|string|max:255',
-            'user_email' => 'nullable|email|unique:users,email,' . $userId . ',user_id',
-            'user_phone_number' => 'nullable|string|max:20',
-            'user_job_title' => 'nullable|exists:job_titles,job_title_id',
-            'user_work_unit' => 'nullable|exists:work_units,work_unit_id',
-            'user_work_period' => 'nullable|date',
-            'user_photo_url' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
-        ]);
+            // Validate input
+            $validated = $request->validate([
+                'office_id' => 'nullable|exists:offices,office_id',
+                'user_nip' => 'nullable|integer|unique:users,user_nip,' . $userId . ',user_id',
+                'user_password' => 'nullable|min:8',
+                'user_first_name' => 'nullable|string|max:255',
+                'user_last_name' => 'nullable|string|max:255',
+                'user_email' => 'nullable|email|unique:users,email,' . $userId . ',user_id',
+                'user_phone_number' => 'nullable|string|max:20',
+                'user_job_title' => 'nullable|exists:job_titles,job_title_id',
+                'user_work_unit' => 'nullable|exists:work_units,work_unit_id',
+                'user_work_period' => 'nullable|date',
+                'user_photo_url' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            ]);
 
-        // Retrieve related job title and work unit
-        $jobTitle = JobTitle::find($request->user_job_title);
-        $workUnit = WorkUnit::find($request->user_work_unit);
+            // Retrieve related job title and work unit
+            $jobTitle = JobTitle::find($request->user_job_title);
+            $workUnit = WorkUnit::find($request->user_work_unit);
 
-        if (!$jobTitle || !$workUnit) {
+            if (!$jobTitle || !$workUnit) {
+                return response()->json([
+                    "errors" => [
+                        "user_job_title" => ["Invalid job title or work unit."]
+                    ]
+                ], 400);
+            }
+
+            // Handle photo upload
+            if ($request->hasFile('user_photo_url')) {
+                if ($user->user_photo_url && Storage::exists($user->user_photo_url)) {
+                    Storage::delete($user->user_photo_url);
+                }
+                $photoPath = $request->file('user_photo_url')->store('public/photos');
+            } else {
+                $photoPath = $user->user_photo_url; // Keep existing photo if none uploaded
+            }
+
+            // Check Admin limit
+            if ($jobTitle->job_title_role == "Admin" && User::where('user_job_title', $jobTitle->job_title_id)->exists()) {
+                return response()->json([
+                    "errors" => [
+                        'status' => 'Error',
+                        'message' => 'Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!'
+                    ]
+                ], 400);
+            }
+
+            // Check HoD limit
+            if ($jobTitle->job_title_role == "Head of Department" && User::where('user_job_title', $jobTitle->job_title_id)->exists()) {
+                return response()->json([
+                    "errors" => [
+                        'status' => 'Error',
+                        'message' => 'Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!'
+                    ]
+                ], 400);
+            }
+
+            // Check Secretary limit
+            if ($jobTitle->job_title_role == "Secretary" && User::where('user_job_title', $jobTitle->job_title_id)->exists()) {
+                return response()->json([
+                    "errors" => [
+                        'status' => 'Error',
+                        'message' => 'Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!'
+                    ]
+                ], 400);
+            }
+
+            // Ensure only one Head of Unit per work unit
+            if (
+                $jobTitle->job_title_role == "Head of Unit" &&
+                User::where('user_work_unit', $workUnit->work_unit_id)
+                ->where('user_job_title', $jobTitle->job_title_id)
+                ->exists()
+            ) {
+                return response()->json([
+                    "errors" => [
+                        'status' => 'Error',
+                        'message' => 'Kepala Bidang hanya bisa satu pegawai!'
+                    ]
+                ], 400);
+            }
+
+            // Prepare updated user data
+            $updatedData = [
+                'user_nip' => $request->user_nip ?? $user->user_nip,
+                'user_email' => $request->user_email ?? $user->user_email,
+                'user_password' => $request->filled('user_password') ? Hash::make($request->user_password) : $user->user_password,
+                'user_first_name' => $request->user_first_name ?? $user->user_first_name,
+                'user_last_name' => $request->user_last_name ?? $user->user_last_name,
+                'user_phone_number' => $request->user_phone_number ?? $user->user_phone_number,
+                'user_job_title' => $jobTitle->job_title_id ?? $user->user_job_title,
+                'user_work_unit' => $workUnit->work_unit_id ?? $user->user_work_unit,
+                'user_work_period' => $request->user_work_period ?? $user->user_work_period,
+                'user_photo_url' => $photoPath,
+            ];
+
+            // Update user
+            $user->update($updatedData);
+
             return response()->json([
-                'errors' => [
-                    [
-                        'message' => 'Invalid job title or work unit.',
-                        'field' => 'user_job_title',
-                    ],
-                ],
+                'message' => 'Employee updated successfully!',
+                'data' => $user,
+            ], 200);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                "errors" => $e->errors() // Return array of validation errors
+            ], 422);
+        } catch (Exception $e) {
+            return response()->json([
+                "errors" => ['message' => 'Terjadi kesalahan: ' . $e->getMessage()]
             ], 400);
         }
-
-        // Handle photo upload
-        if ($request->hasFile('user_photo_url')) {
-            if ($user->user_photo_url && Storage::exists($user->user_photo_url)) {
-                Storage::delete($user->user_photo_url);
-            }
-            $photoPath = $request->file('user_photo_url')->store('public/photos');
-        } else {
-            $photoPath = $user->user_photo_url; // Keep existing photo if none uploaded
-        }
-
-        // Prepare updated user data
-        $updatedData = [
-            'user_nip' => $request->user_nip ?? $user->user_nip,
-            'user_email' => $request->user_email ?? $user->user_email,
-            'user_password' => $request->filled('user_password') ? Hash::make($request->user_password) : $user->user_password,
-            'user_first_name' => $request->user_first_name ?? $user->user_first_name,
-            'user_last_name' => $request->user_last_name ?? $user->user_last_name,
-            'user_phone_number' => $request->user_phone_number ?? $user->user_phone_number,
-            'user_job_title' => $jobTitle->job_title_id ?? $user->user_job_title,
-            'user_work_unit' => $workUnit->work_unit_id ?? $user->user_work_unit,
-            'user_work_period' => $request->user_work_period ?? $user->user_work_period,
-            'user_photo_url' => $photoPath,
-        ];
-
-        // Update user
-        $user->update($updatedData);
-
-        // If work period changed, update leave quota
-        // if ($request->filled('user_work_period') && $request->user_work_period !== $user->user_work_period) {
-        //     $user->initializeLeaveQuota();
-        // }
-
-        return response()->json([
-            'message' => 'Employee updated successfully!',
-            'data' => $user,
-        ], 200);
     }
-
 
 
     /**

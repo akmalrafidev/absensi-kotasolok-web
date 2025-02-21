@@ -25,6 +25,7 @@
                         <div class="card">
                             <div class="card-header">
                                 <h3 class="card-title">Tambah Data Pegawai</h3>
+                                <br>
                                 <p>Masukkan data pegawai baru</p>
                             </div>
                             <div class="card-body">
@@ -32,6 +33,11 @@
                                 <form id="create_user_form" method="POST">
                                     @csrf
                                     <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-sm-12">
+                                                <div id="error-messages"></div> <!-- Error messages will appear here -->
+                                            </div>
+                                        </div>
                                         <div class="row">
                                             <div class="col-sm-6">
                                                 <div class="form-group">
@@ -182,7 +188,7 @@
                                     <!-- /.card-body -->
 
                                     <div class="card-footer">
-                                        <button type="submit" class="btn btn-primary">Submit</button>
+                                        <button type="submit" class="btn btn-primary" id="submit-button">Submit Data Pegawai</button>
                                     </div>
                                 </form>
                             </div>
@@ -206,7 +212,7 @@
     <script src="{{ asset('plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js') }}"></script>
 
     <script>
-       $(function() {
+        $(function() {
             // Get today's date in the required format
             const today = new Date();
             const formattedToday =
@@ -306,18 +312,20 @@
             document.getElementById('create_user_form').addEventListener('submit', async (e) => {
                 e.preventDefault();
 
-                // const token = sessionStorage.getItem('auth_token');
-                const formData = new FormData(e.target);
+                const form = e.target;
+                const formData = new FormData(form);
+                const errorContainer = document.getElementById('error-messages');
+                const submitButton = document.getElementById('submit-button');
 
-                console.log('formData', formData.get("user_work_period")) // null
-                console.log('formData', formData.get("user_nip")) // not null
+                // Clear previous error messages
+                errorContainer.innerHTML = '';
+
+                // Disable button & show loading state
+                submitButton.disabled = true;
+                submitButton.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Processing...`;
 
                 try {
-                    const response = await axios.post("{{ route('api.create.user') }}", formData, {
-                        // headers: {
-                        //     Authorization: 'Bearer ' + token,
-                        // },
-                    });
+                    const response = await axios.post("{{ route('api.create.user') }}", formData);
 
                     Swal.fire({
                         title: 'Success!',
@@ -329,17 +337,35 @@
                     });
 
                 } catch (error) {
-                    const errorMessage = error.response?.data?.errors?.message || 'An error occurred.';
-                    Swal.fire({
-                        title: 'Error!',
-                        text: errorMessage,
-                        icon: 'error',
-                        confirmButtonText: 'Try Again',
-                    });
+                    // Re-enable button
+                    submitButton.disabled = false;
+                    submitButton.innerHTML = "Submit";
+
+                    if (error.response?.status === 422) {
+                        let errors = error.response.data.errors;
+                        let errorList = '';
+
+                        Object.keys(errors).forEach((key) => {
+                            errors[key].forEach((msg) => {
+                                errorList += `<li>${msg}</li>`;
+                            });
+                        });
+
+                        errorContainer.innerHTML = `
+                <div class="alert alert-danger">
+                    <strong>Terjadi kesalahan pada input data:</strong>
+                    <ul>${errorList}</ul>
+                </div>
+            `;
+                    } else {
+                        errorContainer.innerHTML = `
+                <div class="alert alert-danger">
+                    <strong>Error!</strong> ${error.response?.data?.errors?.message || 'An unexpected error occurred.'}
+                </div>
+            `;
+                    }
                 }
             });
-
-
         });
     </script>
 @endpush
