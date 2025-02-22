@@ -110,10 +110,10 @@
                                                 );
                                                 $eligibleYear = $userPeriod->year + 1;
                                                 $currentYear = now()->year;
-                                                $isEligible = $eligibleYear <= $currentYear;
+                                                // $isEligible = $eligibleYear <= $currentYear;
                                             @endphp
 
-                                            @if ($isEligible)
+                                            {{-- @if ($isEligible) --}}
                                                 <tr>
                                                     <td>{{ $leave->user->user_nip ?? 'N/A' }}</td>
                                                     <td>{{ $leave->user->user_first_name ?? '' }}
@@ -150,7 +150,7 @@
                                                         </a>
                                                     </td>
                                                 </tr>
-                                            @endif
+                                            {{-- @endif --}}
                                         @empty
                                             <tr>
                                                 <td colspan="10" class="text-center">Tidak ada data cuti</td>

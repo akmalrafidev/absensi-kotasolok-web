@@ -35,7 +35,7 @@
                             <div class="card-body">
                                 <div class="row">
                                     @if (session('error'))
-                                    <div class="alert alert-danger">{{ session('error') }}</div>
+                                        <div class="alert alert-danger">{{ session('error') }}</div>
                                     @endif
 
                                     @if (session('success'))
@@ -143,21 +143,23 @@
                                                     </form>
                                                 </td>
                                             </tr>
-
-                                            <tr>
-                                                <th><i class="fas fa-file"></i> File Persetujuan Cuti yang Ditandatangani Kepala Dinas</th>
-                                                <td colspan="3">
-                                                    @if ($leaveData->leave_history_approval_file)
-                                                        <a href="{{ asset('storage/' . $leaveData->leave_history_approval_file) }}"
-                                                            target="_blank" class="btn btn-outline-success">
-                                                            <i class="fa fa-file"></i> Lihat File
-                                                        </a>
-                                                    @else
-                                                        <span class="text-muted">Belum ada file diunggah</span>
-                                                    @endif
-                                                </td>
-                                            </tr>
                                         @endif
+
+
+                                        <tr>
+                                            <th><i class="fas fa-file"></i> File Persetujuan Cuti yang Ditandatangani Kepala
+                                                Dinas</th>
+                                            <td colspan="3">
+                                                @if ($leaveData->leave_history_approval_file)
+                                                    <a href="{{ asset('storage/' . $leaveData->leave_history_approval_file) }}"
+                                                        target="_blank" class="btn btn-outline-success">
+                                                        <i class="fa fa-file"></i> Lihat File
+                                                    </a>
+                                                @else
+                                                    <span class="text-muted">Belum ada file diunggah</span>
+                                                @endif
+                                            </td>
+                                        </tr>
                                     </tbody>
                                 </table>
                             </div>
