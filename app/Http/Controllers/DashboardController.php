@@ -46,7 +46,7 @@ class DashboardController extends Controller
         // Role-based filtering
         if (in_array($role, ['Admin', 'Head of Department', 'Secretary'])) {
             // Admin, Head of Department, and Secretary: No restrictions
-        } elseif ($role === 'Head of Unit') {
+        } elseif (in_array($role, ['Head of Unit', 'Head of Sub Unit'])) {
             // Head of Unit: Show only employees in the same unit, but exclude themselves
             $query->whereHas('user', function ($q) use ($user) {
                 $q->where('user_work_unit', $user->user_work_unit)
@@ -72,7 +72,7 @@ class DashboardController extends Controller
             ->count('user_id');
 
         // **Employee count per unit including Head of Unit (rounded)**
-        if (in_array($role, ['Admin', 'Head of Department', 'Secretary'])) {
+        if (in_array($role, ['Admin', 'Head of Department', 'Secretary', 'Head of Sub Unit'])) {
             $employeeCounts = User::whereIn('user_work_unit', [1, 2, 3])
                 ->whereHas('jobTitle', function ($query) {
                     $query->whereIn('job_title_role', ['Employee', 'Head of Unit']);
@@ -101,7 +101,7 @@ class DashboardController extends Controller
             ->toArray();
 
         // **Late Attendance by Work Unit (Bar Chart)**
-        if (in_array($role, ['Admin', 'Head of Department', 'Secretary'])) {
+        if (in_array($role, ['Admin', 'Head of Department', 'Secretary', 'Head of Sub Unit'])) {
             $lateByWorkUnit = User::whereIn('user_work_unit', [1, 2, 3])
                 ->whereHas('attendances', function ($q) {
                     $q->where('attendance_entry_status', 'Late');
@@ -113,7 +113,7 @@ class DashboardController extends Controller
         }
 
         // **Logbook Ratings (Pie Chart)**
-        if (in_array($role, ['Admin', 'Head of Department', 'Secretary', 'Head of Unit'])) {
+        if (in_array($role, ['Admin', 'Head of Department', 'Secretary', 'Head of Unit', 'Head of Sub Unit'])) {
             // Higher roles can see all employees' logbook ratings
             $logbookRatings = (clone $query)
                 ->whereNotNull('attendance_logbook_rating')
