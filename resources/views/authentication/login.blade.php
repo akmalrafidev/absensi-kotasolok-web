@@ -24,7 +24,7 @@
 <body class="hold-transition login-page">
     <div class="login-box">
         <div class="login-logo">
-            <a href="#"><b>E-Presensi</b> Login</a>
+            <a href="#"><b>E-Attend</b> Login</a>
         </div>
 
         <div class="card">
