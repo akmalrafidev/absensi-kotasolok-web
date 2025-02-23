@@ -102,6 +102,7 @@
                                         </tr>
                                     </thead>
                                     <tbody>
+                                        {{-- {{ dd($leaveHistories); }} --}}
                                         @forelse ($leaveHistories as $leave)
                                             @php
                                                 $userPeriod = Carbon\Carbon::createFromFormat(

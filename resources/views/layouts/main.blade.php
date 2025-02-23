@@ -200,6 +200,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 
+    <script async defer src="https://maps.googleapis.com/maps/api/js?key={{  env('MAPS_API_KEY_EATTEND_THESIS') }}&callback=initMap"></script>
 
     <script>
         // Pass Blade routes to JS
