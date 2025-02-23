@@ -268,7 +268,7 @@ class UserController extends Controller
                 'user_work_unit' => $workUnit->work_unit_id,
                 'user_work_period' => $request->user_work_period,
                 'user_photo_url' => $photoPath,
-                'user_is_on_leave' => false,
+                // 'user_is_on_leave' => false,
             ]);
 
             // Run leave quota initialization

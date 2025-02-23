@@ -56,7 +56,7 @@ class RegisterController extends Controller
                 "user_work_period" => now(),
                 "user_work_unit" => $request->user_work_unit,
                 "user_photo_url" => "https://picsum.photos/200",
-                "user_is_on_leave" => false,
+                // "user_is_on_leave" => false,
             ]);
 
             return response()->json([
