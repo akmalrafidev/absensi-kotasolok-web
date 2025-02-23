@@ -169,7 +169,8 @@
                         @if (
                             $leaveData->leave_history_status == 'In Review' &&
                                 Auth::user()->user_id != $leaveData->user_id &&
-                                Auth::user()->jobTitle->job_title_role != 'Head of Department')
+                                Auth::user()->jobTitle->job_title_role != 'Head of Department' &&
+                                Auth::user()->jobTitle->job_title_role != 'Admin')
                             <hr>
 
                             <div class="card mt-4">

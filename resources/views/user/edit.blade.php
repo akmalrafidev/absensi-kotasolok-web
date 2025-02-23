@@ -192,7 +192,8 @@
                                     <!-- /.card-body -->
 
                                     <div class="card-footer">
-                                        <button type="submit" class="btn btn-primary" id="submit-button">Update Data Pegawai</button>
+                                        <button type="submit" class="btn btn-primary" id="submit-button">Update Data
+                                            Pegawai</button>
                                     </div>
                                 </form>
                             </div>
@@ -345,6 +346,10 @@
                     // Re-enable button
                     submitButton.disabled = false;
                     submitButton.innerHTML = "Submit";
+
+                    $(document).ready(function() {
+                        $(window).scrollTop(0);
+                    });
 
                     if (error.response?.status === 422) {
                         let errors = error.response.data.errors;

@@ -92,5 +92,14 @@ class JobTitleSeeder extends Seeder
             "job_title_name" => "Sekretaris Kedinasan",
             "job_title_level" => 2
         ]);
+
+        // Kasubag
+        DB::table("job_titles")->insert([
+            "job_title_id" => 10,
+            "work_unit_id" => 4,
+            "job_title_role" => "Head of Sub Unit",
+            "job_title_name" => "Kasubag Kedinasan",
+            "job_title_level" => 3
+        ]);
     }
 }

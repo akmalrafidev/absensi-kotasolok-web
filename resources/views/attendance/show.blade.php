@@ -56,7 +56,7 @@
                                 </dl>
 
                             <section class="mt-5"></section>
-                            @if (Auth::user()->jobTitle->job_title_role != "Employee")
+                            @if (Auth::user()->jobTitle->job_title_role == "Employee")
                             <hr>
                             <form method="POST" id="attendance_acceptance_form">
                                 @csrf

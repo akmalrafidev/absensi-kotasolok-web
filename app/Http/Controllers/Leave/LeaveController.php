@@ -90,14 +90,27 @@ class LeaveController extends Controller
         }
 
         // **Fetch leave histories based on role**
-        $query = LeaveHistory::with(['user']);
+        $query = LeaveHistory::with(['user', 'user.jobTitle']);
 
         if (in_array($user->jobTitle->job_title_role, ['Admin', 'Head of Department'])) {
             $leaveHistories = $query->get();
         } elseif ($user->jobTitle->job_title_role === 'Secretary') {
-            $leaveHistories = $query->whereHas('user', function ($q) {
-                $q->whereNotIn('user_job_title', [3, 4, 5]); // Exclude HoU job_title_id
-            })->get();
+            // $leaveHistories = $query->whereHas('user', function ($q) {
+            //     $q->user->jobTitle->whereNotIn('job_title_role', ["Head of Unit", "Head of Sub Unit", "Employee"]);
+            // })->with(['user', 'user.jobTitle'])->get(); // Include jobTitle relation
+
+            $leaveHistories = $query->with(['user', 'user.jobTitle'])
+                ->whereHas('user.jobTitle', function ($q) {
+                    $q->whereIn('job_title_role', ["Head of Unit", "Head of Sub Unit", "Employee"]);
+                })
+                ->get();
+
+            // dd($leaveHistories->map(function ($leave) {
+            //     return [
+            //         'user_name' => $leave->user->user_first_name . ' ' . $leave->user->user_last_name,
+            //         'job_role' => $leave->user->jobTitle->job_title_role ?? 'No Role',
+            //     ];
+            // }));
         } elseif ($user->jobTitle->job_title_role === 'Head of Unit') {
             $leaveHistories = $query->whereHas('user', function ($q) use ($user) {
                 $q->where('user_work_unit', $user->user_work_unit);

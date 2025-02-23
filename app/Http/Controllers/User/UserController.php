@@ -246,6 +246,21 @@ class UserController extends Controller
                 ], 400);
             }
 
+            // Ensure only one Head of Sub Unit per department
+            if (
+                $jobTitle->job_title_role == "Head of Sub Unit" &&
+                User::where('user_work_unit', $workUnit->work_unit_id)
+                ->where('user_job_title', $jobTitle->job_title_id)
+                ->exists()
+            ) {
+                return response()->json([
+                    "errors" => [
+                        'status' => 'Error',
+                        'message' => 'Kepala Sub Bagian hanya bisa satu pegawai!'
+                    ]
+                ], 400);
+            }
+
             // Hash password
             $hashedPassword = Hash::make($request->user_password);
 
@@ -435,6 +450,23 @@ class UserController extends Controller
                     "errors" => [
                         'status' => 'Error',
                         'message' => 'Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!'
+                    ]
+                ], 400);
+            }
+
+
+
+            // Ensure only one Head of Sub Unit per department
+            if (
+                $jobTitle->job_title_role == "Head of Sub Unit" &&
+                User::where('user_work_unit', $workUnit->work_unit_id)
+                ->where('user_job_title', $jobTitle->job_title_id)
+                ->exists()
+            ) {
+                return response()->json([
+                    "errors" => [
+                        'status' => 'Error',
+                        'message' => 'Kepala Sub Bagian hanya bisa satu pegawai!'
                     ]
                 ], 400);
             }
