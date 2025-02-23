@@ -496,11 +496,21 @@ class LeaveController extends Controller
             ]);
             $this->populateAttendanceWithLeave($leave);
         } else {
-            $leave->update([
-                'leave_history_status' => $request->leave_history_status,
-                'leave_history_approved_by' => $user->user_id,
-                'leave_history_approval_reason' => $request->leave_history_approval_reason ?? '',
-            ]);
+            if ($request->leave_history_status == "Rejected") {
+                $leave->update([
+                    'leave_history_status' => $request->leave_history_status,
+                    'leave_history_approved_by' => $user->user_id,
+                    'leave_history_approval_reason' => $request->leave_history_approval_reason ?? '',
+                    'leave_history_head_of_department_approval' => $request->leave_history_status,
+                    'leave_history_head_of_department_approval_reason' => "Ditolak oleh verifikator",
+                ]);
+            } else {
+                $leave->update([
+                    'leave_history_status' => $request->leave_history_status,
+                    'leave_history_approved_by' => $user->user_id,
+                    'leave_history_approval_reason' => $request->leave_history_approval_reason ?? '',
+                ]);
+            }
         }
 
 
