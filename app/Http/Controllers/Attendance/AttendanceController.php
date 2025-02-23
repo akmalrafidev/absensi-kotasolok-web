@@ -37,7 +37,7 @@ class AttendanceController extends Controller
         // Base query for attendance data
         $query = Attendance::with(['user', 'user.jobTitle', 'user.workUnits']);
 
-        if (in_array($userRole, ['Admin', 'Head of Department', 'Secretary'])) {
+        if (in_array($userRole, ['Admin', 'Head of Department', 'Secretary', 'Head of Sub Unit'])) {
             // No restrictions for these roles
             $attendanceHistory = $query->get();
         } elseif ($userRole === 'Head of Unit') {

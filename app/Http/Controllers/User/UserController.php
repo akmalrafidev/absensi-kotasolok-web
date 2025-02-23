@@ -24,8 +24,6 @@ class UserController extends Controller
     {
         // Get the authenticated user
         $user = $request->user()->load(['jobTitle', 'workUnits']);
-
-        // Determine the user's role
         $role = $user->jobTitle ? $user->jobTitle->job_title_role : 'Undefined Role';
 
         if ($role === 'Employee') {
@@ -39,22 +37,49 @@ class UserController extends Controller
         // Role-based data filtering
         $query = User::with(['jobTitle', 'workUnits']);
         if ($role === 'Head of Unit') {
-            // Restrict to employees in the same work unit
             $employees = $query->where('user_work_unit', $user->user_work_unit)
                 ->where('user_id', '!=', $user->user_id)->get();
-        } elseif (in_array($role, ['Admin', 'Head of Department', 'Secretary'])) {
-            // No restrictions for these roles
+        } elseif (in_array($role, ['Admin', 'Head of Department', 'Secretary', 'Head of Sub Unit'])) {
             $employees = $query->get();
         } else {
-            // For undefined roles or unauthorized access, show an empty list
             $employees = collect();
         }
+
+        // **Check Missing Key Roles**
+        $missingRoles = [];
+        $roleCheck = [
+            'Admin Kedinasan' => User::whereHas('jobTitle', function ($q) {
+                $q->where('job_title_role', 'Admin');
+            })->count(),
+            'Kepala Dinas' => User::whereHas('jobTitle', function ($q) {
+                $q->where('job_title_role', 'Head of Department');
+            })->count(),
+            'Kepala Bidang' => User::whereHas('jobTitle', function ($q) {
+                $q->where('job_title_role', 'Head of Unit');
+            })->count(),
+            'Sekretaris' => User::whereHas('jobTitle', function ($q) {
+                $q->where('job_title_role', 'Secretary');
+            })->count(),
+            'Kasubag Umum' => User::whereHas('jobTitle', function ($q) {
+                $q->where('job_title_role', 'Head of Sub Unit');
+            })->count(),
+        ];
+
+        foreach ($roleCheck as $roleName => $count) {
+            if ($count === 0) {
+                $missingRoles[] = $roleName;
+            }
+        }
+
+        // dd($missingRoles);
 
         return view('user.index', [
             'title' => "List Pegawai",
             'employees' => $employees,
+            'missingRoles' => $missingRoles, // Pass missing roles to Blade
         ]);
     }
+
 
 
     public function listOfEmployee()
@@ -106,7 +131,7 @@ class UserController extends Controller
         $role = $user->jobTitle ? $user->jobTitle->job_title_role : 'Undefined Role';
 
         // Check if the role is not in the allowed roles
-        $allowedRoles = ['Admin', 'Head of Unit', 'Secretary'];
+        $allowedRoles = ['Admin', 'Head of Unit', 'Secretary', 'Head of Sub Unit'];
         if (!in_array($role, $allowedRoles)) {
             // Redirect to the unauthorized screen
             return redirect()->route('unauthorized');
@@ -164,7 +189,7 @@ class UserController extends Controller
             $user = Auth::user();
 
             // Ensure only Admins can create employees
-            if ($user->jobTitle->job_title_role != "Admin") {
+            if ($user->jobTitle->job_title_role == "Employee" || $user->jobTitle->job_title_role == "Head of Unit") {
                 return response()->json([
                     "errors" => [
                         'status' => 'Error',
@@ -453,8 +478,6 @@ class UserController extends Controller
                     ]
                 ], 400);
             }
-
-
 
             // Ensure only one Head of Sub Unit per department
             if (

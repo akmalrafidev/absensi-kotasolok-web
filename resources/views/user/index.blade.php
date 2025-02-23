@@ -27,11 +27,26 @@
                                 <h3 class="card-title">Data Presensi</h3>
                             </div>
                             <div class="card-body">
+                                <div class="col sm -12">
+                                    <!-- Alert if key roles are missing -->
+                                    @if (!empty($missingRoles))
+                                        <div class="alert alert-danger">
+                                            <strong>Perhatian!</strong> Jabatan berikut belum diisi:
+                                            <ul>
+                                                @foreach ($missingRoles as $role)
+                                                    <li>{{ $role }}</li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
+                                    @endif
+                                </div>
                                 <div class="col-sm-2">
                                     @if (Auth::user()->jobTitle->job_title_role == 'Admin' ||
                                             Auth::user()->jobTitle->job_title_role == 'Head of Department' ||
-                                            Auth::user()->jobTitle->job_title_role == 'Secretary')
-                                        <a href="{{ route('employee.create') }}" class="btn btn-block btn-primary mb-3"> + Tambah
+                                            Auth::user()->jobTitle->job_title_role == 'Secretary' ||
+                                            Auth::user()->jobTitle->job_title_role == 'Head of Sub Unit')
+                                        <a href="{{ route('employee.create') }}" class="btn btn-block btn-primary mb-3"> +
+                                            Tambah
                                             Pegawai</a>
                                     @endif
                                 </div>

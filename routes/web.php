@@ -75,8 +75,8 @@ Route::middleware('auth')->group(function () {
     Route::prefix('employee')->group(function () {
         Route::get('/list', [UserController::class, 'index'])->name('employee.list');
         Route::get('/show/{userId}', [UserController::class, 'showEmployee'])->name('employee.show');
-        Route::get('/create', [UserController::class, 'create'])->middleware('auth', 'checkRole:Admin,Head of Department,Secretary')->name('employee.create');
-        Route::get('/edit/{userId}', [UserController::class, 'edit'])->middleware('auth', 'checkRole:Admin,Head of Department,Secretary')->name('employee.edit');
+        Route::get('/create', [UserController::class, 'create'])->middleware('auth', 'checkRole:Admin,Head of Department,Secretary,Head of Sub Unit')->name('employee.create');
+        Route::get('/edit/{userId}', [UserController::class, 'edit'])->middleware('auth', 'checkRole:Admin,Head of Department,Secretary,Head of Sub Unit')->name('employee.edit');
     });
 
     // Presence Management

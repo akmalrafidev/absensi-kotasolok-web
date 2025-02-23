@@ -97,7 +97,8 @@
 
                 @if (Auth::user()->jobTitle->job_title_role == 'Admin' ||
                         Auth::user()->jobTitle->job_title_role == 'Secretary' ||
-                        Auth::user()->jobTitle->job_title_role == 'Head of Unit')
+                        Auth::user()->jobTitle->job_title_role == 'Head of Unit' ||
+                        Auth::user()->jobTitle->job_title_role == 'Head of Sub Unit')
                     <!-- Main row -->
                     <div class="container-fluid">
                         <div class="row">

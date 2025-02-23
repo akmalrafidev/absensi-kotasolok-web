@@ -28,6 +28,7 @@
                                 <h3 class="card-title">Data Seluruh Presensi</h3>
                             </div>
                             <div class="card-body">
+
                                 <div class="col-sm-12">
                                     <div class="row mb-3">
                                         <div class="col-md-12">
@@ -71,7 +72,7 @@
                                                 <td>{{ $attendance->attendance_entry_time ?? 'Belum ada data' }}</td>
                                                 <td>{{ $attendance->attendance_exit_time ?? 'Belum ada data' }}</td>
                                                 <td>
-                                                    @if ($attendance->attendance_entry_status === 'On Hold' && Auth::user()->jobTitle->job_title_role != "Employee")
+                                                    @if ($attendance->attendance_entry_status === 'On Hold' && Auth::user()->jobTitle->job_title_role == "Head of Sub Unit" && Auth::user()->jobTitle->job_title_role == "Head of Unit" && Auth::user()->jobTitle->job_title_role == "Secretary")
                                                         <a
                                                             href="{{ route('attendance.edit', ['attendanceId' => $attendance->attendance_id]) }}">
                                                             {{ $attendance->attendance_entry_status }} - <i
