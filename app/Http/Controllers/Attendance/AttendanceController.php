@@ -15,6 +15,7 @@ use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class AttendanceController extends Controller
 {
@@ -108,10 +109,7 @@ class AttendanceController extends Controller
     public function store(AttendanceRequest $request): JsonResponse
     {
         try {
-
             $user = Auth::user()->user_id;
-            // dd($user);
-
             $qrCodeSession = $request->qr_code_unique_id;
             $currentDateTime = $request->input('attendance_time') ?
                 \Carbon\Carbon::parse($request->input('attendance_time')) : now();
@@ -130,6 +128,28 @@ class AttendanceController extends Controller
                 return response()->json(['message' => 'QR Code not found or invalid.'], 404);
             }
 
+            // Get Encrypted Device ID
+            $deviceId = $request->attendance_encrypted_device_id;
+            $hashedDeviceId = Hash::make($deviceId); // Encrypt Device ID
+
+            // Check if device has been used in the last 45 minutes
+            $recentAttendance = Attendance::whereNotNull('attendance_encrypted_device_id')
+                ->where('created_at', '>=', now()->subMinutes(45))
+                ->get();
+
+            foreach ($recentAttendance as $attendance) {
+                if (Hash::check($deviceId, $attendance->attendance_encrypted_device_id)) {
+                    // Calculate remaining cooldown time
+                    $timeUsed = $attendance->created_at->diffInSeconds(now());
+                    $remainingMinutes = floor((2700 - $timeUsed) / 60);
+                    $remainingSeconds = (2700 - $timeUsed) % 60;
+
+                    return response()->json([
+                        'message' => "Perangkat ini sudah digunakan untuk presensi pegawai lainnya. Silahkan tunggu $remainingMinutes menit $remainingSeconds detik untuk kembali menggunakan perangkat ini."
+                    ], 403);
+                }
+            }
+
             // Time validation logic
             $officeStartTime = \Carbon\Carbon::createFromFormat('H:i', env('OFFICE_START_TIME', '06:30'));
             $officeEndTime = \Carbon\Carbon::createFromFormat('H:i', env('OFFICE_ON_TIME', '07:30'));
@@ -140,13 +160,12 @@ class AttendanceController extends Controller
                 $entryStatus = 'On Time';
             }
 
-
             // Create attendance record
             $attendance = Attendance::create([
                 'user_id' => $user,
                 'qr_code_id' => $getQrCodeId->qr_code_id,
                 'leave_history_id' => $request->leave_history_id ?? null,
-                'attendance_entry_status' => $entryStatus ?? $request->attendance_entry_status, // Set status dynamically
+                'attendance_entry_status' => $entryStatus ?? $request->attendance_entry_status,
                 'attendance_exit_status' => $request->attendance_exit_status,
                 'attendance_entry_description' => $request->attendance_entry_description ?? null,
                 'attendance_exit_description' => $request->attendance_exit_description ?? null,
@@ -159,12 +178,12 @@ class AttendanceController extends Controller
                 'attendance_exit_long_record' => $request->attendance_exit_long_record ?? null,
                 'attendance_file_evidence' => $request->attendance_file_evidence ?? null,
                 'attendance_approved_by' => $request->attendance_approved_by ?? "Automatically Approved by System",
-                'attendance_encrypted_device_id' => $request->attendance_encrypted_device_id ?? null,
+                'attendance_encrypted_device_id' => $hashedDeviceId, // Store encrypted device ID
             ]);
 
             return response()->json([
                 'status' => 201,
-                'message' => "Successfully create attendance data!",
+                'message' => "Presensi berhasil! Anda akan diarahkan kembali ke halaman utama.",
                 'data' => $attendance,
             ], 201);
         } catch (Exception $e) {
@@ -173,6 +192,7 @@ class AttendanceController extends Controller
             ], 400);
         }
     }
+
 
 
     public function checkOut(Request $request): JsonResponse
