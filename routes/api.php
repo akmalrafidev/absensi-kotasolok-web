@@ -48,6 +48,10 @@ Route::post('/generate-qr-code', [QrCodeController::class, 'generateQrCode'])->n
 // Employees
 Route::delete('/employees/{userId}', [UserController::class, 'destroy'])->name('api.delete.user');
 
+// AJAX for User Management
+Route::get('/get-job-titles/{workUnitId}', [UserController::class, 'getJobTitlesByWorkUnit'])->name('api.ajax.get-job-titles');
+Route::post('/employees', [UserController::class, 'store'])->name('api.create.user');
+
 
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -59,12 +63,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', [UserController::class, "show"]);
     Route::post("/user/register", [RegisterController::class, "store"]);
     Route::get('/employees/list', [UserController::class, 'listOfEmployee'])->name('api.index.user');
-    Route::post('/employees', [UserController::class, 'store'])->name('api.create.user');
+    // Route::post('/employees', [UserController::class, 'store'])->name('api.create.user');
     Route::post('/employees/update/{userId}', [UserController::class, 'update'])->name('api.update.user');
     Route::delete('/employees/{userId}', [UserController::class, 'destroy'])->name('api.delete.user');
-
-    // AJAX for User Management
-    Route::get('/get-job-titles/{workUnitId}', [UserController::class, 'getJobTitlesByWorkUnit'])->name('api.ajax.get-job-titles');
 
     // Attendance
     Route::post('/attendance/qrcode-check', [AttendanceController::class, "qrCodeValidation"]);
