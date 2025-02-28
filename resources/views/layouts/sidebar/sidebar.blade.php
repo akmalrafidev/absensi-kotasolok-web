@@ -1,9 +1,9 @@
 <aside class="main-sidebar sidebar-dark-primary elevation-4">
     <!-- Brand Logo -->
     <a href="index3.html" class="brand-link">
-        <img src="{{ asset('dist/img/logo-eattend-web.png') }}" alt="E-Attend Logo" class="brand-image img-circle elevation-3"
+        <img src="{{ asset('dist/img/AdminLTELogo.png') }}" alt="AdminLTE Logo" class="brand-image img-circle elevation-3"
             style="opacity: .8">
-        <span class="brand-text font-weight-light">E-Attend</span>
+        <span class="brand-text font-weight-light">AdminLTE 3</span>
     </a>
 
     <!-- Sidebar -->
@@ -76,7 +76,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="{{ route('leave.list') }}" class="nav-link {{ $title == 'List Cuti Pegawai' ? 'active' : '' }}">
+                        <a href="{{ route('leave.list') }}" class="nav-link">
                             <i class="nav-icon ion ion-coffee mr-2"></i>
                             <p>
                                 Cuti
