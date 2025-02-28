@@ -26,7 +26,8 @@
                             <div class="card-header bg-primary text-white">
                                 <h3 class="card-title"><i class="fas fa-user"></i> Data Detail Presensi dari
                                     <strong>{{ $attendanceData->user->user_first_name }}
-                                        {{ $attendanceData->user->user_last_name }}</strong></h3>
+                                        {{ $attendanceData->user->user_last_name }}</strong>
+                                </h3>
                             </div>
                             <div class="card-body">
                                 <table class="table table-bordered">
@@ -175,11 +176,7 @@
 
             try {
                 // Send the PUT request to the updated URL
-                const response = await axios.post(updateEmployeeAttendance, formData, {
-                    headers: {
-                        Authorization: 'Bearer ' + token,
-                    },
-                });
+                const response = await axios.post(updateEmployeeAttendance, formData);
 
                 Swal.fire({
                     title: 'Success!',
