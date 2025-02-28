@@ -150,15 +150,6 @@
                                                         <option value="" disabled selected>Select a Job Title
                                                         </option>
                                                     </select>
-
-                                                    {{-- <select class="custom-select rounded-0" name="user_job_title"
-                                                        id="kedinasan">
-                                                        @foreach ($job_titles as $job_title)
-                                                            <option value="{{ $job_title->job_title_id }}">
-                                                                {{ $job_title->job_title_name }}
-                                                            </option>
-                                                        @endforeach
-                                                    </select> --}}
                                                 </div>
                                             </div>
                                         </div>
