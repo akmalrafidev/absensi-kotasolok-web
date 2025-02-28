@@ -176,7 +176,9 @@
 
             try {
                 // Send the PUT request to the updated URL
+                axios.defaults.withCredentials = true;
                 const response = await axios.post(updateEmployeeAttendance, formData);
+
 
                 Swal.fire({
                     title: 'Success!',
