@@ -446,7 +446,7 @@ class AttendanceController extends Controller
     public function approveLateAttendance(Request $request, $attendanceId)
     {
         try {
-            $user = auth()->user(); // Get logged-in user
+            $user = Auth::user(); // Get logged-in user
             $attendance = Attendance::where("attendance_id", $attendanceId)->firstOrFail(); // Find the attendance record
 
             // Check if the user has permission to approve

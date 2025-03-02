@@ -51,7 +51,7 @@ Route::delete('/employees/{userId}', [UserController::class, 'destroy'])->name('
 // AJAX for User Management
 Route::get('/get-job-titles/{workUnitId}', [UserController::class, 'getJobTitlesByWorkUnit'])->name('api.ajax.get-job-titles');
 Route::post('/employees', [UserController::class, 'store'])->name('api.create.user');
-
+Route::post('/attendance/{attendanceId}/approve', [AttendanceController::class, 'approveLateAttendance'])->name('api.attendance-approval-with-interference');
 
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -71,7 +71,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/attendance/qrcode-check', [AttendanceController::class, "qrCodeValidation"]);
     Route::post('/attendance', [AttendanceController::class, "store"]);
     Route::post('/attendance-with-interference', [AttendanceController::class, "attendanceWithInterference"]);
-    Route::post('/attendance/{attendanceId}/approve', [AttendanceController::class, 'approveLateAttendance'])->name('api.attendance-approval-with-interference');
+    // Route::post('/attendance/{attendanceId}/approve', [AttendanceController::class, 'approveLateAttendance'])->name('api.attendance-approval-with-interference');
     Route::get('/user-attendance-history', [AttendanceController::class, "userAttendanceHistory"])->name('api.user-attendance-history');
     Route::get('/attendance-history', [AttendanceController::class, "attendanceHistory"])->name('api.attendance-history');
     Route::get('/attendance-history-by-id/{attendanceId}', [AttendanceController::class, "attendanceHistoryById"])->name('api.attendance-history-by-id');
