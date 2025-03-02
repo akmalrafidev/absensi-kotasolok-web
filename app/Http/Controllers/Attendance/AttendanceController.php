@@ -451,12 +451,8 @@ class AttendanceController extends Controller
 
             // Check if the user has permission to approve
             if (!$this->canApproveAttendance($user, $attendance)) {
-                return response()->json([
-                    'error' => 'You do not have permission to approve this attendance record.'
-                ], 403);
+                return redirect()->back()->withErrors(['error' => 'You do not have permission to approve this attendance record.']);
             }
-
-            // dd($request->all());
 
             // Validate the input
             $request->validate([
@@ -469,16 +465,12 @@ class AttendanceController extends Controller
                 'attendance_approved_by' => $user->user_id,
             ]);
 
-            return response()->json([
-                'message' => 'Attendance ' . strtolower($request->attendance_entry_status) . ' successfully.',
-                'attendance' => $attendance,
-            ]);
+            return redirect()->back()->with('success', 'Attendance ' . strtolower($request->attendance_entry_status) . ' successfully.');
         } catch (Exception $e) {
-            return response()->json([
-                "errors" => ['message' => 'Terjadi kesalahan: ' . $e->getMessage()]
-            ], 400);
+            return redirect()->back()->withErrors(['error' => 'Terjadi kesalahan: ' . $e->getMessage()]);
         }
     }
+
 
     private function canApproveAttendance(User $approver, Attendance $attendance): bool
     {

@@ -30,6 +30,28 @@
                                 </h3>
                             </div>
                             <div class="card-body">
+                                <div class="col-sm-12">
+                                    @if (session('success'))
+                                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                            <i class="fas fa-check-circle"></i> {{ session('success') }}
+                                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                        </div>
+                                    @endif
+
+                                    @if ($errors->any())
+                                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                            <i class="fas fa-exclamation-triangle"></i>
+                                            @foreach ($errors->all() as $error)
+                                                <p>{{ $error }}</p>
+                                            @endforeach
+                                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                        </div>
+                                    @endif
+                                </div>
                                 <table class="table table-bordered">
                                     <tbody>
                                         <tr>
@@ -123,7 +145,7 @@
                                         (Auth::user()->jobTitle->job_title_role == 'Head of Unit' &&
                                             Auth::user()->user_work_unit == $attendanceData->user->user_work_unit))
                                     <hr>
-                                    <form method="POST" id="attendance_acceptance_form">
+                                    <form method="POST" id="attendance_acceptance_form" action="{{ route('attendance.approve', $attendanceData->attendance_id) }}">
                                         @csrf
                                         <input type="hidden" name="attendance_id"
                                             value="{{ $attendanceData->attendance_id }}">
@@ -159,53 +181,7 @@
 
 @push('scripts')
     <script>
-        document.getElementById('attendance_acceptance_form').addEventListener('submit', async (e) => {
-            e.preventDefault(); // Prevent the default form submission behavior.
 
-            const token = sessionStorage.getItem('auth_token');
-            const formData = new FormData(e.target);
-
-            // Retrieve the user_id from the form input
-            const attendanceId = formData.get('attendance_id'); // Assumes an input with name="user_id"
-
-            // Replace :leaveId in the URL with the actual user ID
-            const updateEmployeeAttendanceBaseUrl =
-                "{{ route('api.attendance-approval-with-interference', ['attendanceId' => ':attendanceId']) }}";
-            const updateEmployeeAttendance = updateEmployeeAttendanceBaseUrl.replace(':attendanceId',
-                attendanceId);
-
-            try {
-                // Send the PUT request to the updated URL
-                axios.defaults.withCredentials = true;
-                const response = await axios.post(updateEmployeeAttendance, formData);
-
-
-                Swal.fire({
-                    title: 'Success!',
-                    text: response.data.message,
-                    icon: 'success',
-                    confirmButtonText: 'Go to Dashboard',
-                }).then(() => {
-                    window.location.href = "/attendance/list";
-                });
-
-            } catch (error) {
-                console.log('error', error);
-
-                // Extract and format the error messages
-                const errorMessages = error.response?.data?.errors?.map(err => err.message).join(
-                    '\n') || 'An error occurred.';
-
-                // Show the errors using SweetAlert
-                Swal.fire({
-                    title: 'Error!',
-                    text: errorMessages, // Display the concatenated error messages
-                    icon: 'error',
-                    confirmButtonText: 'Try Again',
-                });
-            }
-
-        });
 
         function initMap() {
             // Initialize Maps if lat/long exist

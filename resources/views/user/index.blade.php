@@ -27,7 +27,7 @@
                                 <h3 class="card-title">Data Presensi</h3>
                             </div>
                             <div class="card-body">
-                                <div class="col sm -12">
+                                <div class="col-sm-12">
                                     <!-- Alert if key roles are missing -->
                                     @if (!empty($missingRoles))
                                         <div class="alert alert-danger">

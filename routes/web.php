@@ -91,6 +91,10 @@ Route::middleware('auth')->group(function () {
         // Route::get('/edit/{userId}', [UserController::class, 'edit'])->name('leave.edit');
     });
 
+    // Attendance
+    Route::post('/attendance/{attendanceId}/approve', [AttendanceController::class, 'approveLateAttendance'])
+        ->name('attendance.approve');
+
     Route::get('/unauthorized', function () {
         return view('errors.unauthorized', ['title' => 'Unauthorized Access']);
     })->name('unauthorized');

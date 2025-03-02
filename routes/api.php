@@ -51,7 +51,7 @@ Route::delete('/employees/{userId}', [UserController::class, 'destroy'])->name('
 // AJAX for User Management
 Route::get('/get-job-titles/{workUnitId}', [UserController::class, 'getJobTitlesByWorkUnit'])->name('api.ajax.get-job-titles');
 Route::post('/employees', [UserController::class, 'store'])->name('api.create.user');
-Route::post('/attendance/{attendanceId}/approve', [AttendanceController::class, 'approveLateAttendance'])->name('api.attendance-approval-with-interference');
+// Route::post('/attendance/{attendanceId}/approve', [AttendanceController::class, 'approveLateAttendance'])->name('api.attendance-approval-with-interference');
 
 
 Route::middleware('auth:sanctum')->group(function () {
