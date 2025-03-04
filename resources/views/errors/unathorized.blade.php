@@ -56,12 +56,12 @@
     <div id="lottieUnauthorized"></div>
 
     <!-- Unauthorized Message -->
-    <h1>Oops! Unauthorized Access</h1>
-    <p>You don’t have permission to view this page. 😢</p>
+    <h1>Oops! Akses Anda dihentikan!</h1>
+    <p>Anda tidak memiliki izin untuk mengakses halaman ini. 😢</p>
 
     <!-- Back to Dashboard Button -->
     <a href="{{ route('dashboard') }}" class="btn">
-        <i class="fas fa-arrow-left"></i> Back to Dashboard
+        <i class="fas fa-arrow-left"></i> Kembali ke Dashboard
     </a>
 
     <script>

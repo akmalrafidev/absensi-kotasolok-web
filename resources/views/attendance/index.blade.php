@@ -38,8 +38,12 @@
                                                     <button type="button" class="btn btn-default mr-2" id="dateRange">
                                                         <i class="far fa-calendar-alt"></i> Filter berdasarkan Tanggal
                                                     </button>
-                                                    <button type="button" class="btn btn-primary" id="applyFilter">
+                                                    <button type="button" class="btn btn-primary mr-2" id="applyFilter">
                                                         <i class="fas fa-filter"></i> Cari Data
+                                                    </button>
+                                                    <button type="button" class="btn btn-secondary"
+                                                        onclick="window.location.reload()">
+                                                        <i class="fas fa-sync-alt"></i> Reset Data
                                                     </button>
                                                 </div>
                                             </div>
@@ -72,7 +76,11 @@
                                                 <td>{{ $attendance->attendance_entry_time ?? 'Belum ada data' }}</td>
                                                 <td>{{ $attendance->attendance_exit_time ?? 'Belum ada data' }}</td>
                                                 <td>
-                                                    @if ($attendance->attendance_entry_status === 'On Hold' && Auth::user()->jobTitle->job_title_role == "Head of Sub Unit" && Auth::user()->jobTitle->job_title_role == "Head of Unit" && Auth::user()->jobTitle->job_title_role == "Secretary")
+                                                    @if (
+                                                        $attendance->attendance_entry_status === 'On Hold' &&
+                                                            Auth::user()->jobTitle->job_title_role == 'Head of Sub Unit' &&
+                                                            Auth::user()->jobTitle->job_title_role == 'Head of Unit' &&
+                                                            Auth::user()->jobTitle->job_title_role == 'Secretary')
                                                         <a
                                                             href="{{ route('attendance.edit', ['attendanceId' => $attendance->attendance_id]) }}">
                                                             {{ $attendance->attendance_entry_status }} - <i
@@ -117,61 +125,62 @@
                     "{{ route('attendance.edit', ['attendanceId' => ':attendanceId']) }}";
 
                 try {
-                    // If no date range is selected, show an alert and return early
                     if (!startDate || !endDate) {
                         Swal.fire({
                             icon: 'warning',
                             title: 'Data Tidak Tersedia',
-                            text: 'Data presensi dari ' + startDate + ' to ' + endDate +
-                                ' tidak tersedia!',
+                            text: `Data presensi dari ${startDate} to ${endDate} tidak tersedia!`,
                         });
                         return;
                     }
 
-                    const response = await axios.get('{{ route('api.attendance-history-for-web') }}', {
+                    console.log("Sending startDate:", startDate, "endDate:", endDate); // Debugging log
+
+                    const response = await axios.get('/api/attendance-history-for-web', {
                         params: {
                             start_date: startDate,
                             end_date: endDate,
                         }
                     });
 
-                    // Handle empty response
-                    if (response.data.data.length === 0) {
+                    console.log("API Response:", response.data); // Log response for debugging
+
+                    // ✅ Check API response for warning instead of treating it as an error
+                    if (response.data.status === 'warning') {
                         Swal.fire({
                             icon: 'warning',
-                            title: 'Data Tidak Tersedia',
-                            text: 'Data presensi dari ' + startDate + ' to ' + endDate +
-                                ' tidak tersedia!',
+                            title: 'Tidak Ditemukan',
+                            text: response.data.message,
                         });
                         return;
                     }
 
-                    // Access the table defined globally
+                    // ✅ If response has data, populate the table
                     const table = $("#attendanceTable").DataTable();
-
-                    // Clear the table before populating it
                     table.clear();
 
                     response.data.data.forEach(attendance => {
                         const updateAttendanceData = updateEmployeeAttendanceBaseUrl.replace(
-                            ':attendanceId',
-                            attendance.attendance_id);
+                            ':attendanceId', attendance.attendance_id);
 
                         table.row.add([
                             attendance.user.user_nip || 'N/A',
                             `<a href="${updateAttendanceData}">${attendance.user.user_first_name} ${attendance.user.user_last_name}</a>`,
                             attendance.attendance_entry_time || 'N/A',
                             attendance.attendance_exit_time || 'N/A',
-                            `${attendance.attendance_entry_status === 'On Hold' ? '<a href="' + updateAttendanceData + '">' + attendance.attendance_entry_status + ' - <i class="fas fa-edit"></i> Tinjau Presensi </a>' : (attendance.attendance_entry_status || 'N/A')}`,
+                            attendance.attendance_entry_status === 'On Hold' ?
+                            `<a href="${updateAttendanceData}">${attendance.attendance_entry_status} - <i class="fas fa-edit"></i> Tinjau Presensi </a>` :
+                            (attendance.attendance_entry_status || 'N/A'),
                             attendance.attendance_exit_status || 'N/A',
                         ]).draw();
                     });
 
                 } catch (error) {
+                    // ✅ Differentiate between API warnings & real errors
                     Swal.fire({
                         icon: 'error',
                         title: 'Oops...',
-                        text: 'Failed to fetch attendance data!',
+                        text: 'Terjadi kesalahan dalam mengambil data presensi!',
                     });
 
                     console.error('Error fetching attendance data:', error.response?.data || error.message);

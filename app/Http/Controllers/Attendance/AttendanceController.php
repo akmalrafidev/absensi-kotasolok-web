@@ -15,6 +15,7 @@ use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class AttendanceController extends Controller
 {
@@ -288,23 +289,30 @@ class AttendanceController extends Controller
     public function attendanceHistoryForWeb(Request $request): JsonResponse
     {
         try {
-            // Get today's date
-            $today = Carbon::today()->toDateString();
+            $timezone = config('app.timezone') ?? 'Asia/Jakarta';
 
-            // Query attendance records with user relationships
-            $query = Attendance::with(['user', 'user.jobTitle', 'user.workUnits'])
-                ->whereDate('attendance_entry_time', $today)
-                ->where('attendance_entry_status', '!=', 'Leave'); // Exclude Leave
+            $startDate = $request->has('start_date')
+                ? Carbon::parse($request->start_date, 'UTC')->setTimezone($timezone)->startOfDay()
+                : Carbon::now($timezone)->startOfDay();
 
-            // Apply date range filter if provided
-            if ($request->has('start_date') && $request->has('end_date')) {
-                $query->whereBetween('attendance_entry_time', [
-                    Carbon::parse($request->start_date)->startOfDay(),
-                    Carbon::parse($request->end_date)->endOfDay(),
-                ]);
+            $endDate = $request->has('end_date')
+                ? Carbon::parse($request->end_date, 'UTC')->setTimezone($timezone)->endOfDay()
+                : Carbon::now($timezone)->endOfDay();
+
+            \Log::info("Filtering attendance between: {$startDate} - {$endDate}");
+
+            $attendanceHistory = Attendance::with(['user', 'user.jobTitle', 'user.workUnits'])
+                ->whereBetween('attendance_entry_time', [$startDate, $endDate])
+                ->where('attendance_entry_status', '!=', 'Leave')
+                ->get();
+
+            if ($attendanceHistory->isEmpty()) {
+                return response()->json([
+                    'status' => 'warning',
+                    'message' => 'Tidak ditemukan data presensi untuk rentang tanggal yang dipilih.',
+                    'filtered_dates' => [$startDate, $endDate]
+                ], 200); // ✅ Return a warning with HTTP 200
             }
-
-            $attendanceHistory = $query->get();
 
             return response()->json([
                 'status' => 'success',
@@ -313,13 +321,10 @@ class AttendanceController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'status' => 'error',
-                'message' => $e->getMessage()
+                'message' => 'Terjadi kesalahan: ' . $e->getMessage()
             ], 500);
         }
     }
-
-
-
 
     public function attendanceHistory(AttendanceHistoryRequest $request): JsonResponse
     {
