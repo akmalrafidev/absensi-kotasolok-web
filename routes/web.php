@@ -74,10 +74,11 @@ Route::middleware('auth')->group(function () {
     // Employee Management
     Route::prefix('employee')->group(function () {
         Route::get('/list', [UserController::class, 'index'])->name('employee.list');
-
+        Route::post('/store', [UserController::class, 'store'])->name('employee.store');
         Route::get('/show/{userId}', [UserController::class, 'showEmployee'])->name('employee.show');
         Route::get('/create', [UserController::class, 'create'])->middleware('auth', 'checkRole:Admin,Head of Department,Secretary,Head of Sub Unit')->name('employee.create');
         Route::get('/edit/{userId}', [UserController::class, 'edit'])->middleware('auth', 'checkRole:Admin,Head of Department,Secretary,Head of Sub Unit')->name('employee.edit');
+        Route::put('/update/{userId}', [UserController::class, 'update'])->middleware('auth', 'checkRole:Admin,Head of Department,Secretary,Head of Sub Unit')->name('employee.update');
     });
 
     // Presence Management
@@ -90,6 +91,10 @@ Route::middleware('auth')->group(function () {
     ->name('leave.upload-approval');
         // Route::get('/edit/{userId}', [UserController::class, 'edit'])->name('leave.edit');
     });
+
+    // Attendance
+    Route::post('/attendance/{attendanceId}/approve', [AttendanceController::class, 'approveLateAttendance'])
+        ->name('attendance.approve');
 
     Route::get('/unauthorized', function () {
         return view('errors.unauthorized', ['title' => 'Unauthorized Access']);

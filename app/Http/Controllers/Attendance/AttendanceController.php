@@ -445,34 +445,32 @@ class AttendanceController extends Controller
 
     public function approveLateAttendance(Request $request, $attendanceId)
     {
-        $user = auth()->user(); // Get logged-in user
-        $attendance = Attendance::where("attendance_id", $attendanceId)->firstOrFail(); // Find the attendance record
+        try {
+            $user = Auth::user(); // Get logged-in user
+            $attendance = Attendance::where("attendance_id", $attendanceId)->firstOrFail(); // Find the attendance record
 
-        // Check if the user has permission to approve
-        if (!$this->canApproveAttendance($user, $attendance)) {
-            return response()->json([
-                'error' => 'You do not have permission to approve this attendance record.'
-            ], 403);
+            // Check if the user has permission to approve
+            if (!$this->canApproveAttendance($user, $attendance)) {
+                return redirect()->back()->withErrors(['error' => 'You do not have permission to approve this attendance record.']);
+            }
+
+            // Validate the input
+            $request->validate([
+                'attendance_entry_status' => 'required|in:On Time,Late,On Hold,Invalid',
+            ]);
+
+            // Update the attendance record
+            $attendance->update([
+                'attendance_entry_status' => $request->attendance_entry_status,
+                'attendance_approved_by' => $user->user_id,
+            ]);
+
+            return redirect()->back()->with('success', 'Attendance ' . strtolower($request->attendance_entry_status) . ' successfully.');
+        } catch (Exception $e) {
+            return redirect()->back()->withErrors(['error' => 'Terjadi kesalahan: ' . $e->getMessage()]);
         }
-
-        // dd($request->all());
-
-        // Validate the input
-        $request->validate([
-            'attendance_entry_status' => 'required|in:On Time,Late,On Hold,Invalid',
-        ]);
-
-        // Update the attendance record
-        $attendance->update([
-            'attendance_entry_status' => $request->attendance_entry_status,
-            'attendance_approved_by' => $user->user_id,
-        ]);
-
-        return response()->json([
-            'message' => 'Attendance ' . strtolower($request->attendance_entry_status) . ' successfully.',
-            'attendance' => $attendance,
-        ]);
     }
+
 
     private function canApproveAttendance(User $approver, Attendance $attendance): bool
     {

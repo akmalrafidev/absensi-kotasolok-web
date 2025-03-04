@@ -30,9 +30,23 @@
                             </div>
                             <div class="card-body">
                                 <!-- form start -->
-                                <form id="create_user_form" method="POST">
+                                <form method="POST" action="{{ route('employee.store') }}" enctype="multipart/form-data">
                                     @csrf
                                     <div class="card-body">
+                                        <div class="col-sm-12">
+                                            @if ($errors->any())
+                                                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                                    <i class="fas fa-exclamation-triangle"></i>
+                                                    @foreach ($errors->all() as $error)
+                                                        <p>{{ $error }}</p>
+                                                    @endforeach
+                                                    <button type="button" class="close" data-dismiss="alert"
+                                                        aria-label="Close">
+                                                        <span aria-hidden="true">&times;</span>
+                                                    </button>
+                                                </div>
+                                            @endif
+                                        </div>
                                         <div class="row">
                                             <div class="col-sm-12">
                                                 <div id="error-messages"></div> <!-- Error messages will appear here -->
@@ -54,7 +68,7 @@
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <label for="exampleInputEmail1">Nomor Identitas Pegawai</label>
-                                                    <input type="text" class="form-control" name="user_nip"
+                                                    <input type="text" class="form-control" name="user_nip" value="{{ old('user_nip') }}"
                                                         id="nip" placeholder="Masukkan NIP Pegawai">
                                                 </div>
                                             </div>
@@ -66,14 +80,14 @@
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <label for="exampleInputEmail1">Nama Depan Pegawai</label>
-                                                    <input type="text" class="form-control" name="user_first_name"
+                                                    <input type="text" class="form-control" name="user_first_name" value="{{ old('user_first_name') }}"
                                                         placeholder="Nama Depan Pegawai">
                                                 </div>
                                             </div>
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <label for="exampleInputEmail1">Nama Tengah dan Terakhir Pegawai</label>
-                                                    <input type="text" class="form-control" name="user_last_name"
+                                                    <input type="text" class="form-control" name="user_last_name" value="{{ old('user_last_name') }}"
                                                         placeholder="Nama Tengah dan Terakhir Pegawai">
                                                 </div>
                                             </div>
@@ -84,7 +98,7 @@
 
                                                 <div class="form-group">
                                                     <label for="exampleInputEmail1">Email Pegawai</label>
-                                                    <input type="email" name="user_email" class="form-control"
+                                                    <input type="email" name="user_email" value="{{ old('user_email') }}" class="form-control"
                                                         autocomplete="off" id="user_email"
                                                         placeholder="emailpegawai@gmail.com ...">
                                                 </div>
@@ -93,7 +107,7 @@
 
                                                 <div class="form-group">
                                                     <label for="password">Password</label>
-                                                    <input type="password" name="user_password" class="form-control"
+                                                    <input type="password" name="user_password" value="{{ old('user_password') }}" class="form-control"
                                                         autocomplete="off" id="user_password" placeholder=".......">
                                                 </div>
                                             </div>
@@ -104,7 +118,7 @@
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <label for="exampleInputEmail1">Nomor Handphone (08xxxxxxx)</label>
-                                                    <input type="number" class="form-control" name="user_phone_number"
+                                                    <input type="number" class="form-control" name="user_phone_number" value="{{ old('user_phone_number') }}"
                                                         id="user_phone_number" placeholder="08xxxxxx">
                                                 </div>
                                             </div>
@@ -112,11 +126,11 @@
                                                 <div class="form-group">
                                                     <label for="exampleInputFile">Foto Pegawai (.jpg, .png)</label>
                                                     {{-- <div class="input-group">
-                                                            <input type="file" name="user_photo_url"/>
+                                                            <input type="file" name="user_photo_url" value="{{ old('user_photo_url') }}"/>
                                                             <label class="custom-file-label" for="exampleInputFile">Pilih
                                                                 file...</label>
                                                     </div> --}}
-                                                    <input type="file" name="user_photo_url" id="">
+                                                    <input type="file" name="user_photo_url" value="{{ old('user_photo_url') }}" id="">
                                                 </div>
                                             </div>
                                         </div>
@@ -161,7 +175,7 @@
                                                     <label>Masa Aktif Kerja</label>
                                                     <div class="input-group date" id="user_work_period"
                                                         data-target-input="nearest">
-                                                        <input type="text" name="user_work_period"
+                                                        <input type="text" name="user_work_period" value="{{ old('user_work_period') }}"
                                                             class="form-control datetimepicker-input"
                                                             data-target="#user_work_period" />
                                                         <div class="input-group-append" data-target="#user_work_period"
