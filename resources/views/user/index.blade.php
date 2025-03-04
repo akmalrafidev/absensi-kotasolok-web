@@ -28,6 +28,17 @@
                             </div>
                             <div class="card-body">
                                 <div class="col-sm-12">
+                                    @if (session('success'))
+                                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                            <i class="fas fa-check-circle"></i> {{ session('success') }}
+                                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                        </div>
+                                    @endif
+
+                                </div>
+                                <div class="col-sm-12">
                                     <!-- Alert if key roles are missing -->
                                     @if (!empty($missingRoles))
                                         <div class="alert alert-danger">

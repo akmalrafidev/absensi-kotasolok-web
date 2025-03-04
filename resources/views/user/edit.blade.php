@@ -28,14 +28,26 @@
                             </div>
                             <div class="card-body">
                                 <div class="col-sm-12">
-                                    <div id="error-messages"></div> <!-- This will display errors -->
+                                    @if ($errors->any())
+                                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                            <i class="fas fa-exclamation-triangle"></i>
+                                            @foreach ($errors->all() as $error)
+                                                <p>{{ $error }}</p>
+                                            @endforeach
+                                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                        </div>
+                                    @endif
                                 </div>
                                 <!-- form start -->
-                                <form id="update_user_form" method="POST">
+                                <form action="{{ route('employee.update', ['userId' => $user->user_id]) }}" method="POST"
+                                    enctype="multipart/form-data">
                                     @csrf
+                                    @method('PUT')
 
-                                    <input required type="text" name="user_id" id="user_id" hidden
-                                        value="{{ $user->user_id }}">
+                                    {{-- <input required type="text" name="user_id" id="user_id" hidden
+                                        value="{{ $user->user_id }}"> --}}
                                     <div class="card-body">
                                         <div class="row">
                                             <div class="col-sm-6">
@@ -124,7 +136,8 @@
                                                 </div>
 
                                                 <p>Foto saat ini:</p>
-                                                <img class="img-fluid" src="{{ asset('storage/' . $user->user_photo_url) }}"
+                                                <img class="img-fluid"
+                                                    src="{{ asset('storage/' . $user->user_photo_url) }}"
                                                     alt="Foto pegawai..." style="max-height: 120px; object-fit: contain;">
                                             </div>
                                         </div>
@@ -308,74 +321,6 @@
             const selectedJobTitleId = jobTitleSelect.data(
                 'selected-id'); // Pass the current job title ID as a data attribute
             fetchAndSetJobTitles(userWorkUnitId, selectedJobTitleId);
-
-            // Handle form submission
-            document.getElementById('update_user_form').addEventListener('submit', async (e) => {
-                e.preventDefault();
-
-                const form = e.target;
-                const formData = new FormData(form);
-                const errorContainer = document.getElementById('error-messages');
-                const submitButton = document.getElementById('submit-button');
-
-                // Get the user ID
-                const userId = formData.get('user_id'); // Assumes an input with name="user_id"
-                const updateUserBaseUrl = "{{ route('api.update.user', ['userId' => ':userId']) }}";
-                const updateUserUrl = updateUserBaseUrl.replace(':userId', userId);
-
-                // Clear previous error messages
-                errorContainer.innerHTML = '';
-
-                // Disable button & show loading state
-                submitButton.disabled = true;
-                submitButton.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Processing...`;
-
-                try {
-                    const response = await axios.post(updateUserUrl, formData);
-
-                    Swal.fire({
-                        title: 'Success!',
-                        text: response.data.message,
-                        icon: 'success',
-                        confirmButtonText: 'Go to Dashboard',
-                    }).then(() => {
-                        window.location.href = "/employee/list";
-                    });
-
-                } catch (error) {
-                    // Re-enable button
-                    submitButton.disabled = false;
-                    submitButton.innerHTML = "Submit";
-
-                    $(document).ready(function() {
-                        $(window).scrollTop(0);
-                    });
-
-                    if (error.response?.status === 422) {
-                        let errors = error.response.data.errors;
-                        let errorList = '';
-
-                        Object.keys(errors).forEach((key) => {
-                            errors[key].forEach((msg) => {
-                                errorList += `<li>${msg}</li>`;
-                            });
-                        });
-
-                        errorContainer.innerHTML = `
-                <div class="alert alert-danger">
-                    <strong>There were some issues with your input:</strong>
-                    <ul>${errorList}</ul>
-                </div>
-            `;
-                    } else {
-                        errorContainer.innerHTML = `
-                <div class="alert alert-danger">
-                    <strong>Error!</strong> ${error.response?.data?.errors?.message || 'An unexpected error occurred.'}
-                </div>
-            `;
-                    }
-                }
-            });
 
         });
     </script>

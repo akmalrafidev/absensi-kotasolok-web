@@ -190,13 +190,18 @@ class UserController extends Controller
 
             // Ensure only Admins can create employees
             if ($user->jobTitle->job_title_role == "Employee" || $user->jobTitle->job_title_role == "Head of Unit") {
-                return response()->json([
-                    "errors" => [
-                        'status' => 'Error',
-                        'message' => 'Anda tidak memiliki izin untuk mengelola data pegawai!'
-                    ]
-                ], 403);
+                return redirect()->route('unauthorized');
             }
+
+            $messages = [
+                'user_nip.required' => 'NIP wajib diisi.',
+                'user_nip.unique' => 'NIP sudah digunakan.',
+                'user_password.required' => 'Password wajib diisi.',
+                'user_password.min' => 'Password minimal 8 karakter.',
+                'user_email.unique' => 'Email sudah digunakan.',
+                'user_work_period.date' => 'Format tanggal tidak valid.',
+                'user_photo_url.image' => 'Foto harus berupa file gambar.',
+            ];
 
             // Validate input
             $validated = $request->validate([
@@ -218,42 +223,23 @@ class UserController extends Controller
             $workUnit = WorkUnit::find($request->user_work_unit);
 
             if (!$jobTitle || !$workUnit) {
-                return response()->json([
-                    "errors" => [
-                        'status' => 'Error',
-                        'message' => 'Invalid job title or work unit.'
-                    ]
-                ], 400);
+
+                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Data jabatan pegawai tidak valid']);
             }
 
             // Check Admin limit
             if ($jobTitle->job_title_role == "Admin" && User::where('user_job_title', $jobTitle->job_title_id)->exists()) {
-                return response()->json([
-                    "errors" => [
-                        'status' => 'Error',
-                        'message' => 'Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!'
-                    ]
-                ], 400);
+                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!']);
             }
 
             // Check HoD limit
             if ($jobTitle->job_title_role == "Head of Department" && User::where('user_job_title', $jobTitle->job_title_id)->exists()) {
-                return response()->json([
-                    "errors" => [
-                        'status' => 'Error',
-                        'message' => 'Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!'
-                    ]
-                ], 400);
+                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!']);
             }
 
             // Check Secretary limit
             if ($jobTitle->job_title_role == "Secretary" && User::where('user_job_title', $jobTitle->job_title_id)->exists()) {
-                return response()->json([
-                    "errors" => [
-                        'status' => 'Error',
-                        'message' => 'Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!'
-                    ]
-                ], 400);
+                return redirect()->back()->withInput()->withErrors(['error' => 'Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!']);
             }
 
             // Ensure only one Head of Unit per work unit
@@ -263,12 +249,7 @@ class UserController extends Controller
                 ->where('user_job_title', $jobTitle->job_title_id)
                 ->exists()
             ) {
-                return response()->json([
-                    "errors" => [
-                        'status' => 'Error',
-                        'message' => 'Kepala Bidang hanya bisa satu pegawai!'
-                    ]
-                ], 400);
+                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Kepala Bidang hanya bisa satu pegawai!']);
             }
 
             // Ensure only one Head of Sub Unit per department
@@ -278,21 +259,18 @@ class UserController extends Controller
                 ->where('user_job_title', $jobTitle->job_title_id)
                 ->exists()
             ) {
-                return response()->json([
-                    "errors" => [
-                        'status' => 'Error',
-                        'message' => 'Kepala Sub Bagian hanya bisa satu pegawai!'
-                    ]
-                ], 400);
+                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Kepala Sub Bagian hanya bisa satu pegawai!']);
             }
 
             // Hash password
             $hashedPassword = Hash::make($request->user_password);
 
             // Handle photo upload
-            $photoPath = $request->hasFile('user_photo_url')
-                ? $request->file('user_photo_url')->store('photos', 'public')
-                : null;
+            if ($request->hasFile('user_photo_url')) {
+                $photoPath = $request->file('user_photo_url')->store('photos', 'public');
+            } else {
+                $photoPath = null;
+            }
 
             // Create new user using associative array
             // After creating the user, initialize their leave quota
@@ -314,19 +292,12 @@ class UserController extends Controller
             // Run leave quota initialization
             $newUser->initializeLeaveQuota();
 
-
-            return response()->json([
-                'message' => 'Employee created successfully!',
-                'data' => $newUser,
-            ], 201);
+            return redirect()->route('employee.list')
+                ->with('success', 'Data pegawai ' . $request->user_first_name .' '. $request->user_last_name . ' berhasil ditambahkan!');
         } catch (\Illuminate\Validation\ValidationException $e) {
-            return response()->json([
-                "errors" => $e->errors() // Return array of validation errors
-            ], 422);
+            return redirect()->back()->withInput()->withErrors($e->errors());
         } catch (Exception $e) {
-            return response()->json([
-                "errors" => ['message' => 'Terjadi kesalahan: ' . $e->getMessage()]
-            ], 400);
+            return redirect()->back()->withErrors('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
 
@@ -429,6 +400,16 @@ class UserController extends Controller
         try {
             $user = User::findOrFail($userId);
 
+            $messages = [
+                'user_nip.required' => 'NIP wajib diisi.',
+                'user_nip.unique' => 'NIP sudah digunakan.',
+                'user_password.required' => 'Password wajib diisi.',
+                'user_password.min' => 'Password minimal 8 karakter.',
+                'user_email.unique' => 'Email sudah digunakan.',
+                'user_work_period.date' => 'Format tanggal tidak valid.',
+                'user_photo_url.image' => 'Foto harus berupa file gambar.',
+            ];
+
             // Validate input
             $validated = $request->validate([
                 'office_id' => 'nullable|exists:offices,office_id',
@@ -449,11 +430,7 @@ class UserController extends Controller
             $workUnit = WorkUnit::find($request->user_work_unit);
 
             if (!$jobTitle || !$workUnit) {
-                return response()->json([
-                    "errors" => [
-                        "user_job_title" => ["Invalid job title or work unit."]
-                    ]
-                ], 400);
+                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Data jabatan pegawai tidak valid']);
             }
 
             // Handle photo upload
@@ -468,14 +445,13 @@ class UserController extends Controller
 
             // Check Admin limit
             if ($jobTitle->job_title_role == "Admin" && User::where('user_job_title', $jobTitle->job_title_id)->exists()) {
-                return response()->json([
-                    "errors" => [
-                        'status' => 'Error',
-                        'message' => 'Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!'
-                    ]
-                ], 400);
+                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!']);
             }
 
+            // Check HoD limit
+            if ($jobTitle->job_title_role == "Head of Department" && User::where('user_job_title', $jobTitle->job_title_id)->exists()) {
+                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!']);
+            }
             // Ensure only one Head of Sub Unit per department
             if (
                 $jobTitle->job_title_role == "Head of Sub Unit" &&
@@ -493,22 +469,14 @@ class UserController extends Controller
 
             // Check HoD limit
             if ($jobTitle->job_title_role == "Head of Department" && User::where('user_job_title', $jobTitle->job_title_id)->exists()) {
-                return response()->json([
-                    "errors" => [
-                        'status' => 'Error',
-                        'message' => 'Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!'
-                    ]
-                ], 400);
+                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!']);
             }
 
             // Check Secretary limit
             if ($jobTitle->job_title_role == "Secretary" && User::where('user_job_title', $jobTitle->job_title_id)->exists()) {
-                return response()->json([
-                    "errors" => [
-                        'status' => 'Error',
-                        'message' => 'Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!'
-                    ]
-                ], 400);
+                if ($jobTitle->job_title_role == "Secretary" && User::where('user_job_title', $jobTitle->job_title_id)->exists()) {
+                    return redirect()->back()->withInput()->withErrors(['error' => 'Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!']);
+                }
             }
 
             // Ensure only one Head of Unit per work unit
@@ -518,12 +486,17 @@ class UserController extends Controller
                 ->where('user_job_title', $jobTitle->job_title_id)
                 ->exists()
             ) {
-                return response()->json([
-                    "errors" => [
-                        'status' => 'Error',
-                        'message' => 'Kepala Bidang hanya bisa satu pegawai!'
-                    ]
-                ], 400);
+                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Kepala Bidang hanya bisa satu pegawai!']);
+            }
+
+            // Ensure only one Head of Sub Unit per department
+            if (
+                $jobTitle->job_title_role == "Head of Sub Unit" &&
+                User::where('user_work_unit', $workUnit->work_unit_id)
+                ->where('user_job_title', $jobTitle->job_title_id)
+                ->exists()
+            ) {
+                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Kepala Sub Bagian hanya bisa satu pegawai!']);
             }
 
             // Prepare updated user data
@@ -543,18 +516,12 @@ class UserController extends Controller
             // Update user
             $user->update($updatedData);
 
-            return response()->json([
-                'message' => 'Employee updated successfully!',
-                'data' => $user,
-            ], 200);
+            return redirect()->route('employee.list')
+                ->with('success', 'Data pegawai ' . $request->user_first_name .' '. $request->user_last_name . ' berhasil diperbarui!');
         } catch (\Illuminate\Validation\ValidationException $e) {
-            return response()->json([
-                "errors" => $e->errors() // Return array of validation errors
-            ], 422);
+            return redirect()->back()->withInput()->withErrors($e->errors());
         } catch (Exception $e) {
-            return response()->json([
-                "errors" => ['message' => 'Terjadi kesalahan: ' . $e->getMessage()]
-            ], 400);
+            return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: ' . $e->getMessage()]);
         }
     }
 
