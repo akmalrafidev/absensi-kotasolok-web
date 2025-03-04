@@ -459,12 +459,8 @@ class UserController extends Controller
                 ->where('user_job_title', $jobTitle->job_title_id)
                 ->exists()
             ) {
-                return response()->json([
-                    "errors" => [
-                        'status' => 'Error',
-                        'message' => 'Kepala Sub Bagian hanya bisa satu pegawai!'
-                    ]
-                ], 400);
+                return redirect()->back()->withInput()->withErrors(['error' => 'Kepala Sub Bagian hanya bisa satu pegawai!']);
+
             }
 
             // Check HoD limit
