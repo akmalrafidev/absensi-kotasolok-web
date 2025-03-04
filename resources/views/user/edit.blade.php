@@ -47,7 +47,7 @@
                                     @method('PUT')
 
                                     {{-- <input required type="text" name="user_id" id="user_id" hidden
-                                        value="{{ $user->user_id }}"> --}}
+                                        value="{{ old('user_id', $user->user_id) }}"> --}}
                                     <div class="card-body">
                                         <div class="row">
                                             <div class="col-sm-6">
@@ -67,7 +67,7 @@
                                                     <label for="exampleInputEmail1">Nomor Identitas Pegawai</label>
                                                     <input required type="text" class="form-control" name="user_nip"
                                                         id="nip" placeholder="Masukkan NIP Pegawai"
-                                                        value="{{ $user->user_nip }}">
+                                                        value="{{ old('user_nip', $user->user_nip) }}">
                                                 </div>
                                             </div>
                                         </div>
@@ -80,7 +80,7 @@
                                                     <label for="exampleInputEmail1">Nama Depan Pegawai</label>
                                                     <input required type="text" class="form-control"
                                                         name="user_first_name" placeholder="Nama Depan Pegawai"
-                                                        value="{{ $user->user_first_name }}">
+                                                        value="{{ old('user_first_name', $user->user_first_name) }}">
                                                 </div>
                                             </div>
                                             <div class="col-sm-6">
@@ -88,7 +88,7 @@
                                                     <label for="exampleInputEmail1">Nama Tengah dan Terakhir Pegawai</label>
                                                     <input required type="text" class="form-control"
                                                         name="user_last_name" placeholder="Nama Tengah dan Terakhir Pegawai"
-                                                        value="{{ $user->user_last_name }}">
+                                                        value="{{ old('user_last_name', $user->user_last_name) }}">
                                                 </div>
                                             </div>
                                         </div>
@@ -101,7 +101,7 @@
                                                     <input required type="email" name="user_email" class="form-control"
                                                         autocomplete="off" id="user_email"
                                                         placeholder="emailpegawai@gmail.com ..."
-                                                        value="{{ $user->email }}">
+                                                        value="{{ old('email', $user->email) }}">
                                                 </div>
                                             </div>
                                             <div class="col-sm-6">
@@ -121,7 +121,7 @@
                                                     <label for="exampleInputEmail1">Nomor Handphone (08xxxxxxx)</label>
                                                     <input required type="number" class="form-control"
                                                         name="user_phone_number" id="user_phone_number"
-                                                        placeholder="08xxxxxx" value="{{ $user->user_phone_number }}">
+                                                        placeholder="08xxxxxx" value="{{ old('user_phone_number', $user->user_phone_number) }}">
                                                 </div>
                                             </div>
                                             <div class="col-sm-6">
@@ -190,7 +190,7 @@
                                                         <input required type="text"
                                                             class="form-control datetimepicker-input"
                                                             name="user_work_period" data-target="#user_work_period"
-                                                            value="{{ $user->user_work_period }}">
+                                                            value="{{ old('user_work_period', $user->user_work_period) }}">
                                                         <div class="input-group-append" data-target="#user_work_period"
                                                             data-toggle="datetimepicker">
                                                             <div class="input-group-text"><i class="fa fa-calendar"></i>
