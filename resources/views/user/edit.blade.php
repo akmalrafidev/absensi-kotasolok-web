@@ -46,8 +46,8 @@
                                     @csrf
                                     @method('PUT')
 
-                                    {{-- <input required type="text" name="user_id" id="user_id" hidden
-                                        value="{{ old('user_id', $user->user_id) }}"> --}}
+                                    <input required type="text" name="user_id" id="user_id" hidden
+                                        value="{{ old('user_id', $user->user_id) }}">
                                     <div class="card-body">
                                         <div class="row">
                                             <div class="col-sm-6">

@@ -215,16 +215,43 @@ class LeaveController extends Controller
             }
 
             // **Store leave request (WITHOUT deducting quota)**
-            $leaveRequest = LeaveHistory::create([
-                'user_id' => $user->user_id,
-                'leave_history_from' => $request->leave_history_from,
-                'leave_history_to' => $request->leave_history_to,
-                'leave_history_type' => $request->leave_history_type,
-                'leave_history_address' => $request->leave_history_address,
-                'leave_history_phone' => $request->leave_history_phone,
-                'leave_history_description' => $request->leave_history_description,
-                'leave_history_status' => $getRole == "Head of Department" ? 'Approved' : 'In Review',
-            ]);
+            if ($getRole == "Head of Department") {
+                $leaveRequest = LeaveHistory::create([
+                    'user_id' => $user->user_id,
+                    'leave_history_from' => $request->leave_history_from,
+                    'leave_history_to' => $request->leave_history_to,
+                    'leave_history_type' => $request->leave_history_type,
+                    'leave_history_address' => $request->leave_history_address,
+                    'leave_history_phone' => $request->leave_history_phone,
+                    'leave_history_description' => $request->leave_history_description,
+                    'leave_history_status' => 'Approved',
+                    'leave_history_head_of_department_approval' => "Approved",
+                    'leave_history_head_of_department_approval_reason' => "Kepala Departemen otomatis diterima oleh sistem",
+                ]);
+            } else if ($getRole == "Secretary") {
+                $leaveRequest = LeaveHistory::create([
+                    'user_id' => $user->user_id,
+                    'leave_history_from' => $request->leave_history_from,
+                    'leave_history_to' => $request->leave_history_to,
+                    'leave_history_type' => $request->leave_history_type,
+                    'leave_history_address' => $request->leave_history_address,
+                    'leave_history_phone' => $request->leave_history_phone,
+                    'leave_history_description' => $request->leave_history_description,
+                    'leave_history_status' => 'Approved',
+                    'leave_history_approval_reason' => 'Sekretaris otomatis diterima oleh sistem. Menunggu konfirmasi dari Kepala Departemen',
+                ]);
+            } else {
+                $leaveRequest = LeaveHistory::create([
+                    'user_id' => $user->user_id,
+                    'leave_history_from' => $request->leave_history_from,
+                    'leave_history_to' => $request->leave_history_to,
+                    'leave_history_type' => $request->leave_history_type,
+                    'leave_history_address' => $request->leave_history_address,
+                    'leave_history_phone' => $request->leave_history_phone,
+                    'leave_history_description' => $request->leave_history_description,
+                    'leave_history_status' => 'In Review'
+                ]);
+            }
 
             return response()->json([
                 'status' => 'success',
@@ -241,9 +268,6 @@ class LeaveController extends Controller
             ], 500);
         }
     }
-
-
-
 
     /**
      * Display the specified resource.
