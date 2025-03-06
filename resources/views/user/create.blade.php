@@ -48,11 +48,6 @@
                                             @endif
                                         </div>
                                         <div class="row">
-                                            <div class="col-sm-12">
-                                                <div id="error-messages"></div> <!-- Error messages will appear here -->
-                                            </div>
-                                        </div>
-                                        <div class="row">
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <label for="kedinasan">Pilih Kedinasan</label>

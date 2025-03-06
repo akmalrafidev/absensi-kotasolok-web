@@ -452,16 +452,16 @@ class UserController extends Controller
             if ($jobTitle->job_title_role == "Head of Department" && User::where('user_job_title', $jobTitle->job_title_id)->exists()) {
                 return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!']);
             }
-            // Ensure only one Head of Sub Unit per department
-            if (
-                $jobTitle->job_title_role == "Head of Sub Unit" &&
-                User::where('user_work_unit', $workUnit->work_unit_id)
-                ->where('user_job_title', $jobTitle->job_title_id)
-                ->exists()
-            ) {
-                return redirect()->back()->withInput()->withErrors(['error' => 'Kepala Sub Bagian hanya bisa satu pegawai!']);
 
-            }
+            // Ensure only one Head of Sub Unit per department
+            // if (
+            //     $jobTitle->job_title_role == "Head of Sub Unit" &&
+            //     User::where('user_work_unit', $workUnit->work_unit_id)
+            //     ->where('user_job_title', $jobTitle->job_title_id)
+            //     ->exists()
+            // ) {
+            //     return redirect()->back()->withInput()->withErrors(['error' => 'Kepala Sub Bagian hanya bisa satu pegawai!']);
+            // }
 
             // Check HoD limit
             if ($jobTitle->job_title_role == "Head of Department" && User::where('user_job_title', $jobTitle->job_title_id)->exists()) {
