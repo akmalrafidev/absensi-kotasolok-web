@@ -480,7 +480,7 @@ class UserController extends Controller
                 if ($user->user_photo_url && Storage::exists($user->user_photo_url)) {
                     Storage::delete($user->user_photo_url);
                 }
-                $photoPath = $request->file('user_photo_url')->store('public/photos');
+                $photoPath = $request->file('user_photo_url')->store('photos', 'public');
             } else {
                 $photoPath = $user->user_photo_url; // Keep existing photo if none uploaded
             }
