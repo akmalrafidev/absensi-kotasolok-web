@@ -444,9 +444,7 @@ class LeaveController extends Controller
 
         // **Ensure only authorized users can approve/reject**
         if (!$this->canApprove($user, $leave)) {
-            return response()->json([
-                'error' => 'Anda tidak memiliki izin untuk mengubah data cuti ini!'
-            ], 403);
+            return redirect()->back()->withErrors(['error' => 'Anda tidak memiliki izin untuk mengubah data cuti ini!']);
         }
 
         $request->validate([
@@ -481,11 +479,10 @@ class LeaveController extends Controller
             // **Ensure that the total leave request does not exceed the available quota**
             $totalAvailableQuota = array_sum($remainingQuota);
             if ($daysRequested > $totalAvailableQuota) {
-                return response()->json([
-                    'status' => 'error',
-                    'message' => 'Kuota cuti tidak cukup. Sisa cuti Anda: ' . $totalAvailableQuota . ' hari',
-                    'remaining_quota' => $remainingQuota,
-                ], 400);
+                return redirect()->back()->withErrors([
+                    'error' => 'Kuota cuti tidak cukup. Sisa cuti Anda: ' . $totalAvailableQuota . ' hari',
+                    'remaining_quota' => $remainingQuota
+                ]);
             }
 
             // **Deduct Leave Quota in Correct Order (N-2 → N-1 → Current)**
@@ -537,12 +534,13 @@ class LeaveController extends Controller
             }
         }
 
+        return redirect()->back()->with('success', 'Pengajuan cuti telah ' . strtolower($leave->getTranslatedLeaveStatusAttribute($request->leave_history_status)) . '!');
 
-        return response()->json([
-            'message' => 'Leave request ' . strtolower($request->leave_history_status) . ' successfully.',
-            'leave' => $leave,
-            'remaining_quota' => $remainingQuota,
-        ]);
+        // return response()->json([
+        //     'message' => 'Leave request ' . strtolower($request->leave_history_status) . ' successfully.',
+        //     'leave' => $leave,
+        //     'remaining_quota' => $remainingQuota,
+        // ]);
     }
 
 
@@ -636,6 +634,7 @@ class LeaveController extends Controller
         $approverJobLevel = $approver->jobTitle?->job_title_level; // Use null-safe operator
         $leaveRequester = $leave->user; // The user requesting the leave
         $leaveRequesterJobLevel = $leaveRequester->jobTitle?->job_title_level;
+        $leaveRequesterJobRole = $leaveRequester->jobTitle?->job_title_role;
 
         if (is_null($approverJobLevel) || is_null($leaveRequesterJobLevel)) {
             return false; // Deny approval if either user has no job title
@@ -651,10 +650,16 @@ class LeaveController extends Controller
             return $leaveRequesterJobLevel === 3; // Level 3 is Head of Unit
         }
 
-        // Heads of Units (Level 3) can approve leave for employees in their work unit
+        // Heads of Units (Level 3) can approve leave for employees in their work unit + secretary for kelola kasubag
         if ($approverJobLevel === 3) {
-            return $leaveRequesterJobLevel === 4 // Level 4 is Employee
-                && $approver->work_unit_id === $leaveRequester->work_unit_id;
+            if ($approverJobLevel == "Secretary") {
+                return $leaveRequesterJobLevel === 4 // Level 4 is Employee
+                    && $leaveRequesterJobLevel === 3
+                    && $approver->work_unit_id === $leaveRequester->work_unit_id;
+            } else {
+                return $leaveRequesterJobLevel === 4 // Level 4 is Employee
+                    && $approver->work_unit_id === $leaveRequester->work_unit_id;
+            }
         }
 
         // Default: No approval rights
