@@ -121,7 +121,8 @@
                                                     <label for="exampleInputEmail1">Nomor Handphone (08xxxxxxx)</label>
                                                     <input required type="number" class="form-control"
                                                         name="user_phone_number" id="user_phone_number"
-                                                        placeholder="08xxxxxx" value="{{ old('user_phone_number', $user->user_phone_number) }}">
+                                                        placeholder="08xxxxxx"
+                                                        value="{{ old('user_phone_number', $user->user_phone_number) }}">
                                                 </div>
                                             </div>
                                             <div class="col-sm-6">

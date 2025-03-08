@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\JobTitle;
+use App\Models\LeaveHistory;
 use App\Models\Office;
 use App\Models\User;
 use App\Models\WorkUnit;
@@ -293,7 +294,7 @@ class UserController extends Controller
             $newUser->initializeLeaveQuota();
 
             return redirect()->route('employee.list')
-                ->with('success', 'Data pegawai ' . $request->user_first_name .' '. $request->user_last_name . ' berhasil ditambahkan!');
+                ->with('success', 'Data pegawai ' . $request->user_first_name . ' ' . $request->user_last_name . ' berhasil ditambahkan!');
         } catch (\Illuminate\Validation\ValidationException $e) {
             return redirect()->back()->withInput()->withErrors($e->errors());
         } catch (Exception $e) {
@@ -342,13 +343,48 @@ class UserController extends Controller
 
     public function showEmployee($userId)
     {
-
+        $authUser = Auth::user();
         $employee = User::findOrFail($userId);
         $workPeriod = $employee->workPeriod();
-        // dd($employee->attendances);
-        // dd($employee);
-        return view('user.show', ['employee' => $employee, 'workPeriod' => $workPeriod, 'title' => $employee->user_first_name]);
+
+        // ✅ Allow user to view their own profile
+        if ($authUser->user_id == $employee->user_id) {
+            return $this->renderEmployeeProfile($employee, $workPeriod);
+        }
+
+        // ✅ Allow "Head of Unit" to view employees in their work unit
+        if (
+            $authUser->jobTitle->job_title_role == "Head of Unit" &&
+            $authUser->user_work_unit == $employee->user_work_unit
+        ) {
+            return $this->renderEmployeeProfile($employee, $workPeriod);
+        }
+
+        // ✅ Allow "Head of Department" to view employees in their department
+        if (
+            $authUser->jobTitle->job_title_role == "Head of Department" &&
+            $authUser->user_work_unit == $employee->user_work_unit
+        ) {
+            return $this->renderEmployeeProfile($employee, $workPeriod);
+        }
+
+        // ❌ Restrict access for other users
+        return redirect()->route('dashboard')->withErrors(['error' => 'Anda tidak memiliki izin untuk melihat profil ini!']);
     }
+
+    // ✅ Extracted function to render the profile with leave history (for cleaner code)
+    private function renderEmployeeProfile($employee, $workPeriod)
+    {
+        $leaveHistories = LeaveHistory::where('user_id', $employee->user_id)->get();
+
+        return view('user.show', [
+            'employee' => $employee,
+            'workPeriod' => $workPeriod,
+            'leaveHistories' => $leaveHistories,
+            'title' => $employee->user_first_name
+        ]);
+    }
+
 
     public function showUserSpecific()
     {
@@ -513,7 +549,7 @@ class UserController extends Controller
             $user->update($updatedData);
 
             return redirect()->route('employee.list')
-                ->with('success', 'Data pegawai ' . $request->user_first_name .' '. $request->user_last_name . ' berhasil diperbarui!');
+                ->with('success', 'Data pegawai ' . $request->user_first_name . ' ' . $request->user_last_name . ' berhasil diperbarui!');
         } catch (\Illuminate\Validation\ValidationException $e) {
             return redirect()->back()->withInput()->withErrors($e->errors());
         } catch (Exception $e) {

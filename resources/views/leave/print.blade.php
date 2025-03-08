@@ -16,7 +16,8 @@
             body {
                 width: 210mm;
                 height: 297mm;
-                margin: 5mm; /* Small margin */
+                margin: 5mm;
+                /* Small margin */
                 padding: 0;
                 background: white;
                 font-family: 'Times New Roman', Times, serif !important;
@@ -33,7 +34,8 @@
             .table {
                 width: 100% !important;
                 border-collapse: collapse;
-                font-size: 12px; /* Slightly smaller for compact layout */
+                font-size: 12px;
+                /* Slightly smaller for compact layout */
             }
 
             h3 {
@@ -47,9 +49,11 @@
         .print-container {
             border: 1px solid #000;
             padding: 5mm;
-            margin: 0; /* No centering, full A4 width */
+            margin: 0;
+            /* No centering, full A4 width */
             background: #fff;
-            width: 100%; /* Full width */
+            width: 100%;
+            /* Full width */
             height: auto;
             box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
             page-break-inside: avoid;
@@ -59,7 +63,8 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 12px; /* Smaller font to fit */
+            font-size: 12px;
+            /* Smaller font to fit */
         }
 
         th,
@@ -79,16 +84,17 @@
         /* Fix printing border cutoff */
         @page {
             size: A4;
-            margin: 5mm; /* Ensures content fits */
+            margin: 5mm;
+            /* Ensures content fits */
         }
     </style>
 
 
     <script>
         // Auto-print on load
-        // document.addEventListener("DOMContentLoaded", function() {
-        //     window.print();
-        // });
+        document.addEventListener("DOMContentLoaded", function() {
+            window.print();
+        });
     </script>
 </head>
 
@@ -158,13 +164,16 @@
             <tr>
                 <td>Selama</td>
                 <td>
-                    <span style="text-decoration: {{ $formData->getLeaveDurationType() === 'day' ? 'none,' : 'line-through' }};">
+                    <span
+                        style="text-decoration: {{ $formData->getLeaveDurationType() === 'day' ? 'none,' : 'line-through' }};">
                         (hari)
                     </span> /
-                    <span style="text-decoration: {{ $formData->getLeaveDurationType() === 'month' ? 'none,' : 'line-through' }};">
+                    <span
+                        style="text-decoration: {{ $formData->getLeaveDurationType() === 'month' ? 'none,' : 'line-through' }};">
                         (bulan)
                     </span> /
-                    <span style="text-decoration: {{ $formData->getLeaveDurationType() === 'year' ? 'none,' : 'line-through' }};">
+                    <span
+                        style="text-decoration: {{ $formData->getLeaveDurationType() === 'year' ? 'none,' : 'line-through' }};">
                         (tahun)
                     </span>
                 </td>
@@ -188,6 +197,7 @@
             </tr>
             <tr>
                 <td colspan="3" style="text-align: right">Hormat Saya,
+                    <br>
                     <br>
                     <br>
                     <span
@@ -221,6 +231,7 @@
                     ({{ $formData->approvedBy->user_first_name . ' ' . $formData->approvedBy->user_last_name }})
                     <br> Keterangan: {{ $formData->leave_history_approval_reason }}
                     <br><br><br>
+                    <br>
                     NIP{{ $formData->approvedBy->user_nip }}
                 </td>
             </tr>
@@ -250,6 +261,7 @@
                     ({{ $headOfDepartment->user_first_name . ' ' . $headOfDepartment->user_last_name }})
                     <br> Keterangan: {{ $formData->leave_history_head_of_department_approval_reason }}
                     <br><br><br>
+                    <br>
                     NIP{{ $headOfDepartment->user_nip }}
                 </td>
             </tr>

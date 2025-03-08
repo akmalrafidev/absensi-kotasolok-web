@@ -33,15 +33,30 @@
 
                             </div>
                             <div class="card-body">
-                                <div class="row">
-                                    @if (session('error'))
-                                        <div class="alert alert-danger">{{ session('error') }}</div>
-                                    @endif
-
+                                <div class="col-sm-12">
+                                    {{-- error or success section  --}}
+                                </div>
+                                <div class="col-sm-12">
                                     @if (session('success'))
-                                        <div class="alert alert-success">{{ session('success') }}</div>
+                                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                            <i class="fas fa-check-circle"></i> {{ session('success') }}
+                                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                        </div>
                                     @endif
 
+                                    @if ($errors->any())
+                                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                            <i class="fas fa-exclamation-triangle"></i>
+                                            @foreach ($errors->all() as $error)
+                                                <p>{{ $error }}</p>
+                                            @endforeach
+                                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                        </div>
+                                    @endif
                                 </div>
                                 <table class="table table-bordered">
                                     <tbody>
@@ -175,10 +190,10 @@
 
                             <div class="card mt-4">
                                 <div class="card-body">
-                                    <form method="POST" id="leave_acceptance_form">
+                                    <form method="POST"
+                                        action="{{ route('leave.approval', ['leaveId' => $leaveData->leave_history_id]) }}">
                                         @csrf
-                                        <input type="hidden" name="leave_history_id"
-                                            value="{{ $leaveData->leave_history_id }}">
+                                        @method('PUT')
                                         <div class="col-sm-6">
                                             <div class="form-group">
                                                 <label for="kedinasan">Pilih Keputusan untuk Pengajuan Cuti</label>
@@ -217,10 +232,10 @@
                             <hr>
                             <div class="card mt-4">
                                 <div class="card-body">
-                                    <form method="POST" id="leave_acceptance_form">
+                                    <form method="POST"
+                                        action="{{ route('leave.approval', ['leaveId' => $leaveData->leave_history_id]) }}">
                                         @csrf
-                                        <input type="hidden" name="leave_history_id"
-                                            value="{{ $leaveData->leave_history_id }}">
+                                        @method('PUT')
                                         <div class="col-sm-6">
                                             <div class="form-group">
                                                 <label>Pilih Keputusan untuk Pengajuan Cuti</label>
@@ -260,7 +275,7 @@
     </div>
 @endsection
 
-@push('scripts')
+{{-- @push('scripts')
     <script>
         document.getElementById('leave_acceptance_form').addEventListener('submit', async (e) => {
             e.preventDefault(); // Prevent the default form submission behavior.
@@ -312,4 +327,4 @@
 
         });
     </script>
-@endpush
+@endpush --}}

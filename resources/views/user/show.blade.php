@@ -85,6 +85,63 @@
                                         </tr>
                                     </tfoot>
                                 </table>
+                                <hr>
+                                <h3 class="pt-2">Riwayat Persetujuan Cuti</h3>
+                                <table id="userLeaveTable" class="table table-bordered table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Tanggal Mulai</th>
+                                            <th>Tanggal Selesai</th>
+                                            <th>Jenis Cuti</th>
+                                            <th>Alamat Cuti</th>
+                                            <th>Nomor Telepon</th>
+                                            <th>Status</th>
+                                            <th>Persetujuan Kadis</th>
+                                            <th>Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @forelse ($leaveHistories as $leave)
+                                            <tr>
+                                                <td>{{ $leave->leave_history_from ?? 'N/A' }}</td>
+                                                <td>{{ $leave->leave_history_to ?? 'N/A' }}</td>
+                                                <td>{{ $leave->getTranslatedLeaveTypeAttribute() ?? 'N/A' }}</td>
+                                                <td>{{ $leave->leave_history_address ?? 'N/A' }}</td>
+                                                <td>{{ $leave->leave_history_phone ?? 'N/A' }}</td>
+                                                <td>
+                                                    <span
+                                                        class="badge
+                            @if ($leave->leave_history_status === 'In Review') badge-info
+                            @elseif($leave->leave_history_status === 'Approved') badge-success
+                            @elseif($leave->leave_history_status === 'Rejected') badge-danger
+                            @else badge-secondary @endif">
+                                                        {{ $leave->getTranslatedLeaveStatusAttribute() }}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span
+                                                        class="badge
+                            @if ($leave->leave_history_head_of_department_approval === 'In Review') badge-info
+                            @elseif($leave->leave_history_head_of_department_approval === 'Approved') badge-success
+                            @elseif($leave->leave_history_head_of_department_approval === 'Rejected') badge-danger
+                            @else badge-secondary @endif">
+                                                        {{ $leave->getTranslatedLeaveHeadOfDepartmentStatusAttribute() }}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <a href="{{ route('leave.edit', ['leaveId' => $leave->leave_history_id]) }}"
+                                                        class="btn btn-primary btn-block">
+                                                        <i class="fa fa-bell"></i> Lihat Detail
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        @empty
+                                            <tr>
+                                                <td colspan="8" class="text-center">Tidak ada data cuti</td>
+                                            </tr>
+                                        @endforelse
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
                     </section>
@@ -98,7 +155,15 @@
     <script>
         document.addEventListener("DOMContentLoaded", function() {
             // Initialize DataTable
-            const table = $("#userAttendanceTable").DataTable({
+            $("#userAttendanceTable").DataTable({
+                "responsive": true,
+                "lengthChange": false,
+                "autoWidth": false,
+                "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
+            });
+
+            // ✅ Initialize Leave Table
+            $("#userLeaveTable").DataTable({
                 "responsive": true,
                 "lengthChange": false,
                 "autoWidth": false,

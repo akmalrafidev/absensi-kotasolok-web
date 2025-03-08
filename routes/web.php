@@ -87,6 +87,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/show/{leaveId}', [LeaveController::class, 'edit'])->name('leave.edit');
         Route::get('/print/{leaveId}', [LeaveController::class, 'showLeaveForm'])->name('leave.show-form');
         Route::get('/create', [UserController::class, 'create'])->name('leave.create');
+        Route::put('/leave-approval/{leaveId}', [LeaveController::class, 'leaveSubmissionAcceptance'])->name('leave.approval');
         Route::post('/upload-approval', [LeaveController::class, 'uploadLeaveApproval'])
     ->name('leave.upload-approval');
         // Route::get('/edit/{userId}', [UserController::class, 'edit'])->name('leave.edit');
