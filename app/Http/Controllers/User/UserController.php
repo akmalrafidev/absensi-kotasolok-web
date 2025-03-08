@@ -24,16 +24,22 @@ class UserController extends Controller
     public function index(Request $request)
     {
         // Get the authenticated user
+        // Get the authenticated user
         $user = $request->user()->load(['jobTitle', 'workUnits']);
         $role = $user->jobTitle ? $user->jobTitle->job_title_role : 'Undefined Role';
 
         if ($role === 'Employee') {
-            // Redirect Employee to their profile page
+            // Fetch leave history for the employee
+            $leaveHistories = LeaveHistory::where('user_id', $user->user_id)->get();
+
             return view('user.show', [
                 'title' => "Profil Pegawai",
                 'employee' => $user,
+                'workPeriod' => $user->workPeriod(),
+                'leaveHistories' => $leaveHistories
             ]);
         }
+
 
         // Role-based data filtering
         $query = User::with(['jobTitle', 'workUnits']);
