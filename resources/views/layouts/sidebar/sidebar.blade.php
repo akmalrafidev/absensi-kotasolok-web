@@ -1,9 +1,9 @@
 <aside class="main-sidebar sidebar-dark-primary elevation-4">
     <!-- Brand Logo -->
     <a href="index3.html" class="brand-link">
-        <img src="{{ asset('dist/img/AdminLTELogo.png') }}" alt="AdminLTE Logo" class="brand-image img-circle elevation-3"
+        <img src="{{ asset('dist/img/logo-eattend-web.png') }}" alt="AdminLTE Logo" class="brand-image img-circle elevation-3"
             style="opacity: .8">
-        <span class="brand-text font-weight-light">AdminLTE 3</span>
+        <span class="brand-text font-weight-light">E-Attend</span>
     </a>
 
     <!-- Sidebar -->
@@ -11,7 +11,7 @@
         <!-- Sidebar user panel (optional) -->
         <div class="user-panel mt-3 pb-3 mb-3 d-flex align-self-center">
             <div class="image">
-                <img src="{{ Auth::user()->user_photo_url ? asset('storage/' . Auth::user()->user_photo_url) : asset('images/default-user.png') }}"
+                <img src="{{ Auth::user()->user_photo_url ? asset('storage/' . Auth::user()->user_photo_url) : asset('dist/img/no-image.png') }}"
                     class="img-circle elevation-2" alt="User Image">
 
             </div>
