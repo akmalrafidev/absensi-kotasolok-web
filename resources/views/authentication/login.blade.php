@@ -1,176 +1,134 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="id">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title }} - E-Attend</title>
-
-    <!-- Google Font: Source Sans Pro -->
-    <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="../../plugins/fontawesome-free/css/all.min.css">
-    <!-- icheck bootstrap -->
-    <link rel="stylesheet" href="../../plugins/icheck-bootstrap/icheck-bootstrap.min.css">
-    <!-- Theme style -->
-    <link rel="stylesheet" href="../../dist/css/adminlte.min.css">
-
-    {{-- Custom JS --}}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - E-Attend</title>
+    <link rel="stylesheet" href="{{ asset('dist/css/adminlte.min.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
+    <style>
+        .login-container {
+            display: flex;
+            height: 100vh;
+            justify-content: center;
+            align-items: center;
+            background: #3d5191;
+        }
+        .login-box {
+            display: flex;
+            width: 75%;
+            height: 75vh;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .login-image {
+            flex: 1;
+            background: url('{{ asset('dist/img/office-login-background.jpg') }}') no-repeat center center;
+            background-size: cover;
+        }
+        .login-form {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 48px;
+        }
+        .login-form img {
+            margin-bottom: 24px;
+        }
+        .login-box-msg {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+        .input-group {
+            margin-bottom: 16px;
+        }
+        .btn-primary {
+            background-color: #3d5191;
+            border: none;
+            padding: 12px;
+            font-size: 16px;
+            width: 100%;
+            border-radius: 8px;
+        }
+        .btn-primary:hover {
+            background-color: #324275;
+        }
+        @media (max-width: 768px) {
+            .login-image {
+                display: none;
+            }
+            .login-box {
+                width: 100%;
+                height: auto;
+                border-radius: 0;
+            }
+        }
+    </style>
 </head>
-
-<body class="hold-transition login-page">
-    <div class="login-box">
-        <div class="login-logo">
-            <a href="#"><b>E-Presensi</b> Login</a>
-        </div>
-
-        <div class="card">
-            <div class="card-body login-card-body">
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <div class="login-image"></div>
+            <div class="login-form">
+                <img src="{{ asset('dist/img/logo-eattend-web.png') }}" alt="Logo" width="100">
+                <h2>Selamat Datang di E-Attend!</h2>
+                <p class="login-box-msg">Silahkan masuk untuk melanjutkan.</p>
                 <form action="{{ route('login-process') }}" method="post">
                     @csrf
-                    <p class="login-box-msg">Sign in to start your session</p>
 
                     @error('errors')
-                        <p class="alert alert-danger">{{ $message }}</p> <!-- Display validation error for user_nip -->
+                        <p class="alert alert-danger">{{ $message }}</p>
                     @enderror
 
-                    <div class="input-group mb-3">
-                        <input type="text" id="user_nip" class="form-control"
-                            placeholder="Nomor Identitas Pegawai (NIP)" name="user_nip">
+                    <div class="input-group">
+                        <input type="text" id="user_nip" class="form-control" placeholder="Nomor Identitas Pegawai (NIP)" name="user_nip" required>
                         <div class="input-group-append">
                             <div class="input-group-text">
                                 <span class="fas fa-user"></span>
                             </div>
                         </div>
                     </div>
-                    <div id="error-user-nip" class="text-danger"></div> <!-- Error message for NIP -->
 
-                    <div class="input-group mb-3">
-                        <input type="password" id="user_password" class="form-control" placeholder="Password"
-                            name="user_password">
+                    <div class="input-group">
+                        <input type="password" id="user_password" class="form-control" placeholder="Password" name="user_password" required>
                         <div class="input-group-append">
                             <div class="input-group-text">
                                 <span class="fas fa-eye-slash" id="togglePassword" style="cursor: pointer;"></span>
                             </div>
                         </div>
-
                     </div>
 
-                    {{-- @if ($errors->has('error'))
-                        <p class="alert alert-danger">{{ $errors->first('error') }}</p> <!-- Display general error message -->
-                    @endif --}}
-
-                    <div class="row">
-                        <div class="col-12">
-                            {{-- <a href="#" id="loginButton" >Sign In</a> --}}
-                            <button type="submit" class="btn btn-primary btn-block">Login</button>
-                        </div>
-                    </div>
+                    <button type="submit" class="btn btn-primary">Login</button>
                 </form>
             </div>
         </div>
     </div>
 
-    <!-- /.login-box -->
-
-    <!-- jQuery -->
-    <script src="../../plugins/jquery/jquery.min.js"></script>
-    <!-- Bootstrap 4 -->
-    <script src="../../plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
-    <!-- AdminLTE App -->
-    <script src="../../dist/js/adminlte.min.js"></script>
-    {{-- Sweetalert --}}
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
-
-
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            const togglePassword = document.getElementById("togglePassword");
-            const passwordInput = document.getElementById("user_password");
-
-            togglePassword.addEventListener("click", function() {
-                // Toggle password visibility
-                const type = passwordInput.type === "password" ? "text" : "password";
-                passwordInput.type = type;
-
-                // Change icon based on state
-                if (type === "password") {
-                    togglePassword.classList.remove("fa-eye");
-                    togglePassword.classList.add("fa-eye-slash");
-                } else {
-                    togglePassword.classList.remove("fa-eye-slash");
-                    togglePassword.classList.add("fa-eye");
-                }
-            });
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            let passwordField = document.getElementById('user_password');
+            let icon = this;
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            } else {
+                passwordField.type = 'password';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            }
         });
+
+        @if(session('success'))
+            Swal.fire({
+                icon: 'success',
+                title: 'Berhasil',
+                text: '{{ session('success') }}'
+            });
+        @endif
     </script>
-
-
-    {{-- <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const loginButton = document.getElementById('loginButton');
-
-            loginButton.addEventListener('click', async function(e) {
-                // alert('alerttt')
-                e.preventDefault(); // Prevent the default `<a>` click behavior
-
-                // Clear previous errors
-                document.getElementById('error-user-nip').textContent = '';
-                document.getElementById('error-user-password').textContent = '';
-                const generalError = document.getElementById('error-general');
-                generalError.classList.add('d-none');
-                generalError.textContent = '';
-
-                // Collect form data
-                const userNip = document.getElementById('user_nip').value;
-                const userPassword = document.getElementById('user_password').value;
-
-                try {
-                    // Make an AJAX request to the server
-                    const response = await axios.post('{{ route('login-process') }}', {
-                        user_nip: userNip,
-                        user_password: userPassword,
-                    });
-
-                    // On success, redirect to the dashboard
-                    window.location.href = '/dashboard';
-                } catch (error) {
-                    // Handle errors
-                    if (error.response?.status === 401) {
-                        const errors = error.response?.data?.errors;
-
-                        if (errors?.message) {
-                            generalError.textContent = errors.message;
-                            generalError.classList.remove('d-none');
-                        }
-                    } else if (error.response?.status === 422) {
-                        // Validation errors
-                        const validationErrors = error.response?.data?.errors;
-                        if (validationErrors?.user_nip) {
-                            document.getElementById('error-user-nip').textContent = validationErrors
-                                .user_nip[0];
-                        }
-                        if (validationErrors?.user_password) {
-                            document.getElementById('error-user-password').textContent =
-                                validationErrors.user_password[0];
-                        }
-                    } else {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Oops...',
-                            text: 'An unexpected error occurred. Please try again.',
-                        });
-                    }
-
-                    console.error('Error:', error.response?.data || error.message);
-                }
-            });
-        });
-    </script> --}}
 </body>
-
 </html>
