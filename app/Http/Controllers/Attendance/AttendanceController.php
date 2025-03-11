@@ -448,6 +448,68 @@ class AttendanceController extends Controller
 
     // Custom section
 
+
+    public function calendar()
+    {
+        return view('attendance.calendar', ['title' => 'Kalender Presensi']);
+    }
+
+    public function fetchAttendanceEvents()
+    {
+        $events = Attendance::select('attendance_entry_time', 'attendance_entry_status')
+            ->whereMonth('attendance_entry_time', now()->month)
+            ->get()
+            ->map(function ($attendance) {
+                return [
+                    'title' => __('attendance.status.' . $attendance->attendance_entry_status),
+                    'start' => $attendance->attendance_entry_time,
+                    'backgroundColor' => $attendance->getStatusColor(), // Customize colors
+                    'borderColor' => $attendance->getStatusColor(),
+                ];
+            });
+
+        return response()->json($events);
+    }
+
+    public function list(Request $request)
+    {
+        $user = Auth::user();
+        $date = $request->query('date', now()->toDateString());
+
+        // ✅ Fetch all employees with attendance data
+        $employees = User::with(['jobTitle', 'workUnits', 'attendances' => function ($query) use ($date) {
+            $query->whereDate('attendance_entry_time', $date);
+        }])->get();
+        $title = "Presensi Kalendar";
+
+        return view('attendance.list', compact('employees', 'date', 'title', 'user'));
+    }
+
+    public function updateFromCalendar(Request $request)
+    {
+        $selectedDate = $request->input('selected_date');
+
+        foreach ($request->input('attendance', []) as $userId => $status) {
+            if ($status == "") {
+                continue; // ✅ Ignore updates if the user didn't select a valid status
+            }
+
+            $attendance = Attendance::firstOrNew([
+                'user_id' => $userId,
+                'attendance_entry_time' => $selectedDate,
+            ]);
+
+            $attendance->attendance_entry_status = $status;
+            $attendance->save();
+        }
+
+        return redirect()->route('attendance.calendar')->with('success', 'Presensi berhasil diperbarui!');
+    }
+
+
+
+
+
     public function approveLateAttendance(Request $request, $attendanceId)
     {
         try {

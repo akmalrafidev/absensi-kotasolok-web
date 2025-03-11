@@ -36,11 +36,22 @@ class Attendance extends Model
         return Carbon::parse($datetime)->format('H:i'); // Format as hour:minute (24-hour format)
     }
 
-     // Format attendance_exit_time for JSON serialization
-     protected function attendanceExitTime(): Attribute
-     {
-         return Attribute::make(
-             get: fn ($value) => $value ? \Carbon\Carbon::parse($value)->format('Y-m-d H:i:s') : null
-         );
-     }
+    // Format attendance_exit_time for JSON serialization
+    protected function attendanceExitTime(): Attribute
+    {
+        return Attribute::make(
+            get: fn($value) => $value ? \Carbon\Carbon::parse($value)->format('Y-m-d H:i:s') : null
+        );
+    }
+
+    public static function statusOptions()
+    {
+        return [
+            'On Time' => 'Tepat Waktu',
+            'Late' => 'Terlambat',
+            'On Hold' => 'Ditahan',
+            'Invalid' => 'Tidak Sah',
+            'Leave' => 'Cuti'
+        ];
+    }
 }
