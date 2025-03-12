@@ -38,6 +38,8 @@ Route::post("/login", [LoginController::class, "store"])->name('api.login');
 Route::post('forgot-password', [PasswordManagementController::class, 'sendResetLinkEmail'])->name('api.password.email');
 Route::post('reset-password', [PasswordManagementController::class, 'reset'])->name('api.password.update');
 
+Route::delete('/employees/{userId}', [UserController::class, 'destroy'])->name('api.delete.user');
+
 
 // Without Token
 Route::get('/attendance-history', [AttendanceController::class, "attendanceHistory"])->name('api.attendance-history.admin');
@@ -46,7 +48,7 @@ Route::get('/attendance-history-for-web', [AttendanceController::class, 'attenda
 Route::post('/generate-qr-code', [QrCodeController::class, 'generateQrCode'])->name('api.qr-code.generate');
 
 // Employees
-Route::delete('/employees/{userId}', [UserController::class, 'destroy'])->name('api.delete.user');
+// Route::delete('/employees/{userId}', [UserController::class, 'destroy'])->name('api.delete.user');
 
 // AJAX for User Management
 Route::get('/get-job-titles/{workUnitId}', [UserController::class, 'getJobTitlesByWorkUnit'])->name('api.ajax.get-job-titles');

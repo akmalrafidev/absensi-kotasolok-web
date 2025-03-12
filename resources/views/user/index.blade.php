@@ -95,10 +95,13 @@
                                                             class="btn btn-primary btn-sm" title="Edit">
                                                             <i class="fas fa-edit"></i>
                                                         </a>
-                                                        <button class="btn btn-danger btn-sm" title="Delete"
-                                                            onclick="confirmDelete({{ $employee->user_id }}, '{{ addslashes($employee->user_first_name) }}')">
-                                                            <i class="fas fa-trash"></i>
-                                                        </button>
+                                                        @if ($employee->jobTitle->job_title_role == 'Admin' || $employee->jobTitle->job_title_role == 'Head of Department')
+                                                        @else
+                                                            <button class="btn btn-danger btn-sm" title="Delete"
+                                                                onclick="confirmDelete({{ $employee->user_id }}, '{{ addslashes($employee->user_first_name) }}')">
+                                                                <i class="fas fa-trash"></i>
+                                                            </button>
+                                                        @endif
                                                     @endif
 
 
