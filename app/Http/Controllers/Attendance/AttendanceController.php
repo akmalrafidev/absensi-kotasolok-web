@@ -558,7 +558,6 @@ class AttendanceController extends Controller
         }
     }
 
-
     private function canApproveAttendance(User $approver, Attendance $attendance): bool
     {
         $approverJobLevel = $approver->jobTitle?->job_title_level; // Use null-safe operator
@@ -568,32 +567,36 @@ class AttendanceController extends Controller
             return false; // Deny approval if approver has no job title
         }
 
-        // Admins (Level 1) can approve any attendance
+        // ✅ Admin (Level 1) can approve any attendance
         if ($approverJobLevel === 1) {
             return true;
         }
 
-        // Secretaries (Level 2) can approve every role's attendance, including their own
+        // ✅ Secretary (Level 2) can approve every role's attendance, including their own
         if ($approverJobLevel === 2) {
             return true;
         }
 
-        // Heads of Sub Units (Level 3) can approve:
-        // - Head of Unit (Level 3)
-        // - Employees (Level 4)
-        // - But NOT Secretary (Level 2), their own data, or Head of Department (Level 1)
+        // ✅ Head of Sub Unit (Level 3) can approve:
+        // - Head of Unit (Level 4)
+        // - Employees (Level 5)
+        // ❌ Cannot approve Secretary (Level 2), their own data, or Head of Department (Level 1)
         if ($approverJobLevel === 3) {
-            return in_array($attendanceOwner->jobTitle?->job_title_level, [3, 4]) // Can approve Level 3 (Head of Unit) & Level 4 (Employee)
-                && $attendanceOwner->jobTitle?->job_title_level !== 2 // Cannot approve Secretary (Level 2)
-                && $approver->id !== $attendanceOwner->id // Cannot approve their own attendance
-                && $attendanceOwner->jobTitle?->job_title_level !== 1; // Cannot approve Head of Department (Level 1)
+            if (in_array($attendanceOwner->jobTitle?->job_title_level, [4, 5])) { // Can approve HoU (4) & Employees (5)
+                return $approver->id !== $attendanceOwner->id // Cannot approve their own attendance
+                    && $attendanceOwner->jobTitle?->job_title_level !== 1 // Cannot approve Head of Department
+                    && $attendanceOwner->jobTitle?->job_title_level !== 2; // Cannot approve Secretary
+            }
         }
 
-        // Default: No approval rights
+        // ✅ Head of Unit (Level 4) can approve Employees (Level 5) **within their work unit**
+        if ($approverJobLevel === 4 && $attendanceOwner->jobTitle?->job_title_level === 5) {
+            return $approver->work_unit_id === $attendanceOwner->work_unit_id; // Must be in the same unit
+        }
+
+        // ❌ Default: No approval rights
         return false;
     }
-
-
 
     public function qrCodeValidation($qrCodeSession, $currentDateTime)
     {

@@ -39,7 +39,7 @@ class JobTitleSeeder extends Seeder
             "work_unit_id" => 1,
             "job_title_role" => "Head of Unit",
             "job_title_name" => "Kepala Bidang",
-            "job_title_level" => 3
+            "job_title_level" => 4
         ]);
 
         DB::table("job_titles")->insert([
@@ -47,7 +47,7 @@ class JobTitleSeeder extends Seeder
             "work_unit_id" => 2,
             "job_title_role" => "Head of Unit",
             "job_title_name" => "Kepala Bidang",
-            "job_title_level" => 3
+            "job_title_level" => 4
         ]);
 
         DB::table("job_titles")->insert([
@@ -55,7 +55,7 @@ class JobTitleSeeder extends Seeder
             "work_unit_id" => 3,
             "job_title_role" => "Head of Unit",
             "job_title_name" => "Kepala Bidang",
-            "job_title_level" => 3
+            "job_title_level" => 4
         ]);
 
         // Pegawai
@@ -65,7 +65,7 @@ class JobTitleSeeder extends Seeder
             "work_unit_id" => 1,
             "job_title_role" => "Employee",
             "job_title_name" => "Pengelola Statistik",
-            "job_title_level" => 4
+            "job_title_level" => 5
         ]);
 
         DB::table("job_titles")->insert([
@@ -73,7 +73,7 @@ class JobTitleSeeder extends Seeder
             "work_unit_id" => 2,
             "job_title_role" => "Employee",
             "job_title_name" => "Programmer",
-            "job_title_level" => 4
+            "job_title_level" => 5
         ]);
 
         DB::table("job_titles")->insert([
@@ -81,7 +81,7 @@ class JobTitleSeeder extends Seeder
             "work_unit_id" => 3,
             "job_title_role" => "Employee",
             "job_title_name" => "Analisis Pelayanan",
-            "job_title_level" => 4
+            "job_title_level" => 5
         ]);
 
         // Sekretaris
