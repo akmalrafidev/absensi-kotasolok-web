@@ -151,7 +151,7 @@ class AttendanceController extends Controller
 
             // ✅ Time validation logic
             $officeStartTime = \Carbon\Carbon::createFromFormat('H:i', env('OFFICE_START_TIME', '06:30'));
-            $officeEndTime = \Carbon\Carbon::createFromFormat('H:i', env('OFFICE_ON_TIME', '23:59'));
+            $officeEndTime = \Carbon\Carbon::createFromFormat('H:i', env('OFFICE_ON_TIME', '07:30'));
             $entryTime = $currentDateTime;
 
             $entryStatus = 'On Hold'; // Default status
@@ -282,6 +282,7 @@ class AttendanceController extends Controller
                 'attendance_entry_status' => "On Hold",
                 'attendance_entry_description' => $request->attendance_entry_description,
                 'attendance_entry_time' => $request->attendance_entry_time,
+                'attendance_is_work_outside' => $request->attendance_is_work_outside,
                 'attendance_entry_lat_record' => $request->attendance_entry_lat_record,
                 'attendance_entry_long_record' => $request->attendance_entry_long_record,
                 'attendance_file_evidence' => $filePath,
