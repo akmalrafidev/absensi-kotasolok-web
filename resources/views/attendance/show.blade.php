@@ -116,6 +116,8 @@
 
                                                 @if ($attendanceData->attendance_is_work_outside)
                                                     <span class="badge badge-warning">Dinas di Luar Kota</span>
+                                                @else
+                                                    <span class="badge badge-success">Hadir di kantor</span>
                                                 @endif
                                             </td>
                                         </tr>
