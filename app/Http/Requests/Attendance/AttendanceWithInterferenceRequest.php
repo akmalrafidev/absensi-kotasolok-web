@@ -30,6 +30,7 @@ class AttendanceWithInterferenceRequest extends FormRequest
             'attendance_file_evidence' => 'required|file|mimes:pdf,docx,jpeg,png|max:2048',
             'attendance_approved_by' => 'string|max:255',
             'attendance_encrypted_device_id' => 'required|string|max:255',
+            'attendance_is_work_outside' => 'required|boolean',
         ];
     }
 

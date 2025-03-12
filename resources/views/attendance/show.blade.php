@@ -101,9 +101,13 @@
                                                     class="badge
                                                     @if ($attendanceData->attendance_entry_status === 'On Time') badge-success
                                                     @elseif($attendanceData->attendance_entry_status === 'Late') badge-warning
-                                                    @else badge-danger @endif">
+                                                    @else badge-danger @endif mr-2">
                                                     {{ $attendanceData->attendance_entry_status }}
                                                 </span>
+
+                                                @if ($attendanceData->attendance_is_work_outside)
+                                                <span class="badge badge-warning">Dinas di Luar Kota</span>
+                                                @endif
                                             </td>
                                         </tr>
                                         <tr>
