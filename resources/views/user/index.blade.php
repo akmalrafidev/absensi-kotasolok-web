@@ -1,6 +1,8 @@
 @extends('layouts.main')
 
 @section('container')
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
     <div class="content-wrapper">
         <div class="content-header">
             <div class="container-fluid">
@@ -140,6 +142,9 @@
             }).buttons().container().appendTo('#employeeTable_wrapper .col-md-6:eq(0)');
         });
 
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content'); // Ensure it's found
+
+
         function confirmDelete(userId, userName) {
             Swal.fire({
                 title: 'Hapus data pegawai?',
@@ -153,8 +158,10 @@
             }).then(async (result) => {
                 if (result.isConfirmed) {
                     try {
-                        const response = await axios.delete(`{{ url('api/employees') }}/${userId}`, {
-
+                        const response = await axios.delete(`{{ url('employee/delete') }}/${userId}`, {
+                            headers: {
+                                'X-CSRF-TOKEN': csrfToken, // Add CSRF token
+                            }
                         });
 
                         Swal.fire({

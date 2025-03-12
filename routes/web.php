@@ -83,10 +83,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/list', [UserController::class, 'index'])->name('employee.list');
         Route::post('/store', [UserController::class, 'store'])->name('employee.store');
         Route::get('/show/{userId}', [UserController::class, 'showEmployee'])->name('employee.show');
-        Route::delete('/employees/{userId}', [UserController::class, 'destroy'])->name('employee.destroy');
+        // Route::delete('/employees/{userId}', [UserController::class, 'destroy'])->name('employee.destroy');
         Route::get('/create', [UserController::class, 'create'])->middleware('auth', 'checkRole:Admin,Head of Department,Secretary,Head of Sub Unit')->name('employee.create');
         Route::get('/edit/{userId}', [UserController::class, 'edit'])->middleware('auth', 'checkRole:Admin,Head of Department,Secretary,Head of Sub Unit')->name('employee.edit');
         Route::put('/update/{userId}', [UserController::class, 'update'])->middleware('auth', 'checkRole:Admin,Head of Department,Secretary,Head of Sub Unit')->name('employee.update');
+        Route::delete('/delete/{userId}', [UserController::class, 'destroy'])->name('api.delete.user');
+
     });
 
     // Presence Management
