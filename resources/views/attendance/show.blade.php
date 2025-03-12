@@ -87,6 +87,13 @@
                                         <tr>
                                             <th><i class="fas fa-clock"></i> Jam Keluar</th>
                                             <td>{{ $attendanceData->formatToHour($attendanceData->attendance_exit_time) }}
+                                                <span
+                                                    class="badge
+                                                    @if ($attendanceData->attendance_exit_status === 'On Time') badge-success
+                                                    @elseif($attendanceData->attendance_exit_status === 'Early Exit') badge-warning
+                                                    @else badge-danger @endif ml-2">
+                                                    {{ $attendanceData->translated_exit_status }}
+                                                </span>
                                             </td>
                                         </tr>
 

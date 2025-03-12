@@ -62,6 +62,7 @@ class Attendance extends Model
             'On Time' => 'Tepat Waktu',
             'Late' => 'Terlambat',
             'On Hold' => 'Ditahan',
+            'Leave' => 'Cuti',
             'Invalid' => 'Tidak Valid',
         ];
 
@@ -72,5 +73,24 @@ class Attendance extends Model
     public function getTranslatedStatusAttribute()
     {
         return self::translateStatus($this->attendance_entry_status);
+    }
+
+    // Static method for translating attendance status
+    public static function translateExitStatus(string $status): string
+    {
+        $translations = [
+            'On Time' => 'Tepat Waktu',
+            'Early Exit' => 'Pulang Lebih Awal',
+            'Leave' => 'Cuti',
+            'Invalid' => 'Tidak Valid',
+        ];
+
+        return $translations[$status] ?? $status; // Default to original if not found
+    }
+
+    // Accessor to get the translated status
+    public function getTranslatedExitStatusAttribute()
+    {
+        return self::translateExitStatus($this->attendance_exit_status);
     }
 }
