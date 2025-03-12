@@ -1,8 +1,8 @@
 <aside class="main-sidebar sidebar-dark-primary elevation-4">
     <!-- Brand Logo -->
     <a href="index3.html" class="brand-link">
-        <img src="{{ asset('dist/img/logo-eattend-web.png') }}" alt="AdminLTE Logo" class="brand-image img-circle elevation-3"
-            style="opacity: .8">
+        <img src="{{ asset('dist/img/logo-eattend-web.png') }}" alt="AdminLTE Logo"
+            class="brand-image img-circle elevation-3" style="opacity: .8">
         <span class="brand-text font-weight-light">E-Attend</span>
     </a>
 
@@ -67,14 +67,47 @@
                         </a>
                     </li>
                     {{-- @if (Auth::user()->jobTitle->job_title_role != 'Employee') --}}
-                    <li class="nav-item">
-
-                        <a href="{{ route('attendance.list') }}"
-                            class="nav-link  {{ $title == 'List Presensi Pegawai' ? 'active' : '' }}">
+                    <li
+                        class="nav-item has-treeview {{ in_array($title, ['List Presensi Pegawai', 'Kalender Presensi']) ? 'menu-open' : '' }}">
+                        <a href="#"
+                            class="nav-link {{ in_array($title, ['List Presensi Pegawai', 'Kalender Presensi']) ? 'active' : '' }}">
                             <i class="nav-icon ion ion-folder mr-2"></i>
-                            <p>Presensi</p>
+                            <p>
+                                Presensi
+                                <i class="right fas fa-angle-left"></i>
+                            </p>
                         </a>
+                        <ul class="nav nav-treeview">
+                            <!-- Presensi -->
+                            <li class="nav-item">
+                                <a href="{{ route('attendance.list') }}"
+                                    class="nav-link {{ $title == 'List Presensi Pegawai' ? 'active' : '' }}">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>Presensi</p>
+                                </a>
+                            </li>
+
+                            <!-- Kalender Presensi -->
+                            {{-- <li class="nav-item">
+                                <a href="{{ route('attendance.calendar') }}"
+                                    class="nav-link {{ $title == 'Kalender Presensi' ? 'active' : '' }}">
+                                    <i class="far fa-calendar nav-icon"></i>
+                                    <p>Kalender Presensi</p>
+                                </a>
+                            </li> --}}
+
+                            <!-- QR Code Presensi (Admin Only) -->
+                            @if (Auth::user()->jobTitle->job_title_role === 'Admin')
+                                <li class="nav-item">
+                                    <a href="{{ route('qr-code.generator') }}" class="nav-link" target="_blank">
+                                        <i class="fas fa-qrcode nav-icon"></i>
+                                        <p>QR Code Presensi</p>
+                                    </a>
+                                </li>
+                            @endif
+                        </ul>
                     </li>
+
                     <li class="nav-item">
                         <a href="{{ route('leave.list') }}" class="nav-link">
                             <i class="nav-icon ion ion-coffee mr-2"></i>

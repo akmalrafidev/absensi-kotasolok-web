@@ -65,10 +65,17 @@ Route::middleware('auth')->group(function () {
 
     // Presence Management
     Route::prefix('attendance')->group(function () {
-        Route::get('/list', [AttendanceController::class, 'index'])->name('attendance.list');
+        Route::get('/list/index', [AttendanceController::class, 'index'])->name('attendance.list');
         Route::get('/show/{attendanceId}', [UserController::class, 'showEmployee'])->name('attendance.show');
         Route::get('/create', [UserController::class, 'create'])->name('attendance.create');
         Route::get('/edit/{attendanceId}', [AttendanceController::class, 'edit'])->name('attendance.edit');
+        Route::middleware(['auth', 'checkRole:Admin,Secretary,Head of Sub Unit,Head of Unit'])->group(function () {
+            Route::get('/calendar', [AttendanceController::class, 'calendar'])->name('attendance.calendar');
+            Route::get('/events', [AttendanceController::class, 'fetchAttendanceEvents'])->name('attendance.events');
+            Route::get('/list', [AttendanceController::class, 'list'])->name('attendance.list-calendar');
+            Route::post('/update', [AttendanceController::class, 'updateFromCalendar'])->name('attendance.update');
+
+        });
     });
 
     // Employee Management
@@ -89,7 +96,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/create', [UserController::class, 'create'])->name('leave.create');
         Route::put('/leave-approval/{leaveId}', [LeaveController::class, 'leaveSubmissionAcceptance'])->name('leave.approval');
         Route::post('/upload-approval', [LeaveController::class, 'uploadLeaveApproval'])
-    ->name('leave.upload-approval');
+            ->name('leave.upload-approval');
         // Route::get('/edit/{userId}', [UserController::class, 'edit'])->name('leave.edit');
     });
 

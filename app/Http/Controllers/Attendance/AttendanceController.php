@@ -35,20 +35,21 @@ class AttendanceController extends Controller
         $user = $request->user()->load(['jobTitle', 'workUnits']);
         $userRole = $user->jobTitle->job_title_role ?? null;
 
-        // Base query for attendance data
-        $query = Attendance::with(['user', 'user.jobTitle', 'user.workUnits']);
+        // Base query for attendance data, ordered by latest created_at
+        $query = Attendance::with(['user', 'user.jobTitle', 'user.workUnits'])
+            ->orderBy('created_at', 'desc'); // ✅ Sort by latest attendance
 
         if (in_array($userRole, ['Admin', 'Head of Department', 'Secretary', 'Head of Sub Unit'])) {
-            // No restrictions for these roles
+            // ✅ No restrictions for these roles (Fetch all attendance records)
             $attendanceHistory = $query->get();
         } elseif ($userRole === 'Head of Unit') {
-            // Restrict to employees in the same work unit **excluding the Head of Unit themselves**
+            // ✅ Fetch attendance only for employees in the same work unit, excluding the HoU
             $attendanceHistory = $query->whereHas('user', function ($q) use ($user) {
                 $q->where('user_work_unit', $user->user_work_unit)
                     ->where('user_id', '!=', $user->user_id); // Exclude the Head of Unit's own attendance
             })->get();
         } elseif ($userRole === 'Employee') {
-            // Restrict to only the current user's attendance
+            // ✅ Fetch only the current user's attendance
             $attendanceHistory = $query->where('user_id', $user->user_id)->get();
         } else {
             // Redirect unauthorized roles to the unauthorized page
@@ -60,9 +61,6 @@ class AttendanceController extends Controller
             'attendanceHistory' => $attendanceHistory,
         ]);
     }
-
-
-
 
     public function showAttendanceForToday()
     {
@@ -109,31 +107,51 @@ class AttendanceController extends Controller
     public function store(AttendanceRequest $request): JsonResponse
     {
         try {
-
             $user = Auth::user()->user_id;
-            // dd($user);
-
             $qrCodeSession = $request->qr_code_unique_id;
             $currentDateTime = $request->input('attendance_time') ?
                 \Carbon\Carbon::parse($request->input('attendance_time')) : now();
 
-            // Validate QR Code
+            // ✅ Validate QR Code
             if (!$this->qrCodeValidation($qrCodeSession, $currentDateTime)) {
-                return response()->json(['message' => 'Attendance is not valid. Please check the QR code time window.'], 403);
+                return response()->json(['message' => 'Pastikan QR Code valid dan tidak kadaluarsa. Silahkan scan ulang.'], 403);
             }
 
-            // Fetch QR Code ID
+            // ✅ Fetch QR Code ID
             $getQrCodeId = QrCode::where('qr_code_session_unique_code', $qrCodeSession)
                 ->where('qr_code_valid_check', true)
                 ->first();
 
             if (!$getQrCodeId) {
-                return response()->json(['message' => 'QR Code not found or invalid.'], 404);
+                return response()->json(['message' => 'QR Code tidak ditemukan'], 404);
             }
 
-            // Time validation logic
+            // ✅ Device ID Check: Prevent multiple attendance within 45 minutes
+            $deviceId = $request->attendance_encrypted_device_id ?? null;
+
+            if ($deviceId) {
+                $lastAttendance = Attendance::where('attendance_encrypted_device_id', $deviceId)
+                    ->where('attendance_entry_time', '>=', now()->subMinutes(45))
+                    ->latest('attendance_entry_time')
+                    ->first();
+
+                if ($lastAttendance) {
+                    // ✅ Calculate remaining time
+                    $allowedTime = \Carbon\Carbon::parse($lastAttendance->attendance_entry_time)->addMinutes(45);
+                    $remainingSeconds = now()->diffInSeconds($allowedTime);
+
+                    $remainingMinutes = floor($remainingSeconds / 60);
+                    $remainingSeconds %= 60; // Get remaining seconds
+
+                    return response()->json([
+                        'message' => "Presensi gagal! Perangkat ini sudah digunakan dalam 45 menit terakhir. Silakan coba lagi dalam $remainingMinutes menit $remainingSeconds detik.",
+                    ], 403);
+                }
+            }
+
+            // ✅ Time validation logic
             $officeStartTime = \Carbon\Carbon::createFromFormat('H:i', env('OFFICE_START_TIME', '06:30'));
-            $officeEndTime = \Carbon\Carbon::createFromFormat('H:i', env('OFFICE_ON_TIME', '07:30'));
+            $officeEndTime = \Carbon\Carbon::createFromFormat('H:i', env('OFFICE_ON_TIME', '23:59'));
             $entryTime = $currentDateTime;
 
             $entryStatus = 'On Hold'; // Default status
@@ -141,13 +159,12 @@ class AttendanceController extends Controller
                 $entryStatus = 'On Time';
             }
 
-
-            // Create attendance record
+            // ✅ Create attendance record
             $attendance = Attendance::create([
                 'user_id' => $user,
                 'qr_code_id' => $getQrCodeId->qr_code_id,
                 'leave_history_id' => $request->leave_history_id ?? null,
-                'attendance_entry_status' => $entryStatus ?? $request->attendance_entry_status, // Set status dynamically
+                'attendance_entry_status' => $entryStatus ?? $request->attendance_entry_status,
                 'attendance_exit_status' => $request->attendance_exit_status,
                 'attendance_entry_description' => $request->attendance_entry_description ?? null,
                 'attendance_exit_description' => $request->attendance_exit_description ?? null,
@@ -160,12 +177,12 @@ class AttendanceController extends Controller
                 'attendance_exit_long_record' => $request->attendance_exit_long_record ?? null,
                 'attendance_file_evidence' => $request->attendance_file_evidence ?? null,
                 'attendance_approved_by' => $request->attendance_approved_by ?? "Automatically Approved by System",
-                'attendance_encrypted_device_id' => $request->attendance_encrypted_device_id ?? null,
+                'attendance_encrypted_device_id' => $deviceId,
             ]);
 
             return response()->json([
                 'status' => 201,
-                'message' => "Successfully create attendance data!",
+                'message' => "Presensi berhasil!",
                 'data' => $attendance,
             ], 201);
         } catch (Exception $e) {
@@ -174,7 +191,6 @@ class AttendanceController extends Controller
             ], 400);
         }
     }
-
 
     public function checkOut(Request $request): JsonResponse
     {
@@ -447,6 +463,68 @@ class AttendanceController extends Controller
     }
 
     // Custom section
+
+
+    public function calendar()
+    {
+        return view('attendance.calendar', ['title' => 'Kalender Presensi']);
+    }
+
+    public function fetchAttendanceEvents()
+    {
+        $events = Attendance::select('attendance_entry_time', 'attendance_entry_status')
+            ->whereMonth('attendance_entry_time', now()->month)
+            ->get()
+            ->map(function ($attendance) {
+                return [
+                    'title' => __('attendance.status.' . $attendance->attendance_entry_status),
+                    'start' => $attendance->attendance_entry_time,
+                    'backgroundColor' => $attendance->getStatusColor(), // Customize colors
+                    'borderColor' => $attendance->getStatusColor(),
+                ];
+            });
+
+        return response()->json($events);
+    }
+
+    public function list(Request $request)
+    {
+        $user = Auth::user();
+        $date = $request->query('date', now()->toDateString());
+
+        // ✅ Fetch all employees with attendance data
+        $employees = User::with(['jobTitle', 'workUnits', 'attendances' => function ($query) use ($date) {
+            $query->whereDate('attendance_entry_time', $date);
+        }])->get();
+        $title = "Presensi Kalendar";
+
+        return view('attendance.list', compact('employees', 'date', 'title', 'user'));
+    }
+
+    public function updateFromCalendar(Request $request)
+    {
+        $selectedDate = $request->input('selected_date');
+
+        foreach ($request->input('attendance', []) as $userId => $status) {
+            if ($status == "") {
+                continue; // ✅ Ignore updates if the user didn't select a valid status
+            }
+
+            $attendance = Attendance::firstOrNew([
+                'user_id' => $userId,
+                'attendance_entry_time' => $selectedDate,
+            ]);
+
+            $attendance->attendance_entry_status = $status;
+            $attendance->save();
+        }
+
+        return redirect()->route('attendance.calendar')->with('success', 'Presensi berhasil diperbarui!');
+    }
+
+
+
+
 
     public function approveLateAttendance(Request $request, $attendanceId)
     {
