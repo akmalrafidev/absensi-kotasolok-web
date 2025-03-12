@@ -76,6 +76,24 @@
                                             <td>{{ $attendanceData->formatToHour($attendanceData->attendance_entry_time) }}
                                             </td>
                                         </tr>
+
+                                        <tr>
+                                            <th><i class="fas fa-clock"></i>Alasan untuk Jam Masuk (Keterlambatan, Dinas di luar kantor, dll)</th>
+                                            <td>{{ $attendanceData->attendance_entry_description ?? "Tidak ada keterangan" }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <th><i class="fas fa-clock"></i> Jam Keluar</th>
+                                            <td>{{ $attendanceData->formatToHour($attendanceData->attendance_exit_time) }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <th><i class="fas fa-clock"></i>Alasan untuk Jam Keluar (Kepentingan lain, dll)</th>
+                                            <td>{{ $attendanceData->attendance_exit_description ?? "Tidak ada keterangan" }}
+                                            </td>
+                                        </tr>
                                         <tr>
                                             <th><i class="fas fa-check-circle"></i> Status Masuk</th>
                                             <td>

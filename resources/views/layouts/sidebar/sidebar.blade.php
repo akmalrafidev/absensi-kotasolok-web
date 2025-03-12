@@ -88,13 +88,13 @@
                             </li>
 
                             <!-- Kalender Presensi -->
-                            <li class="nav-item">
+                            {{-- <li class="nav-item">
                                 <a href="{{ route('attendance.calendar') }}"
                                     class="nav-link {{ $title == 'Kalender Presensi' ? 'active' : '' }}">
                                     <i class="far fa-calendar nav-icon"></i>
                                     <p>Kalender Presensi</p>
                                 </a>
-                            </li>
+                            </li> --}}
 
                             <!-- QR Code Presensi (Admin Only) -->
                             @if (Auth::user()->jobTitle->job_title_role === 'Admin')

@@ -78,9 +78,9 @@
                                                 <td>
                                                     @if (
                                                         $attendance->attendance_entry_status === 'On Hold' &&
-                                                            Auth::user()->jobTitle->job_title_role == 'Head of Sub Unit' &&
-                                                            Auth::user()->jobTitle->job_title_role == 'Head of Unit' &&
-                                                            Auth::user()->jobTitle->job_title_role == 'Secretary')
+                                                            (Auth::user()->jobTitle->job_title_role == 'Head of Sub Unit' ||
+                                                            Auth::user()->jobTitle->job_title_role == 'Head of Unit' ||
+                                                            Auth::user()->jobTitle->job_title_role == 'Secretary'))
                                                         <a
                                                             href="{{ route('attendance.edit', ['attendanceId' => $attendance->attendance_id]) }}">
                                                             {{ $attendance->attendance_entry_status }} - <i
