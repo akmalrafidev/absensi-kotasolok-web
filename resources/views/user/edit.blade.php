@@ -66,7 +66,7 @@
                                                 <div class="form-group">
                                                     <label for="exampleInputEmail1">Nomor Identitas Pegawai</label>
                                                     <input required type="text" class="form-control" name="user_nip"
-                                                        id="nip" placeholder="Masukkan NIP Pegawai"
+                                                        id="nip" placeholder="Masukkan NIP Pegawai" min="0"
                                                         value="{{ old('user_nip', $user->user_nip) }}">
                                                 </div>
                                             </div>
@@ -119,7 +119,7 @@
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <label for="exampleInputEmail1">Nomor Handphone (08xxxxxxx)</label>
-                                                    <input required type="number" class="form-control"
+                                                    <input required type="number" class="form-control" min="0"
                                                         name="user_phone_number" id="user_phone_number"
                                                         placeholder="08xxxxxx"
                                                         value="{{ old('user_phone_number', $user->user_phone_number) }}">

@@ -24,7 +24,6 @@ class UserController extends Controller
     public function index(Request $request)
     {
         // Get the authenticated user
-        // Get the authenticated user
         $user = $request->user()->load(['jobTitle', 'workUnits']);
         $role = $user->jobTitle ? $user->jobTitle->job_title_role : 'Undefined Role';
 
@@ -366,10 +365,10 @@ class UserController extends Controller
             return $this->renderEmployeeProfile($employee, $workPeriod);
         }
 
-        // ✅ Allow "Head of Department" to view employees in their department
+        // ✅ Allow "Head of Department, secre, and admin" to view employees in their department
         if (
-            $authUser->jobTitle->job_title_role == "Head of Department" &&
-            $authUser->user_work_unit == $employee->user_work_unit
+            ($authUser->jobTitle->job_title_role == "Head of Department" || $authUser->jobTitle->job_title_role == "Admin" || $authUser->jobTitle->job_title_role == "Secretary")
+            // && $authUser->user_work_unit == $employee->user_work_unit
         ) {
             return $this->renderEmployeeProfile($employee, $workPeriod);
         }
@@ -572,12 +571,41 @@ class UserController extends Controller
      */
     public function destroy($userId)
     {
-        $user = User::findOrFail($userId);
+        try {
+            $user = User::findOrFail($userId);
+            $userRole = $user->jobTitle?->job_title_level; // Get user role level
 
-        $user->delete();
+            // Check if the user is the last Admin (Level 1)
+            if ($userRole === 1) {
+                $adminCount = User::whereHas('jobTitle', function ($query) {
+                    $query->where('job_title_level', 1);
+                })->count();
 
-        return response()->json([
-            'message' => 'Employee deleted successfully!',
-        ], 200);
+                if ($adminCount <= 1) {
+                    throw new \Exception("Tidak dapat menghapus Admin terakhir.");
+                }
+            }
+
+            // Check if the user is the last Head of Department (Level 1)
+            if ($userRole === 1) { // Assuming Head of Department is also Level 1
+                $headDeptCount = User::whereHas('jobTitle', function ($query) {
+                    $query->where('job_title_level', 1);
+                })->count();
+
+                if ($headDeptCount <= 1) {
+                    throw new \Exception("Tidak dapat menghapus Kepala Departemen terakhir.");
+                }
+            }
+
+            $user->delete();
+
+            return response()->json([
+                'message' => 'Employee deleted successfully!',
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'error' => $e->getMessage(),
+            ], 400);
+        }
     }
 }

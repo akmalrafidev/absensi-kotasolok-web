@@ -63,7 +63,7 @@
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <label for="exampleInputEmail1">Nomor Identitas Pegawai</label>
-                                                    <input type="text" class="form-control" name="user_nip" value="{{ old('user_nip') }}"
+                                                    <input type="number" class="form-control" min="0" name="user_nip" value="{{ old('user_nip') }}"
                                                         id="nip" placeholder="Masukkan NIP Pegawai">
                                                 </div>
                                             </div>
@@ -113,7 +113,7 @@
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <label for="exampleInputEmail1">Nomor Handphone (08xxxxxxx)</label>
-                                                    <input type="number" class="form-control" name="user_phone_number" value="{{ old('user_phone_number') }}"
+                                                    <input type="number" class="form-control" name="user_phone_number" min="0" value="{{ old('user_phone_number') }}"
                                                         id="user_phone_number" placeholder="08xxxxxx">
                                                 </div>
                                             </div>
@@ -142,8 +142,7 @@
                                                         <option disabled selected>Pilih Unit Kerja</option>
                                                         @foreach ($work_units as $work_unit)
                                                             <option value="{{ $work_unit->work_unit_id }}">
-                                                                {{ $work_unit->work_unit_name }} -
-                                                                {{ $work_unit->work_unit_id }}
+                                                                {{ $work_unit->work_unit_name }}
                                                             </option>
                                                         @endforeach
                                                     </select>
@@ -287,7 +286,7 @@
                     jobTitleSelect.html('<option value="">Select Job Title</option>'); // Reset options
                     response.data.data.forEach(jobTitle => {
                         jobTitleSelect.append(
-                            `<option value="${jobTitle.job_title_id}">${jobTitle.job_title_name} - ${jobTitle.job_title_id}</option>`
+                            `<option value="${jobTitle.job_title_id}">${jobTitle.job_title_name}</option>`
                         );
                     });
 
