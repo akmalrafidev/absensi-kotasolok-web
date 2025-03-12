@@ -54,4 +54,23 @@ class Attendance extends Model
             'Leave' => 'Cuti'
         ];
     }
+
+    // Static method for translating attendance status
+    public static function translateStatus(string $status): string
+    {
+        $translations = [
+            'On Time' => 'Tepat Waktu',
+            'Late' => 'Terlambat',
+            'On Hold' => 'Ditahan',
+            'Invalid' => 'Tidak Valid',
+        ];
+
+        return $translations[$status] ?? $status; // Default to original if not found
+    }
+
+    // Accessor to get the translated status
+    public function getTranslatedStatusAttribute()
+    {
+        return self::translateStatus($this->attendance_entry_status);
+    }
 }

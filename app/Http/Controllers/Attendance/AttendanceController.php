@@ -535,7 +535,7 @@ class AttendanceController extends Controller
 
             // Check if the user has permission to approve
             if (!$this->canApproveAttendance($user, $attendance)) {
-                return redirect()->back()->withErrors(['error' => 'You do not have permission to approve this attendance record.']);
+                return redirect()->back()->withErrors(['error' => 'Anda tidak memiliki izin untuk mengubah data presensi ini.']);
             }
 
             // Validate the input
@@ -549,7 +549,10 @@ class AttendanceController extends Controller
                 'attendance_approved_by' => $user->user_id,
             ]);
 
-            return redirect()->back()->with('success', 'Attendance ' . strtolower($request->attendance_entry_status) . ' successfully.');
+            return redirect()->back()->with(
+                'success',
+                'Data presensi telah diubah menjadi ' . strtolower(Attendance::translateStatus($request->attendance_entry_status)) . '.'
+            );
         } catch (Exception $e) {
             return redirect()->back()->withErrors(['error' => 'Terjadi kesalahan: ' . $e->getMessage()]);
         }
@@ -561,8 +564,6 @@ class AttendanceController extends Controller
         $approverJobLevel = $approver->jobTitle?->job_title_level; // Use null-safe operator
         $attendanceOwner = $attendance->user; // The user whose attendance is being approved
 
-        // dd($approverJobLevel);
-
         if (is_null($approverJobLevel)) {
             return false; // Deny approval if approver has no job title
         }
@@ -572,20 +573,26 @@ class AttendanceController extends Controller
             return true;
         }
 
-        // Secretaries (Level 2) can approve attendance for Heads of Units
+        // Secretaries (Level 2) can approve every role's attendance, including their own
         if ($approverJobLevel === 2) {
-            return $attendanceOwner->jobTitle?->job_title_level === 3; // Level 3 is Head of Unit
+            return true;
         }
 
-        // Heads of Units (Level 3) can approve attendance for employees within their work unit
+        // Heads of Sub Units (Level 3) can approve:
+        // - Head of Unit (Level 3)
+        // - Employees (Level 4)
+        // - But NOT Secretary (Level 2), their own data, or Head of Department (Level 1)
         if ($approverJobLevel === 3) {
-            return $attendanceOwner->jobTitle?->job_title_level === 4 // Level 4 is Employee
-                && $approver->work_unit_id === $attendanceOwner->work_unit_id;
+            return in_array($attendanceOwner->jobTitle?->job_title_level, [3, 4]) // Can approve Level 3 (Head of Unit) & Level 4 (Employee)
+                && $attendanceOwner->jobTitle?->job_title_level !== 2 // Cannot approve Secretary (Level 2)
+                && $approver->id !== $attendanceOwner->id // Cannot approve their own attendance
+                && $attendanceOwner->jobTitle?->job_title_level !== 1; // Cannot approve Head of Department (Level 1)
         }
 
         // Default: No approval rights
         return false;
     }
+
 
 
     public function qrCodeValidation($qrCodeSession, $currentDateTime)

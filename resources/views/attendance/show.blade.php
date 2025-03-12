@@ -78,8 +78,9 @@
                                         </tr>
 
                                         <tr>
-                                            <th><i class="fas fa-clock"></i>Alasan untuk Jam Masuk (Keterlambatan, Dinas di luar kantor, dll)</th>
-                                            <td>{{ $attendanceData->attendance_entry_description ?? "Tidak ada keterangan" }}
+                                            <th><i class="fas fa-clock"></i>Alasan untuk Jam Masuk (Keterlambatan, Dinas di
+                                                luar kantor, dll)</th>
+                                            <td>{{ $attendanceData->attendance_entry_description ?? 'Tidak ada keterangan' }}
                                             </td>
                                         </tr>
 
@@ -90,8 +91,9 @@
                                         </tr>
 
                                         <tr>
-                                            <th><i class="fas fa-clock"></i>Alasan untuk Jam Keluar (Kepentingan lain, dll)</th>
-                                            <td>{{ $attendanceData->attendance_exit_description ?? "Tidak ada keterangan" }}
+                                            <th><i class="fas fa-clock"></i>Alasan untuk Jam Keluar (Kepentingan lain, dll)
+                                            </th>
+                                            <td>{{ $attendanceData->attendance_exit_description ?? 'Tidak ada keterangan' }}
                                             </td>
                                         </tr>
                                         <tr>
@@ -102,11 +104,11 @@
                                                     @if ($attendanceData->attendance_entry_status === 'On Time') badge-success
                                                     @elseif($attendanceData->attendance_entry_status === 'Late') badge-warning
                                                     @else badge-danger @endif mr-2">
-                                                    {{ $attendanceData->attendance_entry_status }}
+                                                    {{ $attendanceData->translated_status }}
                                                 </span>
 
                                                 @if ($attendanceData->attendance_is_work_outside)
-                                                <span class="badge badge-warning">Dinas di Luar Kota</span>
+                                                    <span class="badge badge-warning">Dinas di Luar Kota</span>
                                                 @endif
                                             </td>
                                         </tr>
@@ -131,8 +133,8 @@
                                                 @if ($attendanceData->attendance_logbook_description == null)
                                                     <span class="text-danger">Tidak ada data logbook</span>
                                                 @else
-                                            <td> {{ $attendanceData->attendance_logbook_description }}</td>
-                                            @endif
+                                                    {{ $attendanceData->attendance_logbook_description }}
+                                                @endif
                                             </td>
                                         </tr>
                                     </tbody>
@@ -167,7 +169,8 @@
                                         (Auth::user()->jobTitle->job_title_role == 'Head of Unit' &&
                                             Auth::user()->user_work_unit == $attendanceData->user->user_work_unit))
                                     <hr>
-                                    <form method="POST" id="attendance_acceptance_form" action="{{ route('attendance.approve', $attendanceData->attendance_id) }}">
+                                    <form method="POST" id="attendance_acceptance_form"
+                                        action="{{ route('attendance.approve', $attendanceData->attendance_id) }}">
                                         @csrf
                                         <input type="hidden" name="attendance_id"
                                             value="{{ $attendanceData->attendance_id }}">
@@ -203,8 +206,6 @@
 
 @push('scripts')
     <script>
-
-
         function initMap() {
             // Initialize Maps if lat/long exist
             @if ($attendanceData->attendance_entry_lat_record && $attendanceData->attendance_entry_long_record)
