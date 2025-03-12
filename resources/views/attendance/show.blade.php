@@ -91,7 +91,7 @@
                                                     class="badge
                                                     @if ($attendanceData->attendance_exit_status === 'On Time') badge-success
                                                     @elseif($attendanceData->attendance_exit_status === 'Early Exit') badge-warning
-                                                    @else badge-danger @endif ml-2">
+                                                    @else badge-info @endif ml-2">
                                                     {{ $attendanceData->translated_exit_status }}
                                                 </span>
                                             </td>

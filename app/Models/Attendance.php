@@ -76,8 +76,12 @@ class Attendance extends Model
     }
 
     // Static method for translating attendance status
-    public static function translateExitStatus(string $status): string
+    public static function translateExitStatus(?string $status): string
     {
+        if (empty($status)) {
+            return 'Belum ada data'; // Default fallback for null or empty values
+        }
+
         $translations = [
             'On Time' => 'Tepat Waktu',
             'Early Exit' => 'Pulang Lebih Awal',
@@ -85,8 +89,9 @@ class Attendance extends Model
             'Invalid' => 'Tidak Valid',
         ];
 
-        return $translations[$status] ?? $status; // Default to original if not found
+        return $translations[$status] ?? $status; // Return translated status or original if not found
     }
+
 
     // Accessor to get the translated status
     public function getTranslatedExitStatusAttribute()

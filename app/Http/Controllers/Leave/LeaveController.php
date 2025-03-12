@@ -255,7 +255,7 @@ class LeaveController extends Controller
 
             return response()->json([
                 'status' => 'success',
-                'message' => 'Leave request submitted successfully.',
+                'message' => 'Data cuti berhasil diajukan!',
                 'data' => [
                     'leave_request' => $leaveRequest,
                     'remaining_quota' => $remainingQuota,
@@ -632,6 +632,8 @@ class LeaveController extends Controller
     private function canApprove(User $approver, LeaveHistory $leave): bool
     {
         $approverJobLevel = $approver->jobTitle?->job_title_level; // Use null-safe operator
+        $approverJobRole = $approver->jobTitle?->job_title_role;
+
         $leaveRequester = $leave->user; // The user requesting the leave
         $leaveRequesterJobLevel = $leaveRequester->jobTitle?->job_title_level;
         $leaveRequesterJobRole = $leaveRequester->jobTitle?->job_title_role;
@@ -640,29 +642,34 @@ class LeaveController extends Controller
             return false; // Deny approval if either user has no job title
         }
 
-        // Admins (Level 1) can approve any leave
+        // ✅ Admins (Level 1) can approve any leave
         if ($approverJobLevel === 1) {
             return true;
         }
 
-        // Secretaries (Level 2) can approve leave for Heads of Units
+        // ✅ Secretaries (Level 2) can approve leave for Heads of Units (Level 3)
         if ($approverJobLevel === 2) {
             return $leaveRequesterJobLevel === 3; // Level 3 is Head of Unit
         }
 
-        // Heads of Units (Level 3) can approve leave for employees in their work unit + secretary for kelola kasubag
+        // ✅ Heads of Sub Unit (Level 3) can approve:
+        // - Employees (Level 4) in the same work unit
+        // - Secretaries (Level 2) if "Kelola Kasubag" is enabled
         if ($approverJobLevel === 3) {
-            if ($approverJobLevel == "Secretary") {
-                return $leaveRequesterJobLevel === 4 // Level 4 is Employee
-                    && $leaveRequesterJobLevel === 3
-                    && $approver->work_unit_id === $leaveRequester->work_unit_id;
+            if ($approverJobRole === "Kelola Kasubag") {
+                return in_array($leaveRequesterJobLevel, [2, 4]); // Can approve Secretary (2) & Employee (4)
             } else {
-                return $leaveRequesterJobLevel === 4 // Level 4 is Employee
-                    && $approver->work_unit_id === $leaveRequester->work_unit_id;
+                return $leaveRequesterJobLevel === 4 // Only Employees (4)
+                    && $approver->work_unit_id === $leaveRequester->work_unit_id; // Must be in the same unit
             }
         }
 
-        // Default: No approval rights
+        // ✅ Head of Unit (Level 4) can approve Employees (Level 5) in the same work unit
+        if ($approverJobLevel === 4 && $leaveRequesterJobLevel === 5) {
+            return $approver->work_unit_id === $leaveRequester->work_unit_id;
+        }
+
+        // ❌ Default: No approval rights
         return false;
     }
 }
