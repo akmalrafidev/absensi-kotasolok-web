@@ -655,7 +655,7 @@ class LeaveController extends Controller
 
         // ✅ Secretaries (Level 2) can approve leave for Heads of Units (Level 3)
         if ($approverJobLevel === 2) {
-            return $leaveRequesterJobLevel === 3; // Level 3 is Head of Unit
+            return $leaveRequesterJobLevel === 4 || $leaveRequesterJobLevel === 3; // Level 3 is Head of Unit
         }
 
         // ✅ Heads of Sub Unit (Level 3) can approve:
@@ -663,9 +663,9 @@ class LeaveController extends Controller
         // - Secretaries (Level 2) if "Kelola Kasubag" is enabled
         if ($approverJobLevel === 3) {
             if ($approverJobRole === "Kelola Kasubag") {
-                return in_array($leaveRequesterJobLevel, [2, 4]); // Can approve Secretary (2) & Employee (4)
+                return in_array($leaveRequesterJobLevel, [2, 3, 4]); // Can approve Secretary (2) & Employee (4)
             } else {
-                return $leaveRequesterJobLevel === 4 // Only Employees (4)
+                return $leaveRequesterJobLevel === 5 // Only Employees (4)
                     && $approver->work_unit_id === $leaveRequester->work_unit_id; // Must be in the same unit
             }
         }
