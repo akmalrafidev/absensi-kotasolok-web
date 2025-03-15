@@ -460,19 +460,12 @@ class UserController extends Controller
                 'user_last_name' => 'nullable|string|max:255',
                 'user_email' => 'nullable|email|unique:users,email,' . $userId . ',user_id',
                 'user_phone_number' => 'nullable|string|max:20',
-                'user_job_title' => 'nullable|exists:job_titles,job_title_id',
-                'user_work_unit' => 'nullable|exists:work_units,work_unit_id',
                 'user_work_period' => 'nullable|date',
                 'user_photo_url' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             ]);
 
             // Retrieve related job title and work unit
-            $jobTitle = JobTitle::find($request->user_job_title);
-            $workUnit = WorkUnit::find($request->user_work_unit);
 
-            if (!$jobTitle || !$workUnit) {
-                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Data jabatan pegawai tidak valid']);
-            }
 
             // Handle photo upload
             if ($request->hasFile('user_photo_url')) {
@@ -484,57 +477,7 @@ class UserController extends Controller
                 $photoPath = $user->user_photo_url; // Keep existing photo if none uploaded
             }
 
-            // Check Admin limit
-            if ($jobTitle->job_title_role == "Admin" && User::where('user_job_title', $jobTitle->job_title_id)->exists()) {
-                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!']);
-            }
 
-            // Check HoD limit
-            if ($jobTitle->job_title_role == "Head of Department" && User::where('user_job_title', $jobTitle->job_title_id)->exists()) {
-                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!']);
-            }
-
-            // Ensure only one Head of Sub Unit per department
-            // if (
-            //     $jobTitle->job_title_role == "Head of Sub Unit" &&
-            //     User::where('user_work_unit', $workUnit->work_unit_id)
-            //     ->where('user_job_title', $jobTitle->job_title_id)
-            //     ->exists()
-            // ) {
-            //     return redirect()->back()->withInput()->withErrors(['error' => 'Kepala Sub Bagian hanya bisa satu pegawai!']);
-            // }
-
-            // Check HoD limit
-            if ($jobTitle->job_title_role == "Head of Department" && User::where('user_job_title', $jobTitle->job_title_id)->exists()) {
-                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!']);
-            }
-
-            // Check Secretary limit
-            if ($jobTitle->job_title_role == "Secretary" && User::where('user_job_title', $jobTitle->job_title_id)->exists()) {
-                if ($jobTitle->job_title_role == "Secretary" && User::where('user_job_title', $jobTitle->job_title_id)->exists()) {
-                    return redirect()->back()->withInput()->withErrors(['error' => 'Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!']);
-                }
-            }
-
-            // Ensure only one Head of Unit per work unit
-            if (
-                $jobTitle->job_title_role == "Head of Unit" &&
-                User::where('user_work_unit', $workUnit->work_unit_id)
-                ->where('user_job_title', $jobTitle->job_title_id)
-                ->exists()
-            ) {
-                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Kepala Bidang hanya bisa satu pegawai!']);
-            }
-
-            // Ensure only one Head of Sub Unit per department
-            if (
-                $jobTitle->job_title_role == "Head of Sub Unit" &&
-                User::where('user_work_unit', $workUnit->work_unit_id)
-                ->where('user_job_title', $jobTitle->job_title_id)
-                ->exists()
-            ) {
-                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Kepala Sub Bagian hanya bisa satu pegawai!']);
-            }
 
             // Prepare updated user data
             $updatedData = [
@@ -544,8 +487,6 @@ class UserController extends Controller
                 'user_first_name' => $request->user_first_name ?? $user->user_first_name,
                 'user_last_name' => $request->user_last_name ?? $user->user_last_name,
                 'user_phone_number' => $request->user_phone_number ?? $user->user_phone_number,
-                'user_job_title' => $jobTitle->job_title_id ?? $user->user_job_title,
-                'user_work_unit' => $workUnit->work_unit_id ?? $user->user_work_unit,
                 'user_work_period' => $request->user_work_period ?? $user->user_work_period,
                 'user_photo_url' => $photoPath,
             ];
@@ -606,6 +547,131 @@ class UserController extends Controller
             return response()->json([
                 'error' => $e->getMessage(),
             ], 400);
+        }
+    }
+
+    /**
+     * Show a list of non-active employees (soft deleted users).
+     */
+    public function nonActive()
+    {
+        $title = "Pegawai Non-Aktif";
+        $employees = User::onlyTrashed()->get();
+        return view('user.non_active', compact('employees', 'title'));
+    }
+
+    public function accessControl()
+    {
+        $title = "Hak Akses Pegawai";
+        $employees = User::all(); // Fetch all employees
+        return view('user.access_control', compact('employees', 'title'));
+    }
+
+
+    public function restore($id)
+    {
+        $employee = User::withTrashed()->findOrFail($id);
+        $employee->restore();
+
+        return redirect()->route('employee.non_active')->with('success', 'Pegawai '. $employee->user_first_name . ' ' . $employee->user_last_name .' berhasil dipulihkan.');
+    }
+
+    /**
+     * Show edit access form for a specific employee.
+     */
+    public function editAccess($id)
+    {
+        $title = "Edit Hak Akses";
+        $employee = User::findOrFail($id);
+        $workUnits = WorkUnit::all();
+        $jobTitles = JobTitle::all();
+
+        return view('user.edit_access', compact('employee', 'workUnits', 'jobTitles', 'title'));
+    }
+
+    /**
+     * Update the work unit and job title of an employee.
+     */
+    public function updateAccess(Request $request, $userId)
+    {
+        try {
+            $user = User::findOrFail($userId);
+
+            $messages = [
+                'user_job_title.required' => 'Bagian Pekerjaan wajib diisi.',
+                'user_work_unit.required' => 'Unit Kerja wajib diisi.',
+                'user_job_title.exists' => 'Jabatan yang dipilih tidak valid.',
+                'user_work_unit.exists' => 'Unit kerja yang dipilih tidak valid.',
+            ];
+
+            // Validate input
+            $validated = $request->validate([
+                'job_title_id' => 'required|exists:job_titles,job_title_id',
+                'work_unit_id' => 'required|exists:work_units,work_unit_id',
+            ], $messages);
+
+            // Retrieve related job title and work unit
+            $jobTitle = JobTitle::find($request->job_title_id);
+            $workUnit = WorkUnit::find($request->work_unit_id);
+
+            if (!$jobTitle || !$workUnit) {
+                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Data jabatan atau unit kerja tidak valid']);
+            }
+
+            // Ensure only one Admin, Head of Department, or Secretary exists
+            $restrictedRoles = ["Admin", "Head of Department", "Secretary"];
+            if (in_array($jobTitle->job_title_role, $restrictedRoles)) {
+                $existingUser = User::where('user_job_title', $jobTitle->job_title_id)->first();
+                if ($existingUser && $existingUser->user_id != $user->user_id) {
+                    return redirect()->back()->withInput()->withErrors([
+                        'error' => 'Terjadi kesalahan: Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi oleh satu pegawai!'
+                    ]);
+                }
+            }
+
+            // Ensure only one Head of Unit per work unit
+            if (
+                $jobTitle->job_title_role == "Head of Unit" &&
+                User::where('user_work_unit', $workUnit->work_unit_id)
+                ->where('user_job_title', $jobTitle->job_title_id)
+                ->where('user_id', '!=', $user->user_id)
+                ->exists()
+            ) {
+                return redirect()->back()->withInput()->withErrors([
+                    'error' => 'Terjadi kesalahan: Kepala Bidang hanya bisa satu pegawai per unit kerja!'
+                ]);
+            }
+
+            // Ensure only one Head of Sub Unit per department
+            if (
+                $jobTitle->job_title_role == "Head of Sub Unit" &&
+                User::where('user_work_unit', $workUnit->work_unit_id)
+                ->where('user_job_title', $jobTitle->job_title_id)
+                ->where('user_id', '!=', $user->user_id)
+                ->exists()
+            ) {
+                return redirect()->back()->withInput()->withErrors([
+                    'error' => 'Terjadi kesalahan: Kepala Sub Bagian hanya bisa satu pegawai per unit kerja!'
+                ]);
+            }
+
+            // Prepare updated user data
+            $updatedData = [
+                'user_job_title' => $jobTitle->job_title_id,
+                'user_work_unit' => $workUnit->work_unit_id,
+            ];
+
+            // Update user job title and work unit
+            $user->update($updatedData);
+
+            return redirect()->route('employee.access_control')
+                ->with('success', 'Hak akses pegawai ' . $user->user_first_name . ' ' . $user->user_last_name . ' berhasil diperbarui!');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return redirect()->back()->withInput()->withErrors($e->errors());
+        } catch (Exception $e) {
+            return redirect()->back()->withInput()->withErrors([
+                'error' => 'Terjadi kesalahan: ' . $e->getMessage()
+            ]);
         }
     }
 }

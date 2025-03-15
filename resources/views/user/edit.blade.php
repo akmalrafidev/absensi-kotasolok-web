@@ -66,7 +66,7 @@
                                                 <div class="form-group">
                                                     <label for="exampleInputEmail1">Nomor Identitas Pegawai</label>
                                                     <input required type="text" class="form-control" name="user_nip"
-                                                        id="nip" placeholder="Masukkan NIP Pegawai" min="0"
+                                                        id="nip" placeholder="Masukkan NIP Pegawai"
                                                         value="{{ old('user_nip', $user->user_nip) }}">
                                                 </div>
                                             </div>
@@ -119,7 +119,7 @@
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <label for="exampleInputEmail1">Nomor Handphone (08xxxxxxx)</label>
-                                                    <input required type="number" class="form-control" min="0"
+                                                    <input required type="text" class="form-control"
                                                         name="user_phone_number" id="user_phone_number"
                                                         placeholder="08xxxxxx"
                                                         value="{{ old('user_phone_number', $user->user_phone_number) }}">
@@ -144,42 +144,6 @@
                                         </div>
 
                                         <hr>
-
-                                        <div class="row">
-                                            <div class="col-sm-6">
-
-                                                <div class="form-group">
-                                                    <label for="kedinasan">Unit Kerja</label>
-                                                    <select class="custom-select rounded-0" name="user_work_unit"
-                                                        id="user_work_unit" id="kedinasan">
-                                                        <option disabled selected>Pilih Unit Kerja</option>
-                                                        @foreach ($work_units as $work_unit)
-                                                            <option value="{{ $work_unit->work_unit_id }}"
-                                                                {{ $work_unit->work_unit_id == $user->user_work_unit ? 'selected' : '' }}>
-                                                                {{ $work_unit->work_unit_name }}
-                                                            </option>
-                                                        @endforeach
-                                                    </select>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6">
-
-
-                                                <div class="form-group">
-                                                    <label>Bagian Pekerjaan</label>
-                                                    <select class="custom-select rounded-0" name="user_job_title"
-                                                        id="user_job_title" required>
-                                                        <option disabled>Select a Job Title</option>
-                                                        @foreach ($job_titles as $job_title)
-                                                            <option value="{{ $job_title->job_title_id }}"
-                                                                {{ $job_title->job_title_id == $user->user_job_title ? 'selected' : '' }}>
-                                                                {{ $job_title->job_title_name }}
-                                                            </option>
-                                                        @endforeach
-                                                    </select>
-                                                </div>
-                                            </div>
-                                        </div>
 
                                         <div class="row">
                                             <div class="col-sm-6">
@@ -230,6 +194,36 @@
     <!-- Tempusdominus Bootstrap 4 -->
     <script src="{{ asset('plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js') }}"></script>
     <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            function enforceNumericInput(input) {
+                input.addEventListener("input", function() {
+                    this.value = this.value.replace(/[^0-9]/g, ''); // Remove non-numeric characters
+                });
+
+                input.addEventListener("keydown", function(event) {
+                    // Allow: backspace, delete, tab, and arrow keys
+                    if ([8, 9, 37, 39, 46].includes(event.keyCode)) {
+                        return;
+                    }
+
+                    // Prevent negative numbers (block "-")
+                    if (event.key === "-") {
+                        event.preventDefault();
+                    }
+
+                    // Prevent entering non-numeric values
+                    if (event.key < "0" || event.key > "9") {
+                        event.preventDefault();
+                    }
+                });
+            }
+
+            // Apply to both NIP and Phone Number fields
+            enforceNumericInput(document.getElementById("nip"));
+            enforceNumericInput(document.getElementById("user_phone_number"));
+        });
+
+
         $(function() {
             // Get today's date in the required format
             const today = new Date();

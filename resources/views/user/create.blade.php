@@ -63,8 +63,9 @@
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <label for="exampleInputEmail1">Nomor Identitas Pegawai</label>
-                                                    <input type="number" class="form-control" min="0" name="user_nip" value="{{ old('user_nip') }}"
-                                                        id="nip" placeholder="Masukkan NIP Pegawai">
+                                                    <input type="text" class="form-control" name="user_nip"
+                                                        value="{{ old('user_nip') }}" id="nip"
+                                                        placeholder="Masukkan NIP Pegawai">
                                                 </div>
                                             </div>
                                         </div>
@@ -75,14 +76,16 @@
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <label for="exampleInputEmail1">Nama Depan Pegawai</label>
-                                                    <input type="text" class="form-control" name="user_first_name" value="{{ old('user_first_name') }}"
+                                                    <input type="text" class="form-control" name="user_first_name"
+                                                        value="{{ old('user_first_name') }}"
                                                         placeholder="Nama Depan Pegawai">
                                                 </div>
                                             </div>
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <label for="exampleInputEmail1">Nama Tengah dan Terakhir Pegawai</label>
-                                                    <input type="text" class="form-control" name="user_last_name" value="{{ old('user_last_name') }}"
+                                                    <input type="text" class="form-control" name="user_last_name"
+                                                        value="{{ old('user_last_name') }}"
                                                         placeholder="Nama Tengah dan Terakhir Pegawai">
                                                 </div>
                                             </div>
@@ -93,8 +96,8 @@
 
                                                 <div class="form-group">
                                                     <label for="exampleInputEmail1">Email Pegawai</label>
-                                                    <input type="email" name="user_email" value="{{ old('user_email') }}" class="form-control"
-                                                        autocomplete="off" id="user_email"
+                                                    <input type="email" name="user_email" value="{{ old('user_email') }}"
+                                                        class="form-control" autocomplete="off" id="user_email"
                                                         placeholder="emailpegawai@gmail.com ...">
                                                 </div>
                                             </div>
@@ -102,7 +105,8 @@
 
                                                 <div class="form-group">
                                                     <label for="password">Password</label>
-                                                    <input type="password" name="user_password" value="{{ old('user_password') }}" class="form-control"
+                                                    <input type="password" name="user_password"
+                                                        value="{{ old('user_password') }}" class="form-control"
                                                         autocomplete="off" id="user_password" placeholder=".......">
                                                 </div>
                                             </div>
@@ -113,8 +117,9 @@
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <label for="exampleInputEmail1">Nomor Handphone (08xxxxxxx)</label>
-                                                    <input type="number" class="form-control" name="user_phone_number" min="0" value="{{ old('user_phone_number') }}"
-                                                        id="user_phone_number" placeholder="08xxxxxx">
+                                                    <input type="text" class="form-control" name="user_phone_number"
+                                                        value="{{ old('user_phone_number') }}" id="user_phone_number"
+                                                        placeholder="08xxxxxx">
                                                 </div>
                                             </div>
                                             <div class="col-sm-6">
@@ -125,7 +130,8 @@
                                                             <label class="custom-file-label" for="exampleInputFile">Pilih
                                                                 file...</label>
                                                     </div> --}}
-                                                    <input type="file" name="user_photo_url" value="{{ old('user_photo_url') }}" id="">
+                                                    <input type="file" name="user_photo_url"
+                                                        value="{{ old('user_photo_url') }}" id="">
                                                 </div>
                                             </div>
                                         </div>
@@ -169,7 +175,8 @@
                                                     <label>Masa Aktif Kerja</label>
                                                     <div class="input-group date" id="user_work_period"
                                                         data-target-input="nearest">
-                                                        <input type="text" name="user_work_period" value="{{ old('user_work_period') }}"
+                                                        <input type="text" name="user_work_period"
+                                                            value="{{ old('user_work_period') }}"
                                                             class="form-control datetimepicker-input"
                                                             data-target="#user_work_period" />
                                                         <div class="input-group-append" data-target="#user_work_period"
@@ -246,6 +253,34 @@
             });
         });
 
+        document.addEventListener("DOMContentLoaded", function() {
+            function enforceNumericInput(input) {
+                input.addEventListener("input", function() {
+                    this.value = this.value.replace(/[^0-9]/g, ''); // Remove non-numeric characters
+                });
+
+                input.addEventListener("keydown", function(event) {
+                    // Allow: backspace, delete, tab, and arrow keys
+                    if ([8, 9, 37, 39, 46].includes(event.keyCode)) {
+                        return;
+                    }
+
+                    // Prevent negative numbers (block "-")
+                    if (event.key === "-") {
+                        event.preventDefault();
+                    }
+
+                    // Prevent entering non-numeric values
+                    if (event.key < "0" || event.key > "9") {
+                        event.preventDefault();
+                    }
+                });
+            }
+
+            // Apply to both NIP and Phone Number fields
+            enforceNumericInput(document.getElementById("nip"));
+            enforceNumericInput(document.getElementById("user_phone_number"));
+        });
 
 
         $(document).ready(function() {
