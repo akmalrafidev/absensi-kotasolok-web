@@ -74,7 +74,6 @@ Route::middleware('auth')->group(function () {
             Route::get('/events', [AttendanceController::class, 'fetchAttendanceEvents'])->name('attendance.events');
             Route::get('/list', [AttendanceController::class, 'list'])->name('attendance.list-calendar');
             Route::post('/update', [AttendanceController::class, 'updateFromCalendar'])->name('attendance.update');
-
         });
     });
 
@@ -88,7 +87,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/edit/{userId}', [UserController::class, 'edit'])->middleware('auth', 'checkRole:Admin,Head of Department,Secretary,Head of Sub Unit')->name('employee.edit');
         Route::put('/update/{userId}', [UserController::class, 'update'])->middleware('auth', 'checkRole:Admin,Head of Department,Secretary,Head of Sub Unit')->name('employee.update');
         Route::delete('/delete/{userId}', [UserController::class, 'destroy'])->name('api.delete.user');
-
+        Route::get('/inactive', [UserController::class, 'nonActive'])->middleware('auth', 'checkRole:Admin,Head of Department,Secretary')->name('employee.non_active');
+        Route::get('/access-control', [UserController::class, 'accessControl'])->middleware('auth', 'checkRole:Admin,Head of Department,Secretary')->name('employee.access_control');
+        Route::patch('/restore/{id}', [UserController::class, 'restore'])->middleware('auth', 'checkRole:Admin,Head of Department,Secretary')->name('employee.restore');
+        Route::get('/access-control/{id}/edit', [UserController::class, 'editAccess'])->middleware('auth', 'checkRole:Admin,Head of Department,Secretary')->name('employee.edit_access');
+        Route::patch('/access-control/{id}/update', [UserController::class, 'updateAccess'])->middleware('auth', 'checkRole:Admin,Head of Department,Secretary')->name('employee.update_access');
     });
 
     // Presence Management

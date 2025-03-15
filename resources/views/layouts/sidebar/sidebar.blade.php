@@ -52,20 +52,41 @@
                 </li>
 
                 <div id="" style="">
-                    <li class="nav-item">
-                        <a href="{{ route('employee.list') }}"
-                            class="nav-link  {{ $title == 'List Pegawai' ? 'active' : '' }}">
+                    <li
+                        class="nav-item has-treeview {{ in_array($title, ['List Pegawai', 'Pegawai Non-aktif', 'Hak Akses']) ? 'menu-open' : '' }}">
+                        <a href="#"
+                            class="nav-link {{ in_array($title, ['List Pegawai', 'Pegawai Non-aktif', 'Hak Akses']) ? 'active' : '' }}">
                             <i class="nav-icon ion ion-person-stalker mr-2"></i>
                             <p>
-                                @if (Auth::user()->jobTitle->job_title_role === 'Employee')
-                                    Profil
-                                @else
-                                    Pegawai
-                                @endif
-
+                                Pegawai
+                                <i class="right fas fa-angle-left"></i>
                             </p>
                         </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a href="{{ route('employee.list') }}"
+                                    class="nav-link {{ $title == 'List Pegawai' ? 'active' : '' }}">
+                                    <i class="fas fa-users nav-icon"></i>
+                                    <p>Daftar Pegawai</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ route('employee.non_active') }}"
+                                    class="nav-link {{ $title == 'Pegawai Non-aktif' ? 'active' : '' }}">
+                                    <i class="fas fa-user-slash nav-icon"></i>
+                                    <p>Pegawai Non-aktif</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="{{ route('employee.access_control') }}"
+                                    class="nav-link {{ $title == 'Hak Akses' ? 'active' : '' }}">
+                                    <i class="fas fa-user-cog nav-icon"></i>
+                                    <p>Hak Akses</p>
+                                </a>
+                            </li>
+                        </ul>
                     </li>
+
                     {{-- @if (Auth::user()->jobTitle->job_title_role != 'Employee') --}}
                     <li
                         class="nav-item has-treeview {{ in_array($title, ['List Presensi Pegawai', 'Kalender Presensi']) ? 'menu-open' : '' }}">

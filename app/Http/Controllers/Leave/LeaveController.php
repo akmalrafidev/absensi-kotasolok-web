@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Leave;
 
 use App\Http\Controllers\Controller;
+use App\Mail\LeaveStatusNotification;
 use App\Models\Attendance;
 use App\Models\LeaveHistory;
 use App\Models\User;
@@ -13,6 +14,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
@@ -511,11 +513,15 @@ class LeaveController extends Controller
 
         // **Update the leave status**
         if ($user->jobTitle->job_title_role == "Head of Department") {
+            // dd($leave->user->email);
             $leave->update([
                 'leave_history_head_of_department_approval' => $request->leave_history_status,
                 'leave_history_head_of_department_approval_reason' => $request->leave_history_approval_reason,
             ]);
             $this->populateAttendanceWithLeave($leave);
+
+            // **SEND EMAIL NOTIFICATION TO EMPLOYEE**
+            Mail::to($leave->user->email)->send(new LeaveStatusNotification($leave));
         } else {
             if ($request->leave_history_status == "Rejected") {
                 $leave->update([
