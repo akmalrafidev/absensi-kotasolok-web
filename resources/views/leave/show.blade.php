@@ -58,125 +58,130 @@
                                         </div>
                                     @endif
                                 </div>
-                                <table class="table table-bordered">
-                                    <tbody>
-                                        <tr>
-                                            <th><i class="fas fa-id-badge"></i> Nomor Identitas Pegawai</th>
-                                            <td>{{ $leaveData->user->user_nip }}</td>
-
-                                            <th><i class="fas fa-user"></i> Nama Lengkap</th>
-                                            <td>{{ $leaveData->user->user_first_name }}
-                                                {{ $leaveData->user->user_last_name }}</td>
-                                        </tr>
-                                        <tr>
-                                            <th><i class="fas fa-calendar-alt"></i> Tanggal Mulai</th>
-                                            <td>{{ $leaveData->leave_history_from }}</td>
-
-                                            <th><i class="fas fa-calendar-check"></i> Tanggal Akhir</th>
-                                            <td>{{ $leaveData->leave_history_to }}</td>
-                                        </tr>
-                                        <tr>
-                                            <th><i class="fas fa-list"></i> Jenis Cuti</th>
-                                            <td>Cuti {{ $leaveData->getTranslatedLeaveTypeAttribute() }}</td>
-
-                                            <th><i class="fas fa-map-marker-alt"></i> Alamat selama Cuti</th>
-                                            <td>{{ $leaveData->leave_history_address }}</td>
-                                        </tr>
-                                        <tr>
-                                            <th><i class="fas fa-file-alt"></i> Deskripsi Pengajuan Cuti</th>
-                                            <td colspan="3">{{ $leaveData->leave_history_description }}</td>
-                                        </tr>
-                                        <tr>
-                                            <th><i class="fas fa-phone"></i> Nomor yang Bisa Dihubungi</th>
-                                            <td>{{ $leaveData->leave_history_phone }}</td>
-
-                                            <th><i class="fas fa-user-check"></i> Cuti Diproses oleh</th>
-                                            <td>
-                                                {{ $leaveData->approvedBy ? $leaveData->approvedBy->user_first_name . ' ' . $leaveData->approvedBy->user_last_name : 'Tidak ada data' }}
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <th><i class="fas fa-info-circle"></i> Status Pengajuan Cuti</th>
-                                            <td>
-                                                <span
-                                                    class="badge
-                                                    @if ($leaveData->leave_history_status === 'In Review') badge-info
-                                                    @elseif($leaveData->leave_history_status === 'Approved') badge-success
-                                                    @elseif($leaveData->leave_history_status === 'Rejected') badge-danger
-                                                    @else badge-secondary @endif">
-                                                    {{ $leaveData->getTranslatedLeaveStatusAttribute() }}
-                                                </span>
-                                            </td>
-
-                                            <th><i class="fas fa-comment"></i> Alasan Penerimaan/Penolakan</th>
-                                            <td>{{ $leaveData->leave_history_approval_reason ?? 'Belum ada data' }}</td>
-                                        </tr>
-                                        <tr>
-                                            <th><i class="fas fa-user-tie"></i> Status dari Kepala Dinas</th>
-                                            <td>
-                                                <span
-                                                    class="badge
-                                                    @if ($leaveData->leave_history_head_of_department_approval === 'In Review') badge-info
-                                                    @elseif($leaveData->leave_history_head_of_department_approval === 'Approved') badge-success
-                                                    @elseif($leaveData->leave_history_head_of_department_approval === 'Rejected') badge-danger
-                                                    @else badge-secondary @endif">
-                                                    {{ $leaveData->getTranslatedLeaveHeadOfDepartmentStatusAttribute() }}
-                                                </span>
-                                            </td>
-
-                                            <th><i class="fas fa-comment-dots"></i> Alasan Kepala Dinas</th>
-                                            <td>{{ $leaveData->leave_history_head_of_department_approval_reason ?? 'Belum ada data' }}
-                                            </td>
-                                        </tr>
-                                        @if (
-                                            $leaveData->leave_history_status == 'Approved' &&
-                                                $leaveData->leave_history_head_of_department_approval == 'Approved' &&
-                                                Auth::user()->user_id == $leaveData->user_id)
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-hover">
+                                        <tbody>
                                             <tr>
-                                                <th><i class="fas fa-print"></i> Form Persetujuan Cuti</th>
-                                                <td colspan="3">
-                                                    <a href="{{ route('leave.show-form', ['leaveId' => $leaveData->leave_history_id]) }}"
-                                                        target="_blank" class="btn btn-outline-primary">
-                                                        <i class="fa fa-book"></i> Cetak Form
-                                                    </a>
+                                                <th><i class="fas fa-id-badge"></i> Nomor Identitas Pegawai</th>
+                                                <td>{{ $leaveData->user->user_nip }}</td>
+
+                                                <th><i class="fas fa-user"></i> Nama Lengkap</th>
+                                                <td>{{ $leaveData->user->user_first_name }}
+                                                    {{ $leaveData->user->user_last_name }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th><i class="fas fa-calendar-alt"></i> Tanggal Mulai</th>
+                                                <td>{{ $leaveData->leave_history_from }}</td>
+
+                                                <th><i class="fas fa-calendar-check"></i> Tanggal Akhir</th>
+                                                <td>{{ $leaveData->leave_history_to }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th><i class="fas fa-list"></i> Jenis Cuti</th>
+                                                <td>Cuti {{ $leaveData->getTranslatedLeaveTypeAttribute() }}</td>
+
+                                                <th><i class="fas fa-map-marker-alt"></i> Alamat selama Cuti</th>
+                                                <td>{{ $leaveData->leave_history_address }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th><i class="fas fa-file-alt"></i> Deskripsi Pengajuan Cuti</th>
+                                                <td colspan="3">{{ $leaveData->leave_history_description }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th><i class="fas fa-phone"></i> Nomor yang Bisa Dihubungi</th>
+                                                <td>{{ $leaveData->leave_history_phone }}</td>
+
+                                                <th><i class="fas fa-user-check"></i> Cuti Diproses oleh</th>
+                                                <td>
+                                                    {{ $leaveData->approvedBy ? $leaveData->approvedBy->user_first_name . ' ' . $leaveData->approvedBy->user_last_name : 'Tidak ada data' }}
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <th><i class="fas fa-print"></i> Upload Persetujuan Cuti yang Ditandatangani
-                                                    Kepala Dinas (pdf, jpeg)</th>
-                                                <td colspan="3">
-                                                    <form action="{{ route('leave.upload-approval') }}" method="POST"
-                                                        enctype="multipart/form-data">
-                                                        @csrf
-                                                        <input type="hidden" name="leave_history_id"
-                                                            value="{{ $leaveData->leave_history_id }}">
-                                                        <input type="file" name="leave_history_approval_file"
-                                                            accept=".pdf,.png,.jpeg,.jpg" required>
-                                                        <button type="submit" class="btn btn-outline-primary mt-2">
-                                                            <i class="fa fa-upload"></i> Upload
-                                                        </button>
-                                                    </form>
+                                                <th><i class="fas fa-info-circle"></i> Status Pengajuan Cuti</th>
+                                                <td>
+                                                    <span
+                                                        class="badge
+                                                        @if ($leaveData->leave_history_status === 'In Review') badge-info
+                                                        @elseif($leaveData->leave_history_status === 'Approved') badge-success
+                                                        @elseif($leaveData->leave_history_status === 'Rejected') badge-danger
+                                                        @else badge-secondary @endif">
+                                                        {{ $leaveData->getTranslatedLeaveStatusAttribute() }}
+                                                    </span>
+                                                </td>
+
+                                                <th><i class="fas fa-comment"></i> Alasan Penerimaan/Penolakan</th>
+                                                <td>{{ $leaveData->leave_history_approval_reason ?? 'Belum ada data' }}
                                                 </td>
                                             </tr>
-                                        @endif
+                                            <tr>
+                                                <th><i class="fas fa-user-tie"></i> Status dari Kepala Dinas</th>
+                                                <td>
+                                                    <span
+                                                        class="badge
+                                                        @if ($leaveData->leave_history_head_of_department_approval === 'In Review') badge-info
+                                                        @elseif($leaveData->leave_history_head_of_department_approval === 'Approved') badge-success
+                                                        @elseif($leaveData->leave_history_head_of_department_approval === 'Rejected') badge-danger
+                                                        @else badge-secondary @endif">
+                                                        {{ $leaveData->getTranslatedLeaveHeadOfDepartmentStatusAttribute() }}
+                                                    </span>
+                                                </td>
+
+                                                <th><i class="fas fa-comment-dots"></i> Alasan Kepala Dinas</th>
+                                                <td>{{ $leaveData->leave_history_head_of_department_approval_reason ?? 'Belum ada data' }}
+                                                </td>
+                                            </tr>
+                                            @if (
+                                                $leaveData->leave_history_status == 'Approved' &&
+                                                    $leaveData->leave_history_head_of_department_approval == 'Approved' &&
+                                                    Auth::user()->user_id == $leaveData->user_id)
+                                                <tr>
+                                                    <th><i class="fas fa-print"></i> Form Persetujuan Cuti</th>
+                                                    <td colspan="3">
+                                                        <a href="{{ route('leave.show-form', ['leaveId' => $leaveData->leave_history_id]) }}"
+                                                            target="_blank" class="btn btn-outline-primary">
+                                                            <i class="fa fa-book"></i> Cetak Form
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <th><i class="fas fa-print"></i> Upload Persetujuan Cuti yang
+                                                        Ditandatangani
+                                                        Kepala Dinas (pdf, jpeg)</th>
+                                                    <td colspan="3">
+                                                        <form action="{{ route('leave.upload-approval') }}" method="POST"
+                                                            enctype="multipart/form-data">
+                                                            @csrf
+                                                            <input type="hidden" name="leave_history_id"
+                                                                value="{{ $leaveData->leave_history_id }}">
+                                                            <input type="file" name="leave_history_approval_file"
+                                                                accept=".pdf,.png,.jpeg,.jpg" required>
+                                                            <button type="submit" class="btn btn-outline-primary mt-2">
+                                                                <i class="fa fa-upload"></i> Upload
+                                                            </button>
+                                                        </form>
+                                                    </td>
+                                                </tr>
+                                            @endif
 
 
-                                        <tr>
-                                            <th><i class="fas fa-file"></i> File Persetujuan Cuti yang Ditandatangani Kepala
-                                                Dinas</th>
-                                            <td colspan="3">
-                                                @if ($leaveData->leave_history_approval_file)
-                                                    <a href="{{ asset('storage/' . $leaveData->leave_history_approval_file) }}"
-                                                        target="_blank" class="btn btn-outline-success">
-                                                        <i class="fa fa-file"></i> Lihat File
-                                                    </a>
-                                                @else
-                                                    <span class="text-muted">Belum ada file diunggah</span>
-                                                @endif
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                                            <tr>
+                                                <th><i class="fas fa-file"></i> File Persetujuan Cuti yang Ditandatangani
+                                                    Kepala
+                                                    Dinas</th>
+                                                <td colspan="3">
+                                                    @if ($leaveData->leave_history_approval_file)
+                                                        <a href="{{ asset('storage/' . $leaveData->leave_history_approval_file) }}"
+                                                            target="_blank" class="btn btn-outline-success">
+                                                            <i class="fa fa-file"></i> Lihat File
+                                                        </a>
+                                                    @else
+                                                        <span class="text-muted">Belum ada file diunggah</span>
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
 
