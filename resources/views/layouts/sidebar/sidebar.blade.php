@@ -70,20 +70,25 @@
                                     <p>Daftar Pegawai</p>
                                 </a>
                             </li>
-                            <li class="nav-item">
-                                <a href="{{ route('employee.non_active') }}"
-                                    class="nav-link {{ $title == 'Pegawai Non-aktif' ? 'active' : '' }}">
-                                    <i class="fas fa-user-slash nav-icon"></i>
-                                    <p>Pegawai Non-aktif</p>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="{{ route('employee.access_control') }}"
-                                    class="nav-link {{ $title == 'Hak Akses' ? 'active' : '' }}">
-                                    <i class="fas fa-user-cog nav-icon"></i>
-                                    <p>Hak Akses</p>
-                                </a>
-                            </li>
+                            @if (Auth::user()->jobTitle->job_title_role === 'Admin' ||
+                                    Auth::user()->jobTitle->job_title_role === 'Secretary' ||
+                                    Auth::user()->jobTitle->job_title_role === 'Head of Department')
+                                <li class="nav-item">
+                                    <a href="{{ route('employee.non_active') }}"
+                                        class="nav-link {{ $title == 'Pegawai Non-aktif' ? 'active' : '' }}">
+                                        <i class="fas fa-user-slash nav-icon"></i>
+                                        <p>Pegawai Non-aktif</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{{ route('employee.access_control') }}"
+                                        class="nav-link {{ $title == 'Hak Akses' ? 'active' : '' }}">
+                                        <i class="fas fa-user-cog nav-icon"></i>
+                                        <p>Hak Akses</p>
+                                    </a>
+                                </li>
+                            @else
+                            @endif
                         </ul>
                     </li>
 
@@ -129,14 +134,39 @@
                         </ul>
                     </li>
 
-                    <li class="nav-item">
-                        <a href="{{ route('leave.list') }}" class="nav-link">
+                    <li
+                        class="nav-item has-treeview {{ in_array($title, ['Daftar Cuti', 'Atur Kuota Cuti']) ? 'menu-open' : '' }}">
+                        <a href="#"
+                            class="nav-link {{ in_array($title, ['Daftar Cuti', 'Atur Kuota Cuti']) ? 'active' : '' }}">
                             <i class="nav-icon ion ion-coffee mr-2"></i>
                             <p>
                                 Cuti
+                                <i class="right fas fa-angle-left"></i>
                             </p>
                         </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a href="{{ route('leave.list') }}"
+                                    class="nav-link {{ $title === 'Daftar Cuti' ? 'active' : '' }}">
+                                    <i class="fas fa-list nav-icon"></i>
+                                    <p>Daftar Cuti</p>
+                                </a>
+                            </li>
+
+                            @if (in_array(Auth::user()->jobTitle->job_title_role, ['Admin', 'Head of Department', 'Secretary']))
+                                <!-- Only Admin (1), Head of Department (1), and Secretary (2) can access -->
+                                <li class="nav-item">
+                                    <a href="{{ route('leave.quota.settings') }}"
+                                        class="nav-link {{ $title === 'Atur Kuota Cuti' ? 'active' : '' }}">
+                                        <i class="fas fa-cogs nav-icon"></i>
+                                        <p>Atur Kuota Cuti</p>
+                                    </a>
+                                </li>
+                            @endif
+                        </ul>
                     </li>
+
+
                     {{-- @endif --}}
                 </div>
 

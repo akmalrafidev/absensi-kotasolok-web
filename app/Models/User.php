@@ -112,14 +112,23 @@ class User extends Authenticatable
         // Calculate the difference
         $years = $startDate->diffInYears($now);
         $months = $startDate->diffInMonths($now) % 12;
+        $days = $startDate->diffInDays($now) % 30; // Approximate remaining days
 
-        // Format the result
+        // Format the result dynamically
+        $result = [];
         if ($years > 0) {
-            return $years . ' Tahun ' . ($months > 0 ? $months . ' Bulan' : '');
+            $result[] = "$years Tahun";
+        }
+        if ($months > 0) {
+            $result[] = "$months Bulan";
+        }
+        if ($days > 0) {
+            $result[] = "$days Hari";
         }
 
-        return $months . ' Bulan';
+        return !empty($result) ? implode(' ', $result) : '0 Hari';
     }
+
 
     public function getAuthIdentifierName()
     {

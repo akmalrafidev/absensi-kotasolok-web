@@ -53,11 +53,11 @@
 
         <p>Silakan cetak formulir pengajuan tersebut untuk ditandatangani.</p>
 
-        <p><a href="https://eattend-thesis.site/leave/show/{{ $leave->leave_history_id }}" class="btn">Lihat Detail Pengajuan</a></p>
+        <p><a href="https://eattend-thesis.site/leave/show/{{ $leave->leave_history_id }}" class="btn btn-success">Lihat Detail Pengajuan</a></p>
 
         <p>Terima kasih.</p>
 
-        <p>Salam,<br><strong>{{ config('app.name') }}</strong></p>
+        <p>E-Attend - Presensi Online Pegawai</strong></p>
     </div>
 </body>
 </html>
