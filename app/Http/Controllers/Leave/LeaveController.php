@@ -126,7 +126,7 @@ class LeaveController extends Controller
         // dd($totalQuotaRemaining);
 
         return view('leave.index', [
-            'title' => "List Cuti Pegawai",
+            'title' => "Daftar Cuti",
             'leaveHistories' => $leaveHistories,
             'quotaN2' => $quotaN2,
             'usedN2' => $usedN2,
@@ -677,5 +677,46 @@ class LeaveController extends Controller
 
         // ❌ Default: No approval rights
         return false;
+    }
+
+    public function quotaSettings()
+    {
+        $users = User::select('user_id', 'user_first_name', 'user_last_name', 'user_nip', 'user_n0_leave_quota', 'user_n1_leave_quota', 'user_n2_leave_quota')
+            ->get();
+        $title = "Atur Kuota Cuti";
+
+        return view('leave.quota_settings', compact('users', 'title'));
+    }
+
+    public function editQuota($userId)
+    {
+        $user = User::findOrFail($userId);
+        $title = "Ubah Kuota Cuti";
+
+        return view('leave.edit_quota', compact('user', 'title'));
+    }
+
+    public function updateQuota(Request $request, $userId)
+    {
+        $request->validate([
+            'user_n0_leave_quota' => 'required|integer|min:0|max:24',
+            'user_n1_leave_quota' => 'required|integer|min:0|max:24',
+            'user_n2_leave_quota' => 'required|integer|min:0|max:24',
+        ]);
+
+        $totalLeave = $request->user_n0_leave_quota + $request->user_n1_leave_quota + $request->user_n2_leave_quota;
+
+        if ($totalLeave > 24) {
+            return back()->withErrors(['error' => 'Total kuota cuti tidak boleh melebihi 24 hari!']);
+        }
+
+        $user = User::findOrFail($userId);
+        $user->update([
+            'user_n0_leave_quota' => $request->user_n0_leave_quota,
+            'user_n1_leave_quota' => $request->user_n1_leave_quota,
+            'user_n2_leave_quota' => $request->user_n2_leave_quota,
+        ]);
+
+        return redirect()->route('leave.quota.settings')->with('success', 'Kuota cuti berhasil diperbarui.');
     }
 }

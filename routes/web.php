@@ -104,6 +104,12 @@ Route::middleware('auth')->group(function () {
         Route::post('/upload-approval', [LeaveController::class, 'uploadLeaveApproval'])
             ->name('leave.upload-approval');
         // Route::get('/edit/{userId}', [UserController::class, 'edit'])->name('leave.edit');
+
+        Route::middleware(['checkRole:Admin,Head of Department,Secretary'])->group(function () {
+            Route::get('/quota', [LeaveController::class, 'quotaSettings'])->name('leave.quota.settings');
+            Route::get('/quota/{userId}/edit', [LeaveController::class, 'editQuota'])->name('leave.quota.edit');
+            Route::put('/quota/{userId}/update', [LeaveController::class, 'updateQuota'])->name('leave.quota.update');
+        });
     });
 
     // Attendance
