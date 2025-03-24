@@ -8,132 +8,85 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
+use Faker\Factory as Faker;
+
 class UserSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     *
-     * @return void
-     */
     public function run()
     {
-        $users = [
-            // Admin
-            [
-                "office_id" => 1,
-                "user_nip" => 12345,
-                "user_password" => Hash::make("adminkominfo123"),
-                "user_first_name" => "Admin",
-                "user_last_name" => "Diskominfo",
-                "email" => "akmalrafi.yourdev@gmail.com",
-                "user_phone_number" => "081219401290",
-                "user_work_unit" => 4,
-                "user_job_title" => 1,
-                "user_work_period" => "27/01/2022",
-            ],
-            // Kadin
-            [
-                "office_id" => 1,
-                "user_nip" => 141101,
-                "user_password" => Hash::make("kadin123"),
-                "user_first_name" => "Heppy",
-                "user_last_name" => "Dharmawan",
-                "email" => "heppydharmawan@gmail.com",
-                "user_phone_number" => "08495101290",
-                "user_work_unit" => 4,
-                "user_job_title" => 2,
-                "user_work_period" => "11/01/2016",
-            ],
-            // Sekretaris
-            [
-                "office_id" => 1,
-                "user_nip" => 123456789,
-                "user_password" => Hash::make("sekre123"),
-                "user_first_name" => "Feri Agriadi",
-                "user_last_name" => "Reshiop",
-                "email" => "andre@gmail.com",
-                "user_phone_number" => "0898121389",
-                "user_work_unit" => 4,
-                "user_job_title" => 9,
-                "user_work_period" => "11/01/2016",
-            ],
-            // Kabid Bidang Tata Kelola, E-government, dan Statistika
-            [
-                "office_id" => 1,
-                "user_nip" => 2011521025,
-                "user_password" => Hash::make("kabid123"),
-                "user_first_name" => "Adel",
-                "user_last_name" => "Wiratama",
-                "email" => "akmalrafi81@gmail.com",
-                "user_phone_number" => "0897485478133",
-                "user_work_unit" => 1,
-                "user_job_title" => 3,
-                "user_work_period" => "18/05/2021",
-            ],
-            // Kabid Bidang Informatika dan Persandian
-            [
-                "office_id" => 1,
-                "user_nip" => 2011521026,
-                "user_password" => Hash::make("kabid123"),
-                "user_first_name" => "Dedy",
-                "user_last_name" => "Masry",
-                "email" => "akmalrafii14@gmail.com",
-                "user_phone_number" => "089635478133",
-                "user_work_unit" => 2,
-                "user_job_title" => 4,
-                "user_work_period" => "18/05/2023",
-            ],
-            // Kabid Bidang Informasi dan Komunikasi Publik
-            [
-                "office_id" => 1,
-                "user_nip" => 2011521024,
-                "user_password" => Hash::make("kabid123"),
-                "user_first_name" => "Alwa",
-                "user_last_name" => "Dudi",
-                "email" => "alwadudi@gmail.com",
-                "user_phone_number" => "08128578433",
-                "user_work_unit" => 3,
-                "user_job_title" => 5,
-                "user_work_period" => "29/09/2020",
-            ],
+        $faker = Faker::create('id_ID');
+
+        // Predefined users with fixed org_unit_id
+        $predefined = [
+            ['Admin', 'Diskominfo', 'admin@kominfo.go.id', 'admin123', '10001', 1],
+            ['Heppy', 'Dharmawan', 'kadin@kominfo.go.id', 'kadin123', '10002', 2],
+            ['Feri', 'Agriadi', 'sekretaris@kominfo.go.id', 'sekre123', '10003', 3],
+            ['Adel', 'Wiratama', 'kb-tatakelola@kominfo.go.id', 'kabid123', '10004', 4],
+            ['Dedy', 'Masry', 'kb-informatika@kominfo.go.id', 'kabid123', '10005', 5],
+            ['Alwa', 'Dudi', 'kb-ikp@kominfo.go.id', 'kabid123', '10006', 6],
         ];
 
-        foreach ($users as $userData) {
-            $workStartDate = Carbon::createFromFormat('d/m/Y', $userData['user_work_period']);
-            $currentYear = now()->year;
-            $yearsWorked = $currentYear - $workStartDate->year;
+        foreach ($predefined as [$first, $last, $email, $pass, $nip, $orgUnitId]) {
+            DB::table('users')->insert([
+                'office_id' => 1,
+                'org_unit_id' => $orgUnitId,
+                'user_nip' => $nip,
+                'user_password' => Hash::make($pass),
+                'user_first_name' => $first,
+                'user_last_name' => $last,
+                'email' => $email,
+                'user_phone_number' => $faker->phoneNumber,
+                'user_work_period' => '11/01/2016',
+                'user_n2_leave_quota' => 12,
+                'user_n1_leave_quota' => 12,
+                'user_n0_leave_quota' => 12,
+                'user_photo_url' => null,
+                'remember_token' => null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
 
-            // Default quota per year
-            $yearlyQuota = 12;
-            $maxQuota = 24;
+        // 15 dynamic users for org_unit_id 10, 11, 12
+        $subUnits = [10, 11, 12];
+        $index = 201000;
 
-            // New employees: No quota if they haven't worked for at least 1 year
-            if ($yearsWorked < 1) {
-                $userData['user_n2_leave_quota'] = 0;
-                $userData['user_n1_leave_quota'] = 0;
-                $userData['user_n0_leave_quota'] = 0;
-            } else {
-                // Determine leave quota based on years worked
-                $n2Quota = $yearsWorked >= 3 ? $yearlyQuota : 0;
-                $n1Quota = $yearsWorked >= 2 ? $yearlyQuota : 0;
-                $n0Quota = $yearlyQuota; // Current year always gets quota
+        foreach ($subUnits as $unitId) {
+            for ($i = 0; $i < 5; $i++) {
+                $first = $faker->firstName;
+                $last = $faker->lastName;
+                $start = $faker->dateTimeBetween('-5 years', '-1 year');
+                $nip = $index++;
 
-                // Adjust if total exceeds 24 days
-                $totalQuota = $n2Quota + $n1Quota + $n0Quota;
-                if ($totalQuota > $maxQuota) {
-                    $n2Quota = 0; // Invalidate N-2 first
-                    if (($n1Quota + $n0Quota) > $maxQuota) {
-                        $n1Quota = $maxQuota - $n0Quota;
-                    }
+                $workStartDate = Carbon::createFromFormat('Y-m-d', $start->format('Y-m-d'));
+                $yearsWorked = now()->year - $workStartDate->year;
+                $n2 = $yearsWorked >= 3 ? 12 : 0;
+                $n1 = $yearsWorked >= 2 ? 12 : 0;
+                $n0 = 12;
+                if (($n2 + $n1 + $n0) > 24) {
+                    $n2 = 0;
+                    $n1 = max(0, 24 - $n0);
                 }
 
-                $userData['user_n2_leave_quota'] = $n2Quota;
-                $userData['user_n1_leave_quota'] = $n1Quota;
-                $userData['user_n0_leave_quota'] = $n0Quota;
+                DB::table('users')->insert([
+                    'office_id' => 1,
+                    'org_unit_id' => $unitId,
+                    'user_nip' => $nip,
+                    'user_password' => Hash::make('password123'),
+                    'user_first_name' => $first,
+                    'user_last_name' => $last,
+                    'email' => strtolower($first . '.' . $last . '@example.com'),
+                    'user_phone_number' => $faker->phoneNumber,
+                    'user_work_period' => $workStartDate->format('d/m/Y'),
+                    'user_n2_leave_quota' => $n2,
+                    'user_n1_leave_quota' => $n1,
+                    'user_n0_leave_quota' => $n0,
+                    'user_photo_url' => null,
+                    'remember_token' => null,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
             }
-
-            // Insert user with calculated leave quotas
-            DB::table('users')->insert($userData);
         }
     }
 }

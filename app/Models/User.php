@@ -94,6 +94,13 @@ class User extends Authenticatable
         return $this->belongsTo(WorkUnit::class, 'user_work_unit', 'work_unit_id');
     }
 
+    public function orgUnit()
+    {
+        return $this->belongsTo(OrgUnit::class, 'org_unit_id', 'org_unit_id');
+    }
+
+
+
     public function workPeriod()
     {
         if (!$this->user_work_period) {

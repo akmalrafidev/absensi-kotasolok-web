@@ -95,10 +95,13 @@
                 </div>
                 <!-- /.row -->
 
-                @if (Auth::user()->jobTitle->job_title_role == 'Admin' ||
-                        Auth::user()->jobTitle->job_title_role == 'Secretary' ||
-                        Auth::user()->jobTitle->job_title_role == 'Head of Unit' ||
-                        Auth::user()->jobTitle->job_title_role == 'Head of Sub Unit')
+                @if (in_array(optional(Auth::user()->orgUnit)->org_unit_name, [
+                        'Admin',
+                        'Sekretaris',
+                        'Kepala Bidang Tata Kelola',
+                        'Kepala Bidang Informatika',
+                        'Kepala Bidang Informasi Komunikasi Publik',
+                    ]))
                     <!-- Main row -->
                     <div class="container-fluid">
                         <div class="row">
@@ -153,7 +156,7 @@
                             </div>
 
                             <!-- Late Attendance by Work Unit Chart -->
-                            @if ($role != 'Employee')
+                            @if ($role !== 'Employee')
                                 <div class="col-md-4">
                                     <div class="card bg-light">
                                         <div class="card-header">
@@ -180,7 +183,6 @@
                                             <h3 class="card-title">Rating Logbook Pegawai</h3>
                                         @endif
                                         <canvas id="logbookChart"></canvas>
-
                                     </div>
                                     <div class="card-body">
                                         @if (empty($logbookRatings))
@@ -194,8 +196,8 @@
                         </div>
                     </div>
                     <!-- /.row (main row) -->
-                @else
                 @endif
+
             </div><!-- /.container-fluid -->
         </section>
         <!-- /.content -->
@@ -204,38 +206,35 @@
         {{-- <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> --}}
 
         <script>
-            document.addEventListener("DOMContentLoaded", function() {
+            document.addEventListener("DOMContentLoaded", function () {
                 const pastelColors = [
                     '#FFB6C1', '#FFDDC1', '#B5EAD7', '#A2D5F2', '#E2B3D6',
                     '#F9E79F', '#C5E1A5', '#F7CAC9', '#D4A5A5', '#C1E1C1'
                 ];
 
-                // Employee Count Chart (only render if data exists)
+                // Employee Count Chart
                 @if (!empty($employeeCounts))
+                    const employeeLabels = @json(array_keys($employeeCounts));
+                    const employeeData = @json(array_values($employeeCounts));
+
                     new Chart(document.getElementById('employeeChart'), {
                         type: 'bar',
                         data: {
-                            labels: ['Bidang Tata Kelola', 'Bidang Informatika', 'Bidang Komunikasi'],
+                            labels: employeeLabels,
                             datasets: [{
                                 label: 'Jumlah Pegawai',
-                                data: @json(array_values($employeeCounts)),
-                                backgroundColor: pastelColors.slice(0, 3),
+                                data: employeeData,
+                                backgroundColor: employeeLabels.map((_, i) => pastelColors[i % pastelColors.length]),
                                 borderWidth: 1
                             }]
                         },
                         options: {
                             responsive: true,
                             plugins: {
-                                legend: {
-                                    display: false
-                                }
+                                legend: { display: false }
                             },
                             scales: {
-                                yAxes: [{
-                                    ticks: {
-                                        beginAtZero: true
-                                    }
-                                }]
+                                y: { beginAtZero: true }
                             }
                         }
                     });
@@ -243,59 +242,60 @@
 
                 // Monthly Attendance Chart
                 @if (!empty($monthlyAttendance))
+                    const monthlyLabels = @json(array_keys($monthlyAttendance));
+                    const monthlyData = @json(array_values($monthlyAttendance));
+
                     new Chart(document.getElementById('monthlyAttendanceChart'), {
                         type: 'pie',
                         data: {
-                            labels: @json(array_keys($monthlyAttendance)),
+                            labels: monthlyLabels,
                             datasets: [{
-                                data: @json(array_values($monthlyAttendance)),
-                                backgroundColor: pastelColors.slice(3, 7)
+                                data: monthlyData,
+                                backgroundColor: monthlyLabels.map((_, i) => pastelColors[(i + 3) % pastelColors.length])
                             }]
                         },
-                        options: {
-                            responsive: true
-                        }
+                        options: { responsive: true }
                     });
                 @endif
 
                 // Weekly Attendance Chart
                 @if (!empty($weeklyAttendance))
+                    const weeklyLabels = @json(array_keys($weeklyAttendance));
+                    const weeklyData = @json(array_values($weeklyAttendance));
+
                     new Chart(document.getElementById('weeklyAttendanceChart'), {
                         type: 'pie',
                         data: {
-                            labels: @json(array_keys($weeklyAttendance)),
+                            labels: weeklyLabels,
                             datasets: [{
-                                data: @json(array_values($weeklyAttendance)),
-                                backgroundColor: pastelColors.slice(5, 9, 2)
+                                data: weeklyData,
+                                backgroundColor: weeklyLabels.map((_, i) => pastelColors[(i + 5) % pastelColors.length])
                             }]
                         },
-                        options: {
-                            responsive: true,
-                        }
+                        options: { responsive: true }
                     });
                 @endif
 
-                // Late Attendance by Work Unit Chart
+                // Late Attendance by Work Unit
                 @if (!empty($lateByWorkUnit))
+                    const lateLabels = @json(array_keys($lateByWorkUnit));
+                    const lateData = @json(array_values($lateByWorkUnit));
+
                     new Chart(document.getElementById('lateByWorkUnitChart'), {
                         type: 'bar',
                         data: {
-                            labels: ['Bidang Tata Kelola', 'Bidang Informatika dan Persandian',
-                                'Bidang Informasi dan Komunikasi Publik'
-                            ],
+                            labels: lateLabels,
                             datasets: [{
                                 label: 'Terlambat',
-                                data: @json(array_values($lateByWorkUnit)),
-                                backgroundColor: pastelColors.slice(7, 10),
+                                data: lateData,
+                                backgroundColor: lateLabels.map((_, i) => pastelColors[(i + 7) % pastelColors.length]),
                                 borderWidth: 1
                             }]
                         },
                         options: {
                             responsive: true,
                             plugins: {
-                                legend: {
-                                    display: false
-                                }
+                                legend: { display: false }
                             }
                         }
                     });
@@ -303,21 +303,22 @@
 
                 // Logbook Ratings Chart
                 @if (!empty($logbookRatings))
+                    const logbookData = @json(array_values($logbookRatings));
+
                     new Chart(document.getElementById('logbookRatingsChart'), {
                         type: 'pie',
                         data: {
                             labels: ['1 (Buruk)', '2', '3', '4', '5 (Bagus)'],
                             datasets: [{
-                                data: @json(array_values($logbookRatings)),
+                                data: logbookData,
                                 backgroundColor: pastelColors.slice(0, 5)
                             }]
                         },
-                        options: {
-                            responsive: true
-                        }
+                        options: { responsive: true }
                     });
                 @endif
             });
         </script>
+
     @endpush
 @endsection

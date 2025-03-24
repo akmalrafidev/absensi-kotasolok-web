@@ -3,6 +3,8 @@
 namespace Database\Seeders;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+
+use App\Models\OrgUnit;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -22,11 +24,13 @@ class DatabaseSeeder extends Seeder
         // ]);
 
         $this->call([
-            JobTitleSeeder::class,
-            WorkUnitSeeder::class,
+            // JobTitleSeeder::class,
+            // WorkUnitSeeder::class,
             OfficeSeeder::class,
+            OrgUnitSeeder::class,
             UserSeeder::class,
-            QRCodeSeeder::class
+            QRCodeSeeder::class,
+            AttendanceSeeder::class,
         ]);
     }
 }

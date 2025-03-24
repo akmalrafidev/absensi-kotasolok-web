@@ -22,11 +22,8 @@ return new class extends Migration
             $table->string('user_last_name');
             $table->string('email')->unique();
             $table->string('user_phone_number')->nullable();
-            $table->string('user_job_title')->nullable();
-            $table->string('user_work_unit')->nullable();
             $table->string('user_work_period')->nullable();
             $table->string('user_photo_url')->nullable();
-            // $table->boolean("user_is_on_leave")->default(false);
             $table->integer('user_n2_leave_quota')->default(0);
             $table->integer('user_n1_leave_quota')->default(0);
             $table->integer('user_n0_leave_quota')->default(0);
@@ -35,8 +32,6 @@ return new class extends Migration
 
             $table->softDeletes();
 
-
-            // $table->foreign('office_id')->references('office_id')->on('offices');
         });
     }
 

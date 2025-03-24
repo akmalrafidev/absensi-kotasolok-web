@@ -18,11 +18,14 @@ class CheckRole
     {
         $user = $request->user();
 
-        // Check if the user's role is in the allowed roles
-        if (!$user || !in_array($user->jobTitle->job_title_role, $roles)) {
+        $userRole = optional($user->orgUnit)->name;
+
+        $matches = collect($roles)->some(function ($role) use ($userRole) {
+            return $userRole === $role || str_starts_with($userRole, $role);
+        });
+
+        if (!$user || !$matches) {
             return redirect()->route('unauthorized');
         }
-
-        return $next($request);
     }
 }
