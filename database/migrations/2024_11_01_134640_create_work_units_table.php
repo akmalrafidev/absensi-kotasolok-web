@@ -13,12 +13,12 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('work_units', function (Blueprint $table) {
-            $table->id('work_unit_id');
-            $table->uuid('office_id');
-            $table->string('work_unit_name');
-            $table->timestamps();
-        });
+        // Schema::create('work_units', function (Blueprint $table) {
+        //     $table->id('work_unit_id');
+        //     $table->uuid('office_id');
+        //     $table->string('work_unit_name');
+        //     $table->timestamps();
+        // });
     }
 
     /**
