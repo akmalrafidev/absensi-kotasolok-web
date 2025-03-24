@@ -541,7 +541,7 @@ class UserController extends Controller
             $user->delete();
 
             return response()->json([
-                'message' => 'Employee deleted successfully!',
+                'message' => 'Pegawai telah berhasil dihapus!',
             ], 200);
         } catch (\Exception $e) {
             return response()->json([

@@ -117,7 +117,7 @@ class LoginController extends Controller
 
         return response()->json([
             'status' => 'Success',
-            'message' => 'Logged out successfully'
+            'message' => 'Berhasil logout!'
         ], 200);
     }
 }

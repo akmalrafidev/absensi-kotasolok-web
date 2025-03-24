@@ -144,7 +144,7 @@ class QrCodeController extends Controller
 
             return response()->json([
                 'status' => 'success',
-                'message' => 'QR code generated successfully.',
+                'message' => 'QR code berhasil dibuat!',
                 'data' => [
                     'code' => $code,
                     'valid_by' => $validBy->toDateTimeString(),

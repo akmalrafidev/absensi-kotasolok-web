@@ -246,7 +246,7 @@ class AttendanceController extends Controller
 
             return response()->json([
                 'status' => 200,
-                'message' => 'Successfully updated checkout data!',
+                'message' => 'Anda telah berhasil checkout!',
                 'data' => $attendance,
             ], 200);
         } catch (Exception $e) {
@@ -292,7 +292,7 @@ class AttendanceController extends Controller
 
             return response()->json([
                 'status' => 'Success',
-                'message' => 'Attendance created successfully.',
+                'message' => 'Presensi berhasil dikirim!.',
                 'data' => $attendance,
             ], 201);
         } catch (\Exception $e) {
