@@ -157,8 +157,11 @@
                     }
                 } catch (error) {
                     Swal.fire({
-                        title: "Waktu sudah habis!",
-                        text: "Waktu untuk scan QR Code sudah habis. Silahkan submit presensi manual!",
+                        // title: "Waktu sudah habis!",
+                        // text: "Waktu untuk scan QR Code sudah habis. Silahkan submit presensi manual!",
+                        // icon: 'warning'
+                        title: "Terjadi kesalahan!",
+                        text: "Error: QR Code tidak dapat digenerate karena terjadi kesalahan pada sistem. Silahkan coba refresh kembali",
                         icon: 'warning'
                     });
                     console.error(error);
@@ -172,7 +175,7 @@
             }
 
             if (isFinish = true) {
-                setInterval(generateQrCode, 60 * 1000);
+                setInterval(generateQrCode, 1 * 1000);
                 generateQrCode();
             }
 

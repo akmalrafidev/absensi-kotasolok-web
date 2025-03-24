@@ -51,7 +51,7 @@
                                                 <td>{{ $user->user_n1_leave_quota }} hari</td>
                                                 <td>{{ $user->user_n2_leave_quota }} hari</td>
                                                 <td>
-                                                    <span class="badge {{ $totalQuota > 24 ? 'badge-danger' : 'badge-success' }}">
+                                                    <span class="badge {{ $totalQuota <= 12 ? 'badge-warning' : 'badge-success' }}">
                                                         {{ $totalQuota }} hari
                                                     </span>
                                                 </td>
