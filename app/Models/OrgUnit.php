@@ -27,4 +27,16 @@ class OrgUnit extends Model
     {
         return $this->hasMany(User::class);
     }
+
+    public function assignments()
+    {
+        return $this->hasMany(UserOrgUnitAssignment::class, 'org_unit_id', 'org_unit_id');
+    }
+
+    public function currentUsers()
+    {
+        return $this->assignments()
+            ->where('is_active', true)
+            ->whereNull('unassigned_at');
+    }
 }

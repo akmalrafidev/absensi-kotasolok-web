@@ -58,21 +58,19 @@ class DashboardController extends Controller
 
         if (in_array($role, ['Admin', 'Kepala Dinas', 'Sekretaris'])) {
             $employeeCounts = User::with('orgUnit')
-    ->whereHas('orgUnit')
-    ->get()
-    ->groupBy(fn ($user) => optional($user->orgUnit)->org_unit_name)
-    ->map(fn ($group) => $group->count())
-    ->filter() // optional: remove null keys
-    ->toArray();
+                ->whereHas('orgUnit')
+                ->get()
+                ->groupBy(fn($user) => optional($user->orgUnit)->org_unit_name)
+                ->map(fn($group) => $group->count())
+                ->filter() // optional: remove null keys
+                ->toArray();
 
 
-            $lateByWorkUnit = User::with('attendances')
-                ->whereHas('attendances', function ($q) {
-                    $q->where('attendance_entry_status', 'Late');
-                })
-                ->selectRaw('org_unit_id, COUNT(*) as total')
-                ->groupBy('org_unit_id')
-                ->pluck('total', 'org_unit_id')
+            $lateByWorkUnit = User::with(['orgUnit', 'attendances' => fn($q) => $q->where('attendance_entry_status', 'Late')])
+                ->get()
+                ->groupBy(fn($user) => optional($user->orgUnit)->org_unit_name)
+                ->map(fn($group) => $group->flatMap->attendances->count())
+                ->filter()
                 ->toArray();
         }
 

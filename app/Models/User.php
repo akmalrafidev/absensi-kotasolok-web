@@ -99,8 +99,6 @@ class User extends Authenticatable
         return $this->belongsTo(OrgUnit::class, 'org_unit_id', 'org_unit_id');
     }
 
-
-
     public function workPeriod()
     {
         if (!$this->user_work_period) {
@@ -243,5 +241,17 @@ class User extends Authenticatable
             now()->year - 1 => $this->user_n1_leave_quota,
             now()->year => $this->user_n0_leave_quota,
         ];
+    }
+
+    public function orgUnitAssignments()
+    {
+        return $this->hasMany(UserOrgUnitAssignment::class, 'user_id', 'user_id');
+    }
+
+    public function currentOrgUnit()
+    {
+        return $this->hasOne(UserOrgUnitAssignment::class, 'user_id', 'user_id')
+            ->where('is_active', true)
+            ->whereNull('unassigned_at');
     }
 }

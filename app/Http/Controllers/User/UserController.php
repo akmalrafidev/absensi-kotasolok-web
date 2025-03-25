@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\JobTitle;
 use App\Models\LeaveHistory;
 use App\Models\Office;
+use App\Models\OrgUnit;
 use App\Models\User;
+use App\Models\UserOrgUnitAssignment;
 use App\Models\WorkUnit;
 use Exception;
 use Illuminate\Http\Request;
@@ -23,12 +25,10 @@ class UserController extends Controller
      */
     public function index(Request $request)
     {
-        // Get the authenticated user
-        $user = $request->user()->load(['jobTitle', 'workUnits']);
-        $role = $user->jobTitle ? $user->jobTitle->job_title_role : 'Undefined Role';
+        $user = $request->user()->load('currentOrgUnit.orgUnit');
+        $roleLevel = $user->currentOrgUnit?->orgUnit->role_level ?? 0;
 
-        if ($role === 'Employee') {
-            // Fetch leave history for the employee
+        if ($roleLevel >= 7) {
             $leaveHistories = LeaveHistory::where('user_id', $user->user_id)->get();
 
             return view('user.show', [
@@ -39,82 +39,66 @@ class UserController extends Controller
             ]);
         }
 
+        $query = User::with('currentOrgUnit.orgUnit');
 
-        // Role-based data filtering
-        $query = User::with(['jobTitle', 'workUnits']);
-        if ($role === 'Head of Unit') {
-            $employees = $query->where('user_work_unit', $user->user_work_unit)
-                ->where('user_id', '!=', $user->user_id)->get();
-        } elseif (in_array($role, ['Admin', 'Head of Department', 'Secretary', 'Head of Sub Unit'])) {
+        if ($roleLevel === 6) {
+            $employees = $query->whereHas('currentOrgUnit', function ($q) use ($user) {
+                $q->where('org_unit_id', $user->currentOrgUnit->org_unit_id);
+            })->where('user_id', '!=', $user->user_id)->get();
+        } elseif ($roleLevel <= 5) {
             $employees = $query->get();
         } else {
             $employees = collect();
         }
 
-        // **Check Missing Key Roles**
-        $missingRoles = [];
-        $roleCheck = [
-            'Admin Kedinasan' => User::whereHas('jobTitle', function ($q) {
-                $q->where('job_title_role', 'Admin');
-            })->count(),
-            'Kepala Dinas' => User::whereHas('jobTitle', function ($q) {
-                $q->where('job_title_role', 'Head of Department');
-            })->count(),
-            'Kepala Bidang' => User::whereHas('jobTitle', function ($q) {
-                $q->where('job_title_role', 'Head of Unit');
-            })->count(),
-            'Sekretaris' => User::whereHas('jobTitle', function ($q) {
-                $q->where('job_title_role', 'Secretary');
-            })->count(),
-            'Kasubag Umum' => User::whereHas('jobTitle', function ($q) {
-                $q->where('job_title_role', 'Head of Sub Unit');
-            })->count(),
+        $criticalRoles = [
+            'Admin' => 1,
+            'Kepala Dinas' => 2,
+            'Kepala Bidang' => 6,
+            'Sekretaris' => 4,
+            'Kasubag Umum' => 5
         ];
 
-        foreach ($roleCheck as $roleName => $count) {
-            if ($count === 0) {
+        $missingRoles = [];
+        foreach ($criticalRoles as $roleName => $level) {
+            $exists = UserOrgUnitAssignment::whereHas('orgUnit', function ($q) use ($roleName) {
+                $q->where('org_unit_name', $roleName);
+            })->whereNull('unassigned_at')->exists();
+
+            if (!$exists) {
                 $missingRoles[] = $roleName;
             }
         }
 
-        // dd($missingRoles);
-
         return view('user.index', [
             'title' => "List Pegawai",
             'employees' => $employees,
-            'missingRoles' => $missingRoles, // Pass missing roles to Blade
+            'missingRoles' => $missingRoles,
         ]);
     }
-
-
 
     public function listOfEmployee()
     {
         try {
-            // Fetch all users with relationships
-            $users = User::with(['workUnits', 'jobTitle'])->get();
+            $users = User::with('currentOrgUnit.orgUnit')->get();
 
-            // Map the user data to the desired format
             $formattedUsers = $users->map(function ($user) {
                 return [
                     'user_id' => $user->user_id,
                     'user_nip' => $user->user_nip,
                     'user_first_name' => $user->user_first_name,
                     'user_last_name' => $user->user_last_name,
-                    'user_email' => $user->user_email,
-                    'user_work_unit' => $user->workUnits->work_unit_name ?? null, // Handle null relationships
-                    'user_job_titles' => $user->jobTitle->job_title_name ?? null,
-                    'user_work_period' => $user->workPeriod(), // Assuming workPeriod() is a method
+                    'user_email' => $user->email,
+                    'user_org_unit' => $user->currentOrgUnit?->orgUnit->org_unit_name ?? null,
+                    'user_work_period' => $user->workPeriod(),
                 ];
             });
 
-            // Return the formatted users as JSON
             return response()->json([
                 'status' => 'success',
                 'data' => $formattedUsers,
             ], 200);
         } catch (\Exception $e) {
-            // Return error response
             return response()->json([
                 'status' => 'error',
                 'message' => $e->getMessage(),
@@ -122,39 +106,25 @@ class UserController extends Controller
         }
     }
 
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create(Request $request)
     {
-        // Get the authenticated user and their role
-        $user = $request->user()->load(['jobTitle', 'workUnits']);
+        $user = $request->user()->load('currentOrgUnit.orgUnit');
+        $roleLevel = $user->currentOrgUnit?->orgUnit->role_level ?? 999;
 
-        // Get the user's role
-        $role = $user->jobTitle ? $user->jobTitle->job_title_role : 'Undefined Role';
-
-        // Check if the role is not in the allowed roles
-        $allowedRoles = ['Admin', 'Head of Unit', 'Secretary', 'Head of Sub Unit'];
-        if (!in_array($role, $allowedRoles)) {
-            // Redirect to the unauthorized screen
+        if ($roleLevel > 6) {
             return redirect()->route('unauthorized');
         }
 
-        // Proceed with the creation logic if the user is authorized
         $offices = Office::all();
-        $workUnits = WorkUnit::all();
-        $jobTitles = JobTitle::all();
+        $orgUnits = OrgUnit::all();
 
         return view('user.create', [
             'offices' => $offices,
-            'work_units' => $workUnits,
-            'job_titles' => $jobTitles,
+            'org_units' => $orgUnits,
             'title' => "Pegawai Baru",
         ]);
     }
+
 
 
     public function getJobTitlesByWorkUnit(Request $request, $workUnitId)
@@ -573,7 +543,7 @@ class UserController extends Controller
         $employee = User::withTrashed()->findOrFail($id);
         $employee->restore();
 
-        return redirect()->route('employee.non_active')->with('success', 'Pegawai '. $employee->user_first_name . ' ' . $employee->user_last_name .' berhasil dipulihkan.');
+        return redirect()->route('employee.non_active')->with('success', 'Pegawai ' . $employee->user_first_name . ' ' . $employee->user_last_name . ' berhasil dipulihkan.');
     }
 
     /**

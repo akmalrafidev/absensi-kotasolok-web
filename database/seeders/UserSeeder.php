@@ -16,18 +16,23 @@ class UserSeeder extends Seeder
     {
         $faker = Faker::create('id_ID');
 
-        // Predefined users with fixed org_unit_id
+        // Disable foreign key checks and truncate tables
+        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        DB::table('user_org_unit_assignments')->truncate();
+        DB::table('users')->truncate();
+        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+
         $predefined = [
             ['Admin', 'Diskominfo', 'admin@kominfo.go.id', 'admin123', '10001', 1],
             ['Heppy', 'Dharmawan', 'kadin@kominfo.go.id', 'kadin123', '10002', 2],
-            ['Feri', 'Agriadi', 'sekretaris@kominfo.go.id', 'sekre123', '10003', 3],
-            ['Adel', 'Wiratama', 'kb-tatakelola@kominfo.go.id', 'kabid123', '10004', 4],
-            ['Dedy', 'Masry', 'kb-informatika@kominfo.go.id', 'kabid123', '10005', 5],
-            ['Alwa', 'Dudi', 'kb-ikp@kominfo.go.id', 'kabid123', '10006', 6],
+            ['Feri', 'Agriadi', 'sekretaris@kominfo.go.id', 'sekre123', '10003', 5],
+            ['Adel', 'Wiratama', 'kb-tatakelola@kominfo.go.id', 'kabid123', '10004', 7],
+            ['Dedy', 'Masry', 'kb-informatika@kominfo.go.id', 'kabid123', '10005', 10],
+            ['Alwa', 'Dudi', 'kb-ikp@kominfo.go.id', 'kabid123', '10006', 14],
         ];
 
         foreach ($predefined as [$first, $last, $email, $pass, $nip, $orgUnitId]) {
-            DB::table('users')->insert([
+            $userId = DB::table('users')->insertGetId([
                 'office_id' => 1,
                 'org_unit_id' => $orgUnitId,
                 'user_nip' => $nip,
@@ -45,9 +50,18 @@ class UserSeeder extends Seeder
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
+
+            DB::table('user_org_unit_assignments')->insert([
+                'user_id' => $userId,
+                'org_unit_id' => $orgUnitId,
+                'assigned_at' => now()->subYears(2),
+                'unassigned_at' => null,
+                'is_active' => true,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
         }
 
-        // 15 dynamic users for org_unit_id 10, 11, 12
         $subUnits = [10, 11, 12];
         $index = 201000;
 
@@ -68,7 +82,7 @@ class UserSeeder extends Seeder
                     $n1 = max(0, 24 - $n0);
                 }
 
-                DB::table('users')->insert([
+                $userId = DB::table('users')->insertGetId([
                     'office_id' => 1,
                     'org_unit_id' => $unitId,
                     'user_nip' => $nip,
@@ -83,6 +97,16 @@ class UserSeeder extends Seeder
                     'user_n0_leave_quota' => $n0,
                     'user_photo_url' => null,
                     'remember_token' => null,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+
+                DB::table('user_org_unit_assignments')->insert([
+                    'user_id' => $userId,
+                    'org_unit_id' => $unitId,
+                    'assigned_at' => now()->subYears(1),
+                    'unassigned_at' => null,
+                    'is_active' => true,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);

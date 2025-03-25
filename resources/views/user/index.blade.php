@@ -54,10 +54,10 @@
                                     @endif
                                 </div>
                                 <div class="col-sm-2">
-                                    @if (Auth::user()->jobTitle->job_title_role == 'Admin' ||
-                                            Auth::user()->jobTitle->job_title_role == 'Head of Department' ||
-                                            Auth::user()->jobTitle->job_title_role == 'Secretary' ||
-                                            Auth::user()->jobTitle->job_title_role == 'Head of Sub Unit')
+                                    @if (Auth::user()->orgUnit->org_unit_name == 'Admin' ||
+                                            Auth::user()->orgUnit->org_unit_name == 'Kepala Dinas' ||
+                                            Auth::user()->orgUnit->org_unit_name == 'Sekretaris' ||
+                                            Auth::user()->orgUnit->org_unit_name == 'Kasubag')
                                         <a href="{{ route('employee.create') }}" class="btn btn-block btn-primary mb-3"> +
                                             Tambah
                                             Pegawai</a>
@@ -68,8 +68,7 @@
                                         <tr>
                                             <th>NIP</th>
                                             <th>Nama</th>
-                                            <th>Bidang Unit</th>
-                                            <th>Jabatan</th>
+                                            <th>Bidang Unit dan Jabatan</th>
                                             <th>Periode Aktif</th>
                                             <th>Aksi</th>
                                         </tr>
@@ -83,27 +82,24 @@
                                                         {{ $employee->user_first_name }} {{ $employee->user_last_name }}
                                                     </a>
                                                 </td>
-                                                <td>{{ $employee->workUnits->work_unit_name }}</td>
-                                                <td>{{ $employee->jobTitle->job_title_name }}</td>
-                                                <td>{{ $employee->workPeriod() }}</td>
+                                                <td>{{ $employee->orgUnit->org_unit_name }}</td>
+                                                <td>
+                                                    {{ $employee->workPeriod() }}</td>
                                                 <td>
 
-                                                    @if (Auth::user()->jobTitle->job_title_role == 'Head of Unit' || Auth::user()->jobTitle->job_title_role == 'Employee')
-                                                        Tidak tersedia
-                                                    @else
+                                                    @if (Auth::user()->orgUnit->org_unit_name == 'Admin' || Auth::user()->orgUnit->org_unit_name == 'Sekretaris')
                                                         <a href="
                                                     {{ route('employee.edit', ['userId' => $employee->user_id]) }}
                                                     "
                                                             class="btn btn-primary btn-sm" title="Edit">
                                                             <i class="fas fa-edit"></i>
                                                         </a>
-                                                        @if ($employee->jobTitle->job_title_role == 'Admin' || $employee->jobTitle->job_title_role == 'Head of Department')
-                                                        @else
-                                                            <button class="btn btn-danger btn-sm" title="Delete"
-                                                                onclick="confirmDelete({{ $employee->user_id }}, '{{ addslashes($employee->user_first_name) }}')">
-                                                                <i class="fas fa-trash"></i>
-                                                            </button>
-                                                        @endif
+                                                        <button class="btn btn-danger btn-sm" title="Delete"
+                                                            onclick="confirmDelete({{ $employee->user_id }}, '{{ addslashes($employee->user_first_name) }}')">
+                                                            <i class="fas fa-trash"></i>
+                                                        </button>
+                                                    @else
+                                                        Tidak Tersedia
                                                     @endif
 
 
@@ -116,7 +112,6 @@
                                             <th>NIP</th>
                                             <th>Nama</th>
                                             <th>Bidang Unit</th>
-                                            <th>Jabatan</th>
                                             <th>Periode Aktif</th>
                                             <th>Aksi</th>
                                         </tr>
