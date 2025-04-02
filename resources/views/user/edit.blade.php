@@ -137,9 +137,14 @@
                                                 </div>
 
                                                 <p>Foto saat ini:</p>
-                                                <img class="img-fluid"
-                                                    src="{{ asset('storage/' . $user->user_photo_url) }}"
-                                                    alt="Foto pegawai..." style="max-height: 120px; object-fit: contain;">
+                                                @if (file_exists(public_path('storage/' . $user->user_photo_url)))
+                                                    <img class="img-fluid"
+                                                        src="{{ asset('storage/' . $user->user_photo_url) }}"
+                                                        alt="Foto pegawai..."
+                                                        style="max-height: 300px; object-fit: contain;">
+                                                @else
+                                                    <p>Foto tidak ditemukan.</p>
+                                                @endif
                                             </div>
                                         </div>
 
@@ -256,67 +261,6 @@
                 const selectedDate = e.date ? e.date.format('MM/DD/YYYY') : '';
                 $(this).find('input').val(selectedDate);
             });
-        });
-
-        $(document).ready(function() {
-            const token = sessionStorage.getItem('auth_token');
-
-            const jobTitleSelect = $('#user_job_title');
-            const workUnitSelect = $('#user_work_unit');
-
-            // Fetch and populate Job Titles based on Work Unit
-            async function fetchAndSetJobTitles(workUnitId, selectedJobTitleId = null) {
-                if (!workUnitId) {
-                    jobTitleSelect.html('<option value="">Select Job Title</option>').prop('disabled', true);
-                    return;
-                }
-
-                try {
-                    // Fetch job titles from the API
-                    const response = await axios.get(`{{ url('/api/get-job-titles') }}/${workUnitId}`, {
-                        headers: {
-                            Authorization: 'Bearer ' + token,
-                        },
-                    });
-
-                    // Populate the Job Title dropdown
-                    jobTitleSelect.html('<option value="">Select Job Title</option>'); // Reset options
-                    response.data.data.forEach((jobTitle) => {
-                        jobTitleSelect.append(
-                            `<option value="${jobTitle.job_title_id}" ${
-                        jobTitle.job_title_id == selectedJobTitleId ? 'selected' : ''
-                    }>${jobTitle.job_title_name}</option>`
-                        );
-                    });
-
-                    // Enable the dropdown
-                    jobTitleSelect.prop('disabled', false);
-                } catch (error) {
-                    // Show error message using SweetAlert
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Error',
-                        text: 'Failed to fetch job titles. Please try again.',
-                        confirmButtonText: 'OK',
-                    });
-
-                    // Reset and disable the dropdown
-                    jobTitleSelect.html('<option value="">Select Job Title</option>').prop('disabled', true);
-                }
-            }
-
-            // Handle Work Unit change
-            workUnitSelect.on('change', function() {
-                const workUnitId = $(this).val();
-                fetchAndSetJobTitles(workUnitId);
-            });
-
-            // Pre-fetch job titles for the user's current work unit
-            const userWorkUnitId = workUnitSelect.val(); // Assume the work unit dropdown has a default value
-            const selectedJobTitleId = jobTitleSelect.data(
-                'selected-id'); // Pass the current job title ID as a data attribute
-            fetchAndSetJobTitles(userWorkUnitId, selectedJobTitleId);
-
         });
     </script>
 @endpush

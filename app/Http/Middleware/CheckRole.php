@@ -16,16 +16,22 @@ class CheckRole
      */
     public function handle(Request $request, Closure $next, ...$roles)
     {
+        // Get the authenticated user
         $user = $request->user();
 
-        $userRole = optional($user->orgUnit)->name;
+        // Debug if user is authenticated and roles are passed correctly
+        if (!$user) {
+            return redirect()->route('login');
+        }
 
-        $matches = collect($roles)->some(function ($role) use ($userRole) {
-            return $userRole === $role || str_starts_with($userRole, $role);
-        });
+        // Check the user's org unit and role
+        $userRole = optional($user->orgUnit)->org_unit_name;  // or role_level if you're using that
 
-        if (!$user || !$matches) {
+        // If the user's role doesn't match any of the allowed roles, redirect
+        if (!in_array($userRole, $roles)) {
             return redirect()->route('unauthorized');
         }
+
+        return $next($request);
     }
 }

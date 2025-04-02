@@ -34,8 +34,7 @@ class User extends Authenticatable
         'user_last_name',
         'email',
         'user_phone_number',
-        'user_job_title',
-        'user_work_unit',
+        'org_unit_id',
         'user_work_period',
         'user_photo_url',
         'user_is_on_leave',
@@ -140,37 +139,6 @@ class User extends Authenticatable
         return 'email'; // Tell Laravel to use `user_email` for authentication
     }
 
-    // public function getLeaveQuota()
-    // {
-    //     $currentYear = now()->year;
-    //     $years = [$currentYear - 2, $currentYear - 1, $currentYear];
-
-    //     $yearlyQuota = 12;
-    //     $maxQuota = 24;
-
-    //     // Fetch used leave for each year
-    //     $leaveQuery = $this->leaves()
-    //         ->whereIn(DB::raw('YEAR(leave_history_from)'), $years)
-    //         ->whereIn('leave_history_status', ['In Review', 'Approved']) // Only valid leave statuses
-    //         ->selectRaw('YEAR(leave_history_from) as leave_year, SUM(DATEDIFF(leave_history_to, leave_history_from) + 1) as used_leave')
-    //         ->groupBy('leave_year')
-    //         ->get();
-
-    //     // Map used leaves
-    //     $leaveUsage = $leaveQuery->pluck('used_leave', 'leave_year')->toArray();
-
-    //     $remainingQuota = [];
-    //     $totalRemaining = $maxQuota;
-
-    //     foreach ($years as $year) {
-    //         $used = $leaveUsage[$year] ?? 0;
-    //         $yearlyRemaining = max(0, min($yearlyQuota, $totalRemaining) - $used);
-    //         $remainingQuota[$year] = $yearlyRemaining;
-    //         $totalRemaining -= ($yearlyQuota - $yearlyRemaining);
-    //     }
-
-    //     return $remainingQuota;
-    // }
 
     public function getHeadofDepartment()
     {

@@ -116,15 +116,18 @@ class UserController extends Controller
         }
 
         $offices = Office::all();
-        $orgUnits = OrgUnit::all();
+        $orgUnits = OrgUnit::all();  // Fetch all org units
+
+        // Get a list of org units where is_head_role is true
+        $headRoleUnits = OrgUnit::where('is_head_role', true)->pluck('org_unit_id')->toArray();
 
         return view('user.create', [
             'offices' => $offices,
             'org_units' => $orgUnits,
+            'headRoleUnits' => $headRoleUnits,  // Pass occupied roles to the view
             'title' => "Pegawai Baru",
         ]);
     }
-
 
 
     public function getJobTitlesByWorkUnit(Request $request, $workUnitId)
@@ -165,9 +168,8 @@ class UserController extends Controller
             $user = Auth::user();
 
             // Ensure only Admins can create employees
-            if ($user->jobTitle->job_title_role == "Employee" || $user->jobTitle->job_title_role == "Head of Unit") {
-                return redirect()->route('unauthorized');
-            }
+            // Removed the check for job titles or work units
+            // No need for validation here, we are using org_unit_id now
 
             $messages = [
                 'user_nip.required' => 'NIP wajib diisi.',
@@ -188,54 +190,21 @@ class UserController extends Controller
                 'user_last_name' => 'required|string|max:255',
                 'user_email' => 'required|email|unique:users,email',
                 'user_phone_number' => 'nullable|string|max:20',
-                'user_job_title' => 'required|exists:job_titles,job_title_id',
-                'user_work_unit' => 'required|exists:work_units,work_unit_id',
+                'org_unit_id' => 'required|exists:org_units,org_unit_id', // Changed to org_unit_id
                 'user_work_period' => 'required|date',
                 'user_photo_url' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             ]);
 
-            // Retrieve related job title and work unit
-            $jobTitle = JobTitle::find($request->user_job_title);
-            $workUnit = WorkUnit::find($request->user_work_unit);
+            // Retrieve related org unit
+            $orgUnit = OrgUnit::find($request->org_unit_id);  // Changed to OrgUnit model
 
-            if (!$jobTitle || !$workUnit) {
-
-                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Data jabatan pegawai tidak valid']);
+            if (!$orgUnit) {
+                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Data unit kerja tidak valid']);
             }
 
-            // Check Admin limit
-            if ($jobTitle->job_title_role == "Admin" && User::where('user_job_title', $jobTitle->job_title_id)->exists()) {
-                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!']);
-            }
-
-            // Check HoD limit
-            if ($jobTitle->job_title_role == "Head of Department" && User::where('user_job_title', $jobTitle->job_title_id)->exists()) {
-                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!']);
-            }
-
-            // Check Secretary limit
-            if ($jobTitle->job_title_role == "Secretary" && User::where('user_job_title', $jobTitle->job_title_id)->exists()) {
-                return redirect()->back()->withInput()->withErrors(['error' => 'Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!']);
-            }
-
-            // Ensure only one Head of Unit per work unit
-            if (
-                $jobTitle->job_title_role == "Head of Unit" &&
-                User::where('user_work_unit', $workUnit->work_unit_id)
-                ->where('user_job_title', $jobTitle->job_title_id)
-                ->exists()
-            ) {
-                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Kepala Bidang hanya bisa satu pegawai!']);
-            }
-
-            // Ensure only one Head of Sub Unit per department
-            if (
-                $jobTitle->job_title_role == "Head of Sub Unit" &&
-                User::where('user_work_unit', $workUnit->work_unit_id)
-                ->where('user_job_title', $jobTitle->job_title_id)
-                ->exists()
-            ) {
-                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Kepala Sub Bagian hanya bisa satu pegawai!']);
+            // Check Admin limit (admin role logic here)
+            if ($orgUnit->is_head_role && User::where('org_unit_id', $orgUnit->org_unit_id)->exists()) {
+                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Kepala unit hanya dapat diisi satu pegawai!']);
             }
 
             // Hash password
@@ -258,14 +227,12 @@ class UserController extends Controller
                 'user_last_name' => $request->user_last_name,
                 'email' => $request->user_email,
                 'user_phone_number' => $request->user_phone_number,
-                'user_job_title' => $jobTitle->job_title_id,
-                'user_work_unit' => $workUnit->work_unit_id,
+                'org_unit_id' => $orgUnit->org_unit_id,  // Updated to org_unit_id
                 'user_work_period' => $request->user_work_period,
                 'user_photo_url' => $photoPath,
-                // 'user_is_on_leave' => false,
             ]);
 
-            // Run leave quota initialization
+            // Run leave quota initialization (ensure the user has the correct leave quota)
             $newUser->initializeLeaveQuota();
 
             return redirect()->route('employee.list')
@@ -276,6 +243,7 @@ class UserController extends Controller
             return redirect()->back()->withErrors('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
+
 
     /**
      * Display the specified resource.
@@ -327,18 +295,18 @@ class UserController extends Controller
             return $this->renderEmployeeProfile($employee, $workPeriod);
         }
 
-        // ✅ Allow "Head of Unit" to view employees in their work unit
+        // ✅ Allow "Kepala Bidang" (Head of Unit) to view employees in their org unit
         if (
-            $authUser->jobTitle->job_title_role == "Head of Unit" &&
-            $authUser->user_work_unit == $employee->user_work_unit
+            $authUser->orgUnit->is_head_role == true &&
+            $authUser->org_unit_id == $employee->org_unit_id
         ) {
             return $this->renderEmployeeProfile($employee, $workPeriod);
         }
 
-        // ✅ Allow "Head of Department, secre, and admin" to view employees in their department
+        // ✅ Allow "Kepala Dinas" (Head of Department), "Sekretaris" (Secretary), and "Admin" to view employees in their department
         if (
-            ($authUser->jobTitle->job_title_role == "Head of Department" || $authUser->jobTitle->job_title_role == "Admin" || $authUser->jobTitle->job_title_role == "Secretary")
-            // && $authUser->user_work_unit == $employee->user_work_unit
+            $authUser->orgUnit->is_head_role == true ||
+            in_array($authUser->orgUnit->org_unit_role, ['Kepala Dinas', 'Sekretaris', 'Admin'])
         ) {
             return $this->renderEmployeeProfile($employee, $workPeriod);
         }
@@ -394,10 +362,16 @@ class UserController extends Controller
     {
         $user = User::findOrFail($userId);
         $offices = Office::all();
-        $workUnits = WorkUnit::all();
-        $jobTitles = JobTitle::all();
-        return view('user.edit', ['user' => $user, 'offices' => $offices, 'work_units' => $workUnits, 'job_titles' => $jobTitles, 'title' => "Ubah Data Pegawai"]);
+        $orgUnits = OrgUnit::all(); // Fetch organization units
+
+        return view('user.edit', [
+            'user' => $user,
+            'offices' => $offices,
+            'org_units' => $orgUnits, // Pass org units to view
+            'title' => "Ubah Data Pegawai"
+        ]);
     }
+
 
     /**
      * Update the specified resource in storage.

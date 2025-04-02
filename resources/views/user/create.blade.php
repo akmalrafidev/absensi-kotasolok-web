@@ -140,29 +140,17 @@
 
                                         <div class="row">
                                             <div class="col-sm-6">
-
                                                 <div class="form-group">
                                                     <label for="kedinasan">Unit Kerja</label>
-                                                    <select class="custom-select rounded-0" name="user_work_unit"
-                                                        id="user_work_unit" id="kedinasan">
-                                                        <option disabled selected>Pilih Unit Kerja</option>
-                                                        @foreach ($work_units as $work_unit)
-                                                            <option value="{{ $work_unit->work_unit_id }}">
-                                                                {{ $work_unit->work_unit_name }}
+                                                    <select id="kedinasan" name="org_unit_id"
+                                                        class="form-control select2" style="width: 100%;">
+                                                        <option value="" disabled selected>Pilih Unit Kerja</option>
+                                                        @foreach ($org_units as $orgUnit)
+                                                            <option value="{{ $orgUnit->org_unit_id }}"
+                                                                {{ in_array($orgUnit->org_unit_id, $headRoleUnits) ? 'disabled' : '' }}>
+                                                                {{ $orgUnit->org_unit_name }}
                                                             </option>
                                                         @endforeach
-                                                    </select>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6">
-
-                                                <div class="form-group">
-                                                    <label for="kedinasan">Bagian Pekerjaan</label>
-
-                                                    <select class="custom-select rounded-0" name="user_job_title"
-                                                        id="user_job_title" class="form-control" disabled>
-                                                        <option value="" disabled selected>Select a Job Title
-                                                        </option>
                                                     </select>
                                                 </div>
                                             </div>
@@ -219,6 +207,15 @@
     <script src="{{ asset('plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js') }}"></script>
 
     <script>
+        $(document).ready(function() {
+            // Initialize Select2 for the dropdown
+            $('#kedinasan').select2({
+                placeholder: 'Pilih Unit Kerja',
+                allowClear: true,
+                width: '100%' // Adjust the width as needed
+            });
+        });
+
         $(function() {
             // Get today's date in the required format
             const today = new Date();
@@ -280,131 +277,6 @@
             // Apply to both NIP and Phone Number fields
             enforceNumericInput(document.getElementById("nip"));
             enforceNumericInput(document.getElementById("user_phone_number"));
-        });
-
-
-        $(document).ready(function() {
-
-            // restrictAccess(['Employee', 'Head of Unit']);
-            // const token = sessionStorage.getItem('auth_token');
-
-            const jobTitleSelect = $('#user_job_title');
-            const workUnitSelect = $('#user_work_unit');
-
-            // Disable Job Title select initially
-            jobTitleSelect.prop('disabled', true);
-
-            // Handle Work Unit select change event
-            workUnitSelect.on('change', async function() {
-                const workUnitId = $(this).val();
-
-                if (!workUnitId) {
-                    // If no work unit is selected, reset and disable job title
-                    jobTitleSelect.html('<option value="">Select Job Title</option>').prop('disabled',
-                        true);
-                    return;
-                }
-
-                try {
-                    // Fetch job titles based on selected work unit
-                    // const response = await axios.get(`/api/get-job-titles/${workUnitId}`);
-
-                    // Dynamically construct the URL with the workUnitId
-                    const response = await axios.get(
-                        `{{ url('/api/get-job-titles') }}/${workUnitId}`, {
-                            // headers: {
-                            //     Authorization: 'Bearer ' + token
-                            // }
-                        });
-
-                    // Populate Job Title dropdown
-                    jobTitleSelect.html('<option value="">Select Job Title</option>'); // Reset options
-                    response.data.data.forEach(jobTitle => {
-                        jobTitleSelect.append(
-                            `<option value="${jobTitle.job_title_id}">${jobTitle.job_title_name}</option>`
-                        );
-                    });
-
-                    // Enable Job Title select
-                    jobTitleSelect.prop('disabled', false);
-                } catch (error) {
-                    // SweetAlert error handling
-                    const errorMessage = error.response?.data?.message ||
-                        'An unexpected error occurred.';
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Error',
-                        text: errorMessage,
-                        confirmButtonText: 'OK',
-                    });
-
-                    // Reset and disable Job Title dropdown
-                    jobTitleSelect.html('<option value="">Select Job Title</option>').prop('disabled',
-                        true);
-                }
-            });
-
-            document.getElementById('create_user_form').addEventListener('submit', async (e) => {
-                e.preventDefault();
-
-                const form = e.target;
-                const formData = new FormData(form);
-                const errorContainer = document.getElementById('error-messages');
-                const submitButton = document.getElementById('submit-button');
-
-                // Clear previous error messages
-                errorContainer.innerHTML = '';
-
-                // Disable button & show loading state
-                submitButton.disabled = true;
-                submitButton.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Processing...`;
-
-                try {
-                    const response = await axios.post("{{ route('api.create.user') }}", formData);
-
-                    Swal.fire({
-                        title: 'Success!',
-                        text: response.data.message,
-                        icon: 'success',
-                        confirmButtonText: 'Go to Dashboard',
-                    }).then(() => {
-                        window.location.href = "/employee/list";
-                    });
-
-                } catch (error) {
-                    // Re-enable button
-                    submitButton.disabled = false;
-                    submitButton.innerHTML = "Submit";
-
-                    $(document).ready(function() {
-                        $(window).scrollTop(0);
-                    });
-
-                    if (error.response?.status === 422) {
-                        let errors = error.response.data.errors;
-                        let errorList = '';
-
-                        Object.keys(errors).forEach((key) => {
-                            errors[key].forEach((msg) => {
-                                errorList += `<li>${msg}</li>`;
-                            });
-                        });
-
-                        errorContainer.innerHTML = `
-                <div class="alert alert-danger">
-                    <strong>Terjadi kesalahan pada input data:</strong>
-                    <ul>${errorList}</ul>
-                </div>
-            `;
-                    } else {
-                        errorContainer.innerHTML = `
-                <div class="alert alert-danger">
-                    <strong>Error!</strong> ${error.response?.data?.errors?.message || 'An unexpected error occurred.'}
-                </div>
-            `;
-                    }
-                }
-            });
         });
     </script>
 @endpush

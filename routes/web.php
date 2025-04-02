@@ -124,3 +124,7 @@ Route::middleware('auth')->group(function () {
 Route::get('/unauthorized', function () {
     return view('errors.unathorized', ['title' => 'Unauthorized Access']);
 })->name('unauthorized');
+
+Route::get('/test-session', function () {
+    return session()->all();  // Check session content
+});
