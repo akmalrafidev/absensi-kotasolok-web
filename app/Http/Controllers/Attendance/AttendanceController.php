@@ -31,24 +31,23 @@ class AttendanceController extends Controller
             return redirect()->route('login')->with('error', 'Please log in to access the dashboard.');
         }
 
-        // Get the authenticated user and their role
-        $user = $request->user()->load(['jobTitle', 'workUnits']);
-        $userRole = $user->jobTitle->job_title_role ?? null;
+        // Get the authenticated user and their role based on org_unit
+        $user = $request->user()->load('orgUnit');
+        $userRole = $user->orgUnit->org_unit_name ?? null; // Retrieve role name
 
         // Base query for attendance data, ordered by latest created_at
-        $query = Attendance::with(['user', 'user.jobTitle', 'user.workUnits'])
-            ->orderBy('created_at', 'desc'); // ✅ Sort by latest attendance
+        $query = Attendance::with(['user', 'user.orgUnit'])->orderBy('created_at', 'desc');
 
-        if (in_array($userRole, ['Admin', 'Head of Department', 'Secretary', 'Head of Sub Unit'])) {
+        if (in_array($userRole, ['Admin', 'Kepala Dinas', 'Sekretaris', 'Kasubag'])) {
             // ✅ No restrictions for these roles (Fetch all attendance records)
             $attendanceHistory = $query->get();
-        } elseif ($userRole === 'Head of Unit') {
-            // ✅ Fetch attendance only for employees in the same work unit, excluding the HoU
+        } elseif ($userRole === 'Kepala Bidang') {
+            // ✅ Fetch attendance only for employees in the same unit, excluding the Kepala Bidang
             $attendanceHistory = $query->whereHas('user', function ($q) use ($user) {
-                $q->where('user_work_unit', $user->user_work_unit)
-                    ->where('user_id', '!=', $user->user_id); // Exclude the Head of Unit's own attendance
+                $q->where('org_unit_id', $user->org_unit_id)
+                    ->where('user_id', '!=', $user->user_id); // Exclude their own attendance
             })->get();
-        } elseif ($userRole === 'Employee') {
+        } elseif ($userRole === 'Pegawai') {
             // ✅ Fetch only the current user's attendance
             $attendanceHistory = $query->where('user_id', $user->user_id)->get();
         } else {
@@ -61,6 +60,7 @@ class AttendanceController extends Controller
             'attendanceHistory' => $attendanceHistory,
         ]);
     }
+
 
     public function showAttendanceForToday()
     {

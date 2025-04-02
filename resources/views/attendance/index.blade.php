@@ -62,6 +62,7 @@
                                             <th>Status Jam Keluar</th>
                                         </tr>
                                     </thead>
+
                                     <tbody>
                                         @foreach ($attendanceHistory as $attendance)
                                             <tr>
@@ -78,9 +79,9 @@
                                                 <td>
                                                     @if (
                                                         $attendance->attendance_entry_status === 'On Hold' &&
-                                                            (Auth::user()->jobTitle->job_title_role == 'Head of Sub Unit' ||
-                                                            Auth::user()->jobTitle->job_title_role == 'Head of Unit' ||
-                                                            Auth::user()->jobTitle->job_title_role == 'Secretary'))
+                                                            (Auth::user()->orgUnit->org_unit_name == 'Kasubag' ||
+                                                                Auth::user()->orgUnit->org_unit_name == 'Kepala Bidang' ||
+                                                                Auth::user()->orgUnit->org_unit_name == 'Sekretaris'))
                                                         <a
                                                             href="{{ route('attendance.edit', ['attendanceId' => $attendance->attendance_id]) }}">
                                                             {{ $attendance->attendance_entry_status }} - <i
@@ -94,6 +95,8 @@
                                             </tr>
                                         @endforeach
                                     </tbody>
+
+
                                 </table>
 
                             </div>
