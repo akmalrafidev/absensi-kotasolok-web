@@ -72,7 +72,8 @@
                                             <td>{{ $employee->user_nip }}</td>
                                             <td>{{ $employee->user_first_name }} {{ $employee->user_last_name }}</td>
                                             <td>{{ $employee->email }}</td>
-                                            <td>{{ $employee->jobTitle->job_title_role ?? '-' }}</td>
+                                            <td>{{ $employee->orgUnit->org_unit_name  ?? '-'}}</td>
+                                            {{-- <td>{{ $employee->jobTitle->job_title_role ?? '-' }}</td> --}}
                                             <td>
                                                 <form action="{{ route('employee.restore', $employee->user_id) }}"
                                                     method="POST">

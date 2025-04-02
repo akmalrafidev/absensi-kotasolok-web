@@ -175,7 +175,7 @@
             }
 
             if (isFinish = true) {
-                setInterval(generateQrCode, 1 * 1000);
+                setInterval(generateQrCode, 1 * 15000);
                 generateQrCode();
             }
 
