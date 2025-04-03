@@ -51,6 +51,7 @@ class UserController extends Controller
             $employees = collect();
         }
 
+        // Critical roles that must always be assigned
         $criticalRoles = [
             'Admin' => 1,
             'Kepala Dinas' => 2,
@@ -74,8 +75,13 @@ class UserController extends Controller
             'title' => "List Pegawai",
             'employees' => $employees,
             'missingRoles' => $missingRoles,
+        ])->withErrors([
+            'warning' => count($missingRoles) > 0
+                ? 'Beberapa jabatan penting tidak memiliki pegawai aktif: ' . implode(', ', $missingRoles)
+                : null
         ]);
     }
+
 
     public function listOfEmployee()
     {
@@ -526,42 +532,42 @@ class UserController extends Controller
         try {
             $employee = User::withTrashed()->findOrFail($id);
 
-            // Fetch the last active org unit assignment
-            $previousOrgUnit = $employee->orgUnitAssignments()
-                ->orderByDesc('assigned_at')
-                ->first();
+            // Fetch the last assigned org unit
+            $previousOrgUnit = $employee->orgUnitAssignments()->orderByDesc('assigned_at')->first();
 
-            // Check if the previous role was a head role
-            if ($previousOrgUnit && $previousOrgUnit->orgUnit->is_head_role) {
-                $existingHead = User::whereHas('currentOrgUnit', function ($query) use ($previousOrgUnit) {
-                    $query->where('org_unit_id', $previousOrgUnit->org_unit_id);
-                })->whereNull('deleted_at')->first();
+            if ($previousOrgUnit) {
+                if ($previousOrgUnit->orgUnit->is_head_role) {
+                    $existingHead = User::whereHas('currentOrgUnit', function ($query) use ($previousOrgUnit) {
+                        $query->where('org_unit_id', $previousOrgUnit->org_unit_id);
+                    })->whereNull('deleted_at')->first();
 
-                if ($existingHead) {
-                    return redirect()->route('employee.non_active')->withErrors([
-                        'error' => "Jabatan {$previousOrgUnit->orgUnit->org_unit_name} sudah ditempati oleh {$existingHead->user_first_name} {$existingHead->user_last_name}."
-                    ]);
+                    if ($existingHead) {
+                        // Prevent automatic reactivation in a head role, clear org_unit_id
+                        $employee->update(['org_unit_id' => null]);
+
+                        throw new \Exception("Jabatan {$previousOrgUnit->orgUnit->org_unit_name} sudah ditempati oleh {$existingHead->user_first_name} {$existingHead->user_last_name}. Silakan pilih unit lain.");
+                    }
                 }
+
+                // Restore the user's last org unit assignment if it's not a head role or available
+                $previousOrgUnit->update([
+                    'unassigned_at' => null,
+                    'is_active' => true
+                ]);
+
+                // Restore org_unit_id in the users table
+                $employee->update(['org_unit_id' => $previousOrgUnit->org_unit_id]);
             }
 
-            // Restore user
+            // Restore the user
             $employee->restore();
-
-            // Restore their last active org unit assignment
-            $employee->orgUnitAssignments()
-                ->whereNotNull('unassigned_at')
-                ->update([
-                    'unassigned_at' => null,
-                    'is_active' => true // Mark as active again
-                ]);
 
             return redirect()->route('employee.non_active')->with('success', "Pegawai {$employee->user_first_name} {$employee->user_last_name} berhasil dipulihkan.");
         } catch (\Exception $e) {
-            return redirect()->route('employee.non_active')->withErrors([
-                'error' => 'Terjadi kesalahan: ' . $e->getMessage()
-            ]);
+            return redirect()->route('employee.non_active')->with('error', $e->getMessage());
         }
     }
+
 
 
     /**
