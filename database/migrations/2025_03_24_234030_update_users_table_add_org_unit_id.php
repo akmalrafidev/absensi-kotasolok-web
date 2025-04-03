@@ -15,7 +15,7 @@ return new class extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             $table->unsignedBigInteger('org_unit_id');
-            $table->foreign('org_unit_id')->references('org_unit_id')->on('org_units')->onDelete('cascade');
+            $table->foreign('org_unit_id')->references('org_unit_id')->on('org_units')->onDelete('cascade')->nullable();
         });
     }
 
