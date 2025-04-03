@@ -43,6 +43,8 @@ class User extends Authenticatable
         'user_n0_leave_quota'
     ];
 
+    protected $dates = ['deleted_at'];
+
     /**
      * The attributes that should be hidden for serialization.
      *
@@ -220,6 +222,7 @@ class User extends Authenticatable
     {
         return $this->hasOne(UserOrgUnitAssignment::class, 'user_id', 'user_id')
             ->where('is_active', true)
-            ->whereNull('unassigned_at');
+            ->whereNull('unassigned_at')
+            ->latestOfMany(); // Use latestOfMany to get the most recent active assignment
     }
 }

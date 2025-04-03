@@ -458,12 +458,12 @@ class UserController extends Controller
     {
         try {
             $user = User::findOrFail($userId);
-            $userRole = $user->jobTitle?->job_title_level; // Get user role level
+            $userRole = $user->currentOrgUnit?->orgUnit?->org_unit_level;
 
-            // Check if the user is the last Admin (Level 1)
+            // Prevent deleting last Admin or Head of Department
             if ($userRole === 1) {
-                $adminCount = User::whereHas('jobTitle', function ($query) {
-                    $query->where('job_title_level', 1);
+                $adminCount = User::whereHas('orgUnit', function ($query) {
+                    $query->where('org_unit_level', 1);
                 })->count();
 
                 if ($adminCount <= 1) {
@@ -471,21 +471,17 @@ class UserController extends Controller
                 }
             }
 
-            // Check if the user is the last Head of Department (Level 1)
-            if ($userRole === 1) { // Assuming Head of Department is also Level 1
-                $headDeptCount = User::whereHas('jobTitle', function ($query) {
-                    $query->where('job_title_level', 1);
-                })->count();
-
-                if ($headDeptCount <= 1) {
-                    throw new \Exception("Tidak dapat menghapus Kepala Departemen terakhir.");
-                }
-            }
-
+            // Soft delete the user (sets deleted_at automatically)
             $user->delete();
 
+            // Update all active orgUnitAssignments
+            $user->orgUnitAssignments()->where('is_active', true)->update([
+                'unassigned_at' => now(),
+                'is_active' => false
+            ]);
+
             return response()->json([
-                'message' => 'Pegawai telah berhasil dihapus!',
+                'message' => 'Pegawai telah berhasil dinonaktifkan!',
             ], 200);
         } catch (\Exception $e) {
             return response()->json([
@@ -494,15 +490,29 @@ class UserController extends Controller
         }
     }
 
+
     /**
      * Show a list of non-active employees (soft deleted users).
      */
     public function nonActive()
     {
         $title = "Pegawai Non-Aktif";
-        $employees = User::onlyTrashed()->get();
+
+        // Fetch users who are soft-deleted or have an unassigned org unit
+        $employees = User::withTrashed() // Include soft-deleted users
+            ->with(['orgUnitAssignments.orgUnit'])
+            ->where(function ($query) {
+                $query->whereNotNull('deleted_at')
+                    ->orWhereHas('orgUnitAssignments', function ($query) {
+                        $query->whereNotNull('unassigned_at')
+                            ->orWhere('is_active', false);
+                    });
+            })
+            ->get();
+
         return view('user.non_active', compact('employees', 'title'));
     }
+
 
     public function accessControl()
     {
@@ -511,14 +521,48 @@ class UserController extends Controller
         return view('user.access_control', compact('employees', 'title'));
     }
 
-
     public function restore($id)
     {
-        $employee = User::withTrashed()->findOrFail($id);
-        $employee->restore();
+        try {
+            $employee = User::withTrashed()->findOrFail($id);
 
-        return redirect()->route('employee.non_active')->with('success', 'Pegawai ' . $employee->user_first_name . ' ' . $employee->user_last_name . ' berhasil dipulihkan.');
+            // Fetch the last active org unit assignment
+            $previousOrgUnit = $employee->orgUnitAssignments()
+                ->orderByDesc('assigned_at')
+                ->first();
+
+            // Check if the previous role was a head role
+            if ($previousOrgUnit && $previousOrgUnit->orgUnit->is_head_role) {
+                $existingHead = User::whereHas('currentOrgUnit', function ($query) use ($previousOrgUnit) {
+                    $query->where('org_unit_id', $previousOrgUnit->org_unit_id);
+                })->whereNull('deleted_at')->first();
+
+                if ($existingHead) {
+                    return redirect()->route('employee.non_active')->withErrors([
+                        'error' => "Jabatan {$previousOrgUnit->orgUnit->org_unit_name} sudah ditempati oleh {$existingHead->user_first_name} {$existingHead->user_last_name}."
+                    ]);
+                }
+            }
+
+            // Restore user
+            $employee->restore();
+
+            // Restore their last active org unit assignment
+            $employee->orgUnitAssignments()
+                ->whereNotNull('unassigned_at')
+                ->update([
+                    'unassigned_at' => null,
+                    'is_active' => true // Mark as active again
+                ]);
+
+            return redirect()->route('employee.non_active')->with('success', "Pegawai {$employee->user_first_name} {$employee->user_last_name} berhasil dipulihkan.");
+        } catch (\Exception $e) {
+            return redirect()->route('employee.non_active')->withErrors([
+                'error' => 'Terjadi kesalahan: ' . $e->getMessage()
+            ]);
+        }
     }
+
 
     /**
      * Show edit access form for a specific employee.
@@ -540,15 +584,13 @@ class UserController extends Controller
         try {
             $user = User::findOrFail($userId);
 
-            $messages = [
-                'org_unit_id.required' => 'Unit Organisasi wajib diisi.',
-                'org_unit_id.exists' => 'Unit Organisasi yang dipilih tidak valid.',
-            ];
-
             // Validate input
             $validated = $request->validate([
                 'org_unit_id' => 'required|exists:org_units,org_unit_id',
-            ], $messages);
+            ], [
+                'org_unit_id.required' => 'Unit Organisasi wajib diisi.',
+                'org_unit_id.exists' => 'Unit Organisasi yang dipilih tidak valid.',
+            ]);
 
             $newOrgUnit = OrgUnit::findOrFail($request->org_unit_id);
 
@@ -560,26 +602,18 @@ class UserController extends Controller
 
                 if ($existingHead && $existingHead->user_id != $user->user_id) {
                     return redirect()->back()->withInput()->withErrors([
-                        'error' => 'Terjadi kesalahan: Unit ini sudah memiliki seorang Kepala yang aktif!'
+                        'error' => 'Terjadi kesalahan: Jabatan ini sudah ditempati oleh pegawai lain!'
                     ]);
                 }
             }
 
-            // Check if the user is already assigned to this org unit (avoid redundant updates)
-            $currentAssignment = UserOrgUnitAssignment::where('user_id', $user->user_id)
+            // Deactivate all previous assignments
+            UserOrgUnitAssignment::where('user_id', $user->user_id)
                 ->where('is_active', true)
-                ->first();
-
-            if ($currentAssignment && $currentAssignment->org_unit_id == $newOrgUnit->org_unit_id) {
-                return redirect()->back()->withInput()->withErrors([
-                    'error' => 'Pegawai sudah berada dalam unit organisasi yang dipilih.'
+                ->update([
+                    'is_active' => false,
+                    'unassigned_at' => now()
                 ]);
-            }
-
-            // Deactivate the current active assignment
-            if ($currentAssignment) {
-                $currentAssignment->update(['is_active' => false, 'end_date' => now()]);
-            }
 
             // Assign the user to the new org unit
             UserOrgUnitAssignment::create([

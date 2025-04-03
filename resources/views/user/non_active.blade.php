@@ -42,6 +42,13 @@
                                         </div>
                                     @endif
 
+                                    @if (session('error'))
+                                        <div class="alert alert-danger">
+                                            {{ session('error') }}
+                                        </div>
+                                    @endif
+
+
                                     @if (session('success'))
                                         <div class="alert alert-success alert-dismissible fade show" role="alert">
                                             <i class="fas fa-check-circle"></i> {{ session('success') }}
@@ -67,25 +74,41 @@
                                                 <td colspan="5" class="text-center">Data pegawai tidak tesedia</td>
                                             </tr>
                                         @else
-                                        @foreach ($employees as $employee)
-                                        <tr>
-                                            <td>{{ $employee->user_nip }}</td>
-                                            <td>{{ $employee->user_first_name }} {{ $employee->user_last_name }}</td>
-                                            <td>{{ $employee->email }}</td>
-                                            <td>{{ $employee->orgUnit->org_unit_name  ?? '-'}}</td>
-                                            {{-- <td>{{ $employee->jobTitle->job_title_role ?? '-' }}</td> --}}
-                                            <td>
-                                                <form action="{{ route('employee.restore', $employee->user_id) }}"
-                                                    method="POST">
-                                                    @csrf
-                                                    @method('PATCH')
-                                                    <button type="submit" class="btn btn-success btn-sm">
-                                                        <i class="fas fa-undo"></i> Pulihkan
-                                                    </button>
-                                                </form>
-                                            </td>
-                                        </tr>
-                                    @endforeach
+                                            @foreach ($employees as $employee)
+                                                <tr>
+                                                    <td>{{ $employee->user_nip }}</td>
+                                                    <td>{{ $employee->user_first_name }} {{ $employee->user_last_name }}
+                                                    </td>
+                                                    <td>{{ $employee->email }}</td>
+                                                    <td>
+                                                        @if ($employee->userOrgUnitAssignments && $employee->userOrgUnitAssignments->isNotEmpty())
+                                                            {{ $employee->userOrgUnitAssignments->last()->orgUnit->org_unit_name ?? '-' }}
+                                                        @else
+                                                            -
+                                                        @endif
+                                                    </td>
+
+                                                    {{-- <td>{{ $employee->jobTitle->job_title_role ?? '-' }}</td> --}}
+                                                    <td>
+                                                        @if ($employee->deleted_at)
+                                                            {{-- || $employee->orgUnitAssignments->where('is_active', false)->isNotEmpty() --}}
+                                                            <form
+                                                                action="{{ route('employee.restore', $employee->user_id) }}"
+                                                                method="POST">
+                                                                @csrf
+                                                                @method('PATCH')
+                                                                <button type="submit" class="btn btn-success btn-sm">
+                                                                    <i class="fas fa-undo"></i> Pulihkan
+                                                                </button>
+                                                            </form>
+                                                        @else
+                                                            <button class="btn btn-secondary btn-sm" disabled>
+                                                                <i class="fas fa-undo"></i> Pegawai Masih Aktif
+                                                            </button>
+                                                        @endif
+                                                    </td>
+                                                </tr>
+                                            @endforeach
                                         @endif
                                     </tbody>
                                     <tfoot>

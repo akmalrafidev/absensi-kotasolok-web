@@ -142,26 +142,37 @@
 
         function confirmDelete(userId, userName) {
             Swal.fire({
-                title: 'Hapus data pegawai?',
-                text: `Apakah Anda yakin ingin menghapus ${userName}? Data yang sudah terhapus tidak bisa dikembalikan!`,
+                title: 'Nonaktifkan data pegawai?',
+                text: `Apakah Anda yakin ingin nonaktifkan ${userName}? Data pegawai dapat dilihat pada halaman Pegawai Non-Aktif.`,
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#d33',
                 cancelButtonColor: '#3085d6',
-                confirmButtonText: 'Hapus Data Pegawai!',
+                confirmButtonText: 'Non-aktifkan pegawai',
                 cancelButtonText: 'Batal',
             }).then(async (result) => {
                 if (result.isConfirmed) {
+                    Swal.fire({
+                        title: 'Memproses...',
+                        text: 'Mohon tunggu sebentar.',
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        showConfirmButton: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+
                     try {
                         const response = await axios.delete(`{{ url('employee/delete') }}/${userId}`, {
                             headers: {
-                                'X-CSRF-TOKEN': csrfToken, // Add CSRF token
+                                'X-CSRF-TOKEN': csrfToken,
                             }
                         });
 
                         Swal.fire({
                             title: 'Data sudah dihapus!',
-                            text: `${userName} sudah dihapus dari sistem.`,
+                            text: `${userName} sudah dinonaktifkan dari sistem.`,
                             icon: 'success',
                             timer: 5000,
                             showConfirmButton: false,
@@ -173,7 +184,7 @@
                         Swal.fire({
                             icon: 'error',
                             title: 'Oops...',
-                            text: error.response?.data?.message || `Failed to delete ${userName}!`,
+                            text: error.response?.data?.message || `Gagal menghapus ${userName}!`,
                         });
 
                         console.error('Failed to delete employee:', error.response?.data?.message || error

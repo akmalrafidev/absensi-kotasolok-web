@@ -68,10 +68,14 @@
                                                 <td>{{ $employee->email }}</td>
                                                 <td>{{ $employee->orgUnit->org_unit_name ?? '-' }}</td>
                                                 <td>
+                                                    @if ($employee->orgUnit->org_unit_name == "Admin")
+                                                        Tidak tersedia
+                                                    @else
                                                     <a href="{{ route('employee.edit_access', $employee->user_id) }}"
                                                         class="btn btn-primary btn-sm">
                                                         <i class="fas fa-edit"></i> Ubah Akses
                                                     </a>
+                                                    @endif
                                                 </td>
                                             </tr>
                                         @endforeach
