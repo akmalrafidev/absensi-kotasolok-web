@@ -340,7 +340,7 @@ class UserController extends Controller
         try {
             // Retrieve the authenticated user and load the direct orgUnit relationship
             $user = Auth::user()->load('orgUnit');
-            dd($user);
+            // dd($user);
 
             // Calculate work period (if needed)
             $workPeriod = $user->workPeriod();
@@ -348,15 +348,15 @@ class UserController extends Controller
             return response()->json([
                 'status' => 'success',
                 'data' => [
-                    'user_id' => $user->id,
-                    'user_nip' => $user->nip,
-                    'user_first_name' => $user->first_name,
-                    'user_last_name' => $user->last_name,
-                    'user_phone_number' => $user->phone_number,
-                    'user_photo_url' => $user->photo_url,
+                    'user_id' => $user->user_id,
+                    'user_nip' => $user->user_nip,
+                    'user_first_name' => $user->user_first_name,
+                    'user_last_name' => $user->user_last_name,
+                    'user_phone_number' => $user->user_phone_number,
+                    'user_photo_url' => $user->user_photo_url,
                     'email' => $user->email,
-                    'user_is_on_leave' => $user->is_on_leave,
-                    'user_work_period' => $user->work_period,
+                    // 'user_is_on_leave' => $user->is_on_leave,
+                    'user_work_period' => $workPeriod,
                     'user_work_unit' => $user->orgUnit->org_unit_name ?? 'Not Assigned', // Use direct relation
                     'created_at' => $user->created_at,
                     'updated_at' => $user->updated_at,
