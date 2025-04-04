@@ -225,4 +225,6 @@ class User extends Authenticatable
             ->whereNull('unassigned_at')
             ->latestOfMany(); // Use latestOfMany to get the most recent active assignment
     }
+
+
 }

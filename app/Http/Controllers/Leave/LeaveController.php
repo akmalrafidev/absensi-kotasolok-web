@@ -27,7 +27,7 @@ class LeaveController extends Controller
      */
     public function index(Request $request)
     {
-        $user = $request->user()->load(['jobTitle', 'workUnits']);
+        $user = $request->user()->load('currentOrgUnit.orgUnit');
 
         $currentYear = now()->year;
         $previousYear = $currentYear - 1;
@@ -38,17 +38,15 @@ class LeaveController extends Controller
         $quotaN1 = $user->user_n1_leave_quota;
         $quotaN0 = $user->user_n0_leave_quota;
 
-        // **Fetch leave history grouped by years**
+        // **Fetch approved leave records**
         $leaveRecords = LeaveHistory::where('user_id', $user->user_id)
-            ->whereIn('leave_history_status', ['Approved'])
+            ->where('leave_history_status', 'Approved')
             ->get(['leave_history_from', 'leave_history_to']);
 
         // **Initialize used leave days tracking**
-        $usedN2 = 0;
-        $usedN1 = 0;
-        $usedN0 = 0;
+        $usedN2 = $usedN1 = $usedN0 = 0;
 
-        // **Loop through each leave record to calculate used leave correctly**
+        // **Loop through each leave record**
         foreach ($leaveRecords as $leave) {
             $leaveFrom = Carbon::parse($leave->leave_history_from);
             $leaveTo = Carbon::parse($leave->leave_history_to);
@@ -61,69 +59,49 @@ class LeaveController extends Controller
                 $leaveFrom->addDay();
             }
 
-            // **Ensure correct deduction order (N-2 → N-1 → Current)**
-            if ($leaveFrom->year === $twoYearsAgo) {
+            // **Deduct leave from the correct year**
+            $leaveYear = Carbon::parse($leave->leave_history_from)->year;
+            if ($leaveYear === $twoYearsAgo) {
                 $usedN2 += $daysUsed;
-            } elseif ($leaveFrom->year === $previousYear) {
+            } elseif ($leaveYear === $previousYear) {
                 $usedN1 += $daysUsed;
-            } elseif ($leaveFrom->year === $currentYear) {
+            } elseif ($leaveYear === $currentYear) {
                 $usedN0 += $daysUsed;
             }
         }
 
-        // **Calculate remaining leave for each year**
+        // **Calculate remaining leave**
         $remainingN2 = max(0, $quotaN2 - $usedN2);
         $remainingN1 = max(0, $quotaN1 - $usedN1);
         $remainingN0 = max(0, $quotaN0 - $usedN0);
 
-
         // **Ensure total leave quota does not exceed 24 days**
-        $totalUsed = $usedN2 + $usedN1 + $usedN0;
+        $totalQuotaRemaining = max(0, min(24, $remainingN2 + $remainingN1 + $remainingN0));
 
-        // dd($remainingN2 + $remainingN1 + $remainingN0 );
-
-        // dd($totalUsed);
-
-        $totalQuotaRemaining = max(0, min(24, ($remainingN2 + $remainingN1 + $remainingN0)));
-
-        // **Mark N-2 as Invalid If N-1 + N-0 Reached 24**
+        // **Mark N-2 as invalid if N-1 + N-0 already reach 24 days**
         if ($remainingN1 + $remainingN0 >= 24) {
             $remainingN2 = 0;
         }
 
-        // **Fetch leave histories based on role**
-        $query = LeaveHistory::with(['user', 'user.jobTitle']);
+        // **Fetch leave histories based on role level**
+        $query = LeaveHistory::with(['user', 'user.currentOrgUnit.orgUnit']);
 
-        if (in_array($user->jobTitle->job_title_role, ['Admin', 'Head of Department'])) {
-            $leaveHistories = $query->get();
-        } elseif ($user->jobTitle->job_title_role === 'Secretary') {
-            // $leaveHistories = $query->whereHas('user', function ($q) {
-            //     $q->user->jobTitle->whereNotIn('job_title_role', ["Head of Unit", "Head of Sub Unit", "Employee"]);
-            // })->with(['user', 'user.jobTitle'])->get(); // Include jobTitle relation
+        $roleLevel = $user->currentOrgUnit?->orgUnit->role_level ?? 0;
 
-            $leaveHistories = $query->with(['user', 'user.jobTitle'])
-                ->whereHas('user.jobTitle', function ($q) {
-                    $q->whereIn('job_title_role', ["Head of Unit", "Head of Sub Unit", "Employee"]);
-                })
-                ->get();
-
-            // dd($leaveHistories->map(function ($leave) {
-            //     return [
-            //         'user_name' => $leave->user->user_first_name . ' ' . $leave->user->user_last_name,
-            //         'job_role' => $leave->user->jobTitle->job_title_role ?? 'No Role',
-            //     ];
-            // }));
-        } elseif ($user->jobTitle->job_title_role === 'Head of Unit') {
-            $leaveHistories = $query->whereHas('user', function ($q) use ($user) {
-                $q->where('user_work_unit', $user->user_work_unit);
-            })->get();
-        } elseif ($user->jobTitle->job_title_role === 'Employee') {
+        if ($roleLevel >= 7) {
+            // Employee sees only their own leave history
             $leaveHistories = $query->where('user_id', $user->user_id)->get();
+        } elseif ($roleLevel === 6) {
+            // Head of Unit sees leave requests from their unit
+            $leaveHistories = $query->whereHas('user.currentOrgUnit', function ($q) use ($user) {
+                $q->where('org_unit_id', $user->currentOrgUnit->org_unit_id);
+            })->get();
+        } elseif ($roleLevel <= 5) {
+            // Higher roles (Admin, Secretary, Head of Department) see all requests
+            $leaveHistories = $query->get();
         } else {
-            $leaveHistories = collect(); // Empty collection for undefined roles
+            $leaveHistories = collect();
         }
-
-        // dd($totalQuotaRemaining);
 
         return view('leave.index', [
             'title' => "Daftar Cuti",

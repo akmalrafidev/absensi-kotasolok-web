@@ -171,7 +171,7 @@
                         });
 
                         Swal.fire({
-                            title: 'Data sudah dihapus!',
+                            title: 'Operasi berhasil!',
                             text: `${userName} sudah dinonaktifkan dari sistem.`,
                             icon: 'success',
                             timer: 5000,

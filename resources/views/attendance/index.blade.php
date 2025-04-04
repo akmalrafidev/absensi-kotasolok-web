@@ -74,8 +74,8 @@
                                                         {{ $attendance->user->user_last_name ?? '' }}
                                                     </a>
                                                 </td>
-                                                <td>{{ $attendance->attendance_entry_time ?? 'Belum ada data' }}</td>
-                                                <td>{{ $attendance->attendance_exit_time ?? 'Belum ada data' }}</td>
+                                                <td>{{ $attendance->getFormattedDateAttendance('attendance_entry_time') ?? 'Belum ada data' }}</td>
+                                                <td>{{ $attendance->getFormattedDateAttendance('attendance_exit_time') ?? 'Belum ada data' }}</td>
                                                 <td>
                                                     @if (
                                                         $attendance->attendance_entry_status === 'On Hold' &&

@@ -375,16 +375,27 @@ class AttendanceController extends Controller
         try {
             $user = Auth::user();
             $attendanceHistory = $user->attendances()->with([
-                // Load data berdasarkan relasi wip
-            ])->get();
+                'approver:user_id,user_first_name,user_last_name', // Load approver details
+                'user.currentOrgUnit.orgUnit:org_unit_id,org_unit_name', // Correctly load the org unit name
+            ])->orderBy('attendance_entry_time', 'desc')->get();
+
             return response()->json([
                 'status' => 'success',
                 'data' => [
                     'nip' => $user->user_nip,
                     'name' => $user->user_first_name . ' ' . $user->user_last_name,
-                    'job_title' => $user->user_job_title,
-                    'work_unit' => $user->user_work_unit,
-                    'attendance_history' => $attendanceHistory
+                    'org_unit' => $user->currentOrgUnit?->orgUnit?->org_unit_name ?? 'Tidak Diketahui', // Corrected path
+                    'attendance_history' => $attendanceHistory->map(function ($attendance) {
+                        return [
+                            'attendance_id' => $attendance->attendance_id,
+                            'date' => Carbon::parse($attendance->attendance_entry_time)->locale('id')->translatedFormat('j F Y'),
+                            'entry_time' => $attendance->formatToHour($attendance->attendance_entry_time),
+                            'exit_time' => $attendance->formatToHour($attendance->attendance_exit_time),
+                            'status' => $attendance->translated_status,
+                            'exit_status' => $attendance->translated_exit_status,
+                            'approved_by' => $attendance->approver ? ($attendance->approver->user_first_name . ' ' . $attendance->approver->user_last_name) : 'Belum Disetujui',
+                        ];
+                    }),
                 ]
             ], 200);
         } catch (\Exception $e) {
@@ -394,7 +405,6 @@ class AttendanceController extends Controller
             ], 500);
         }
     }
-
 
 
     /**
@@ -523,15 +533,11 @@ class AttendanceController extends Controller
         return redirect()->route('attendance.calendar')->with('success', 'Presensi berhasil diperbarui!');
     }
 
-
-
-
-
     public function approveLateAttendance(Request $request, $attendanceId)
     {
         try {
             $user = Auth::user(); // Get logged-in user
-            $attendance = Attendance::where("attendance_id", $attendanceId)->firstOrFail(); // Find the attendance record
+            $attendance = Attendance::where("attendance_id", $attendanceId)->firstOrFail(); // Find attendance record
 
             // Check if the user has permission to approve
             if (!$this->canApproveAttendance($user, $attendance)) {
@@ -543,7 +549,7 @@ class AttendanceController extends Controller
                 'attendance_entry_status' => 'required|in:On Time,Late,On Hold,Invalid',
             ]);
 
-            // Update the attendance record
+            // Update attendance record
             $attendance->update([
                 'attendance_entry_status' => $request->attendance_entry_status,
                 'attendance_approved_by' => $user->user_id,
@@ -560,40 +566,27 @@ class AttendanceController extends Controller
 
     private function canApproveAttendance(User $approver, Attendance $attendance): bool
     {
-        $approverJobLevel = (int) $approver->jobTitle?->job_title_level; // Ensure it's an integer
-        $attendanceOwner = $attendance->user; // The user whose attendance is being approved
-        $attendanceOwnerJobLevel = (int) $attendanceOwner->jobTitle?->job_title_level; // Ensure it's an integer
+        $approverOrgUnit = $approver->currentOrgUnit;
+        $attendanceOwner = $attendance->user; // User being approved
+        $attendanceOwnerOrgUnit = $attendanceOwner->currentOrgUnit;
 
-        if (is_null($approverJobLevel)) {
-            return false; // Deny approval if approver has no job title
+        if (!$approverOrgUnit) {
+            return false; // Approver must belong to an org unit
         }
 
-        // ✅ Admin (Level 1) & Head of Department (Level 1) can approve any attendance
-        if ($approverJobLevel === 1) {
+        // ✅ Kepala Dinas (Head of Department) can approve all
+        if ($approverOrgUnit->org_unit_level === 1) {
             return true;
         }
 
-        // ✅ Secretary (Level 2) can approve every role's attendance, including their own
-        if ($approverJobLevel === 2) {
+        // ✅ Kepala Bidang (Head of Unit) can approve subordinates within the same unit
+        if ($approverOrgUnit->org_unit_level === 2 && $attendanceOwnerOrgUnit->parent_org_unit_id === $approverOrgUnit->org_unit_id) {
             return true;
         }
 
-        // ✅ Head of Sub Unit (Level 3) can approve:
-        // - ✅ Head of Unit (Level 4)
-        // - ✅ Employees (Level 5)
-        // ❌ Cannot approve Secretary (Level 2)
-        // ❌ Cannot approve other Heads of Sub Units (Level 3)
-        // ❌ Cannot approve Admins or HoDs (Level 1) - disabled temp
-        if ($approverJobLevel === 3) {
+        // ✅ Kasubag (Sub Unit Head) can approve staff within their sub-unit
+        if ($approverOrgUnit->org_unit_level === 3 && $attendanceOwnerOrgUnit->parent_org_unit_id === $approverOrgUnit->org_unit_id) {
             return true;
-            // dd($attendanceOwnerJobLevel, [4, 5]);
-            // return in_array($attendanceOwnerJobLevel, [4, 5]) // Can approve HoU (4) & Employees (5)
-            //     && $approver->id !== $attendanceOwner->id; // Cannot approve own attendance
-        }
-
-        // ✅ Head of Unit (Level 4) can approve Employees (Level 5) **within their work unit**
-        if ($approverJobLevel === 4 && $attendanceOwnerJobLevel === 5) {
-            return $approver->work_unit_id === $attendanceOwner->work_unit_id; // Must be in the same unit
         }
 
         // ❌ Default: No approval rights

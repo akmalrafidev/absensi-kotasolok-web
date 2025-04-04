@@ -98,4 +98,15 @@ class Attendance extends Model
     {
         return self::translateExitStatus($this->attendance_exit_status);
     }
+
+    public function getFormattedDateAttendance($column)
+    {
+        if (!$this->$column) {
+            return null;
+        }
+
+        return Carbon::parse($this->$column)
+            ->locale('id') // Set locale to Indonesian
+            ->translatedFormat('j F Y H:i');
+    }
 }

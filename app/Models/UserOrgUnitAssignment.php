@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -26,5 +27,16 @@ class UserOrgUnitAssignment extends Model
     public function orgUnit()
     {
         return $this->belongsTo(OrgUnit::class, 'org_unit_id', 'org_unit_id');
+    }
+
+    public function getFormattedDate($column)
+    {
+        if (!$this->$column) {
+            return null;
+        }
+
+        return Carbon::parse($this->$column)
+            ->locale('id') // Set locale to Indonesian
+            ->translatedFormat('j F Y H:i');
     }
 }
