@@ -189,8 +189,8 @@
                         @if (
                             $leaveData->leave_history_status == 'In Review' &&
                                 Auth::user()->user_id != $leaveData->user_id &&
-                                Auth::user()->jobTitle->job_title_role != 'Head of Department' &&
-                                Auth::user()->jobTitle->job_title_role != 'Admin')
+                                Auth::user()->orgUnit->org_unit_name != 'Kepala Dinas' &&
+                                Auth::user()->orgUnit->org_unit_name != 'Admin')
                             <hr>
 
                             <div class="card mt-4">
@@ -231,7 +231,7 @@
                             </div>
                         @endif
 
-                        @if (Auth::user()->jobTitle->job_title_role == 'Head of Department' &&
+                        @if (Auth::user()->orgUnit->org_unit_name == 'Kepala Dinas' &&
                                 $leaveData->leave_history_status == 'Approved' &&
                                 $leaveData->leave_history_head_of_department_approval == 'In Review')
                             <hr>

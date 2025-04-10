@@ -47,13 +47,14 @@ class AttendanceController extends Controller
                 $q->where('org_unit_id', $user->org_unit_id)
                     ->where('user_id', '!=', $user->user_id); // Exclude their own attendance
             })->get();
-        } elseif ($userRole === 'Pegawai') {
+        } else {
             // ✅ Fetch only the current user's attendance
             $attendanceHistory = $query->where('user_id', $user->user_id)->get();
-        } else {
-            // Redirect unauthorized roles to the unauthorized page
-            return redirect()->route('unauthorized');
         }
+        // else {
+        //     // Redirect unauthorized roles to the unauthorized page
+        //     return redirect()->route('unauthorized');
+        // }
 
         return view('attendance.index', [
             'title' => "List Presensi Pegawai",

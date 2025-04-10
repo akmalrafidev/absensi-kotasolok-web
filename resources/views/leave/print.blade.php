@@ -114,13 +114,13 @@
             </tr>
             <tr>
                 <td>Jabatan</td>
-                <td>{{ $formData->user->jobTitle->job_title_name }}</td>
+                <td>{{ $formData->user->orgUnit->org_unit_name }}</td>
                 <td>Masa Kerja</td>
                 <td>{{ $formData->user->workPeriod() }}</td>
             </tr>
             <tr>
                 <td>Unit Kerja</td>
-                <td colspan="3">{{ $formData->user->workUnits->work_unit_name }}</td>
+                <td colspan="3">{{ $formData->user->orgUnit->org_unit_name }}</td>
             </tr>
         </table>
 
