@@ -7,6 +7,7 @@ use App\Http\Requests\Attendance\AttendanceHistoryRequest;
 use App\Http\Requests\Attendance\AttendanceRequest;
 use App\Http\Requests\Attendance\AttendanceWithInterferenceRequest;
 use App\Models\Attendance;
+use App\Models\Office;
 use App\Models\QrCode;
 use App\Models\User;
 use Carbon\Carbon;
@@ -16,6 +17,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class AttendanceController extends Controller
 {
@@ -62,22 +64,21 @@ class AttendanceController extends Controller
         ]);
     }
 
-
     public function showAttendanceForToday()
     {
         try {
             $user = Auth::user();
-            // $currentDate = Carbon::now()->format('d-m-Y');
 
-            // dd($currentDate);
+            $today = Carbon::today(); // More readable and timezone-safe
 
-            $attendanceHistoryById = $user->attendances()->with([
-                'user'
-            ])->whereDate('created_at', date('Y-m-d'))->first();
+            $attendanceToday = $user->attendances()
+                ->with('user')
+                ->whereDate('created_at', $today)
+                ->first();
 
             return response()->json([
                 'status' => 'success',
-                'today_attendance_data' => $attendanceHistoryById
+                'today_attendance_data' => $attendanceToday
             ], 200);
         } catch (\Exception $e) {
             return response()->json([
@@ -86,6 +87,7 @@ class AttendanceController extends Controller
             ], 500);
         }
     }
+
 
     /**
      * Show the form for creating a new resource.
@@ -319,7 +321,7 @@ class AttendanceController extends Controller
 
             \Log::info("Filtering attendance between: {$startDate} - {$endDate}");
 
-            $attendanceHistory = Attendance::with(['user', 'user.jobTitle', 'user.workUnits'])
+            $attendanceHistory = Attendance::with(['user', 'user.orgUnit'])
                 ->whereBetween('attendance_entry_time', [$startDate, $endDate])
                 ->where('attendance_entry_status', '!=', 'Leave')
                 ->get();
@@ -476,6 +478,28 @@ class AttendanceController extends Controller
 
     // Custom section
 
+    public function getOfficeData(Request $request)
+    {
+        try {
+            $user = Auth::user();
+            // Fetch all office data
+            $office = Office::where('office_id', $user->office_id)->get();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Office data retrieved successfully.',
+                'data' => $office
+            ], 200);
+        } catch (\Exception $e) {
+            // Log error for internal review
+            Log::error('Office data fetch failed: ' . $e->getMessage());
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan ketika mengambil data lokasi kantor. Kesalahan: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
 
     public function calendar()
     {
@@ -567,34 +591,37 @@ class AttendanceController extends Controller
 
     private function canApproveAttendance(User $approver, Attendance $attendance): bool
     {
-        $approverOrgUnit = $approver->currentOrgUnit;
-        $attendanceOwner = $attendance->user; // User being approved
-        $attendanceOwnerOrgUnit = $attendanceOwner->currentOrgUnit;
+        $approverUnit = $approver->orgUnit;
+        $targetUser = $attendance->user;
+        $targetUnit = $targetUser->orgUnit;
 
-        if (!$approverOrgUnit) {
-            return false; // Approver must belong to an org unit
+        if (!$approverUnit || !$targetUnit) {
+            return false; // Must both belong to an org unit
         }
 
-        // ✅ Kepala Dinas (Head of Department) can approve all
-        if ($approverOrgUnit->org_unit_level === 1) {
+        // Rule 1: Admin can approve all
+        if ($approverUnit->role_level === 1) {
             return true;
         }
 
-        // ✅ Kepala Bidang (Head of Unit) can approve subordinates within the same unit
-        if ($approverOrgUnit->org_unit_level === 2 && $attendanceOwnerOrgUnit->parent_org_unit_id === $approverOrgUnit->org_unit_id) {
+        // ❌ Prevent cross-office approval (except Admin)
+        if ($approverUnit->office_id !== $targetUnit->office_id) {
+            return false;
+        }
+
+        // Rule 2: Sekretaris can approve all in the same office
+        if ($approverUnit->role_level === 4 && $approverUnit->is_head_role) {
             return true;
         }
 
-        // ✅ Kasubag (Sub Unit Head) can approve staff within their sub-unit
-        if ($approverOrgUnit->org_unit_level === 3 && $attendanceOwnerOrgUnit->parent_org_unit_id === $approverOrgUnit->org_unit_id) {
-            return true;
+        // Rule 3: Kepala Bidang can approve subordinates under their unit
+        if ($approverUnit->role_level === 6 && $approverUnit->is_head_role) {
+            return $targetUnit->parent_id === $approverUnit->org_unit_id;
         }
 
-        // ❌ Default: No approval rights
+        // ❌ Default: No rights
         return false;
     }
-
-
 
     public function qrCodeValidation($qrCodeSession, $currentDateTime)
     {

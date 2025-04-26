@@ -22,21 +22,22 @@ class UserSeeder extends Seeder
         DB::table('users')->truncate();
         DB::statement('SET FOREIGN_KEY_CHECKS=1;');
 
+        // Predefined users for the first office (e.g., Diskominfo)
         $predefined = [
-            ['Admin', 'Diskominfo', 'admin@kominfo.go.id', 'admin123', '10001', 1],
-            ['Heppy', 'Dharmawan', 'kadin@kominfo.go.id', 'kadin123', '10002', 2],
-            ['Feri', 'Agriadi', 'sekretaris@kominfo.go.id', 'sekre123', '10003', 5],
-            ['Adel', 'Wiratama', 'kb-tatakelola@kominfo.go.id', 'kabid123', '10004', 7],
-            ['Dedy', 'Masry', 'kb-informatika@kominfo.go.id', 'kabid123', '10005', 10],
-            ['Alwa', 'Dudi', 'kb-ikp@kominfo.go.id', 'kabid123', '10006', 14],
+            ['Admin', 'Diskominfo', 'admin@kominfo.go.id', '10001', 1],
+            ['Heppy', 'Dharmawan', 'kadin@kominfo.go.id', '10002', 2],
+            ['Feri', 'Agriadi', 'sekretaris@kominfo.go.id', '10003', 5],
+            ['Adel', 'Wiratama', 'kb-tatakelola@kominfo.go.id', '10004', 7],
+            ['Dedy', 'Masry', 'kb-informatika@kominfo.go.id', '10005', 10],
+            ['Alwa', 'Dudi', 'kb-ikp@kominfo.go.id', '10006', 14],
         ];
 
-        foreach ($predefined as [$first, $last, $email, $pass, $nip, $orgUnitId]) {
+        foreach ($predefined as [$first, $last, $email, $nip, $orgUnitId]) {
             $userId = DB::table('users')->insertGetId([
                 'office_id' => 1,
                 'org_unit_id' => $orgUnitId,
                 'user_nip' => $nip,
-                'user_password' => Hash::make($pass),
+                'user_password' => Hash::make('password123'), // Default password
                 'user_first_name' => $first,
                 'user_last_name' => $last,
                 'email' => $email,
@@ -62,6 +63,7 @@ class UserSeeder extends Seeder
             ]);
         }
 
+        // Add dynamic users based on subunits
         $subUnits = [10, 11, 12];
         $index = 201000;
 
@@ -86,7 +88,7 @@ class UserSeeder extends Seeder
                     'office_id' => 1,
                     'org_unit_id' => $unitId,
                     'user_nip' => $nip,
-                    'user_password' => Hash::make('password123'),
+                    'user_password' => Hash::make('password123'), // Default password
                     'user_first_name' => $first,
                     'user_last_name' => $last,
                     'email' => strtolower($first . '.' . $last . '@example.com'),
@@ -111,6 +113,47 @@ class UserSeeder extends Seeder
                     'updated_at' => now(),
                 ]);
             }
+        }
+
+        // New office (Office of Human Resources)
+        $hrOfficeId = 2; // Assuming new office ID is 2
+        $hrPredefined = [
+            ['Sara', 'Mahendra', 'hradmin@hr.com', '20001', 6], // HR Admin
+            ['Rina', 'Setiawan', 'hrsekre@hr.com', '20002', 7],  // HR Secretary
+            ['Budi', 'Hartono', 'hrstaff1@hr.com', '20003', 8],  // HR Staff 1
+            ['Eka', 'Pratama', 'hrstaff2@hr.com', '20004', 9],    // HR Staff 2
+            ['Lia', 'Nugraha', 'hrstaff3@hr.com', '20005', 10],   // HR Staff 3
+        ];
+
+        foreach ($hrPredefined as [$first, $last, $email, $nip, $orgUnitId]) {
+            $userId = DB::table('users')->insertGetId([
+                'office_id' => $hrOfficeId,
+                'org_unit_id' => $orgUnitId,
+                'user_nip' => $nip,
+                'user_password' => Hash::make('password123'), // Default password
+                'user_first_name' => $first,
+                'user_last_name' => $last,
+                'email' => $email,
+                'user_phone_number' => $faker->phoneNumber,
+                'user_work_period' => '01/01/2020',
+                'user_n2_leave_quota' => 12,
+                'user_n1_leave_quota' => 12,
+                'user_n0_leave_quota' => 12,
+                'user_photo_url' => null,
+                'remember_token' => null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            DB::table('user_org_unit_assignments')->insert([
+                'user_id' => $userId,
+                'org_unit_id' => $orgUnitId,
+                'assigned_at' => now()->subYears(2),
+                'unassigned_at' => null,
+                'is_active' => true,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
         }
     }
 }

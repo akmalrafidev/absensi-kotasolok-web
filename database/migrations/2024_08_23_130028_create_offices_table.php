@@ -14,8 +14,8 @@ return new class extends Migration
     public function up()
     {
         Schema::create('offices', function (Blueprint $table) {
-            $table->id('office_id');
-            $table->uuid('office_manager')->unique();
+            $table->id('office_id')->autoIncrement();
+            // $table->uuid('office_manager')->unique();
             $table->string('office_name');
             $table->string('office_address');
             $table->string('office_lat');

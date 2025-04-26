@@ -47,8 +47,8 @@ class AttendanceSeeder extends Seeder
                 'attendance_logbook_rating' => $ratingOptions[array_rand($ratingOptions)],
                 'attendance_logbook_description' => fake()->sentence(),
                 'attendance_encrypted_device_id' => Str::random(16),
-                'created_at' => now(),
-                'updated_at' => now(),
+                'created_at' => $entryTime,
+                'updated_at' => $exitTime,
             ]);
         }
     }
