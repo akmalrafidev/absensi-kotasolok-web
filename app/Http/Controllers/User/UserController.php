@@ -241,6 +241,15 @@ class UserController extends Controller
             // Run leave quota initialization (ensure the user has the correct leave quota)
             $newUser->initializeLeaveQuota();
 
+            UserOrgUnitAssignment::create([
+                'user_id' => $newUser->user_id,
+                'org_unit_id' => $orgUnit->org_unit_id,
+                'assigned_at' => now(),
+                'is_active' => true,
+                'assignment_notes' => 'Initial assignment upon user creation'
+            ]);
+
+
             return redirect()->route('employee.list')
                 ->with('success', 'Data pegawai ' . $request->user_first_name . ' ' . $request->user_last_name . ' berhasil ditambahkan!');
         } catch (\Illuminate\Validation\ValidationException $e) {

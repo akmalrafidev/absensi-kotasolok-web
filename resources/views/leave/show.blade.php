@@ -261,7 +261,7 @@
                                             <div class="form-group">
                                                 <label>Alasan Penerimaan/Penolakan Cuti</label>
                                                 <input type="text" class="form-control"
-                                                    name="leave_history_approval_reason" placeholder="Isi alasan">
+                                                    name="leave_history_approval_reason" placeholder="Isi alasan" required>
                                             </div>
                                         </div>
 
