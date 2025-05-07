@@ -417,6 +417,7 @@ class LeaveController extends Controller
             $leave->leave_history_head_of_department_approval_reason = $reason;
 
             if ($status === 'Approved') {
+                Mail::to($leave->user->email)->send(new LeaveStatusNotification($leave));
                 $this->populateAttendanceWithLeave($leave);
             }
         } elseif ($isVerificator) {
