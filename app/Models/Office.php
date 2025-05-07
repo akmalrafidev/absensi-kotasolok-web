@@ -11,5 +11,11 @@ class Office extends Model
 
     protected $primaryKey = "office_id";
 
-    protected $guarded = [];
+    protected $fillable = [
+        'office_name',
+        'office_address',
+        'office_lat',
+        'office_long',
+        'office_geofence_radius'
+    ];
 }

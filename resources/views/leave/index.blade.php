@@ -22,7 +22,7 @@
             <div class="container-fluid">
                 <div class="row">
                     <section class="col-lg-12 connectedSortable">
-                        @if (Auth::user()->jobTitle->job_title_role != 'Admin')
+                        @if (Auth::user()->orgUnit->org_unit_name != 'Admin')
                         <div class="card">
                             <div class="card-header bg-primary text-white">
                                 <h5 class="mb-0">Sisa Kuota Cuti</h5>

@@ -54,10 +54,10 @@
                                     @endif
                                 </div>
                                 <div class="col-sm-2">
-                                    @if (Auth::user()->jobTitle->job_title_role == 'Admin' ||
-                                            Auth::user()->jobTitle->job_title_role == 'Head of Department' ||
-                                            Auth::user()->jobTitle->job_title_role == 'Secretary' ||
-                                            Auth::user()->jobTitle->job_title_role == 'Head of Sub Unit')
+                                    @if (Auth::user()->orgUnit->org_unit_name == 'Admin' ||
+                                            Auth::user()->orgUnit->org_unit_name == 'Kepala Dinas' ||
+                                            Auth::user()->orgUnit->org_unit_name == 'Sekretaris' ||
+                                            Auth::user()->orgUnit->org_unit_name == 'Kasubag')
                                         <a href="{{ route('employee.create') }}" class="btn btn-block btn-primary mb-3"> +
                                             Tambah
                                             Pegawai</a>
@@ -68,8 +68,7 @@
                                         <tr>
                                             <th>NIP</th>
                                             <th>Nama</th>
-                                            <th>Bidang Unit</th>
-                                            <th>Jabatan</th>
+                                            <th>Bidang Unit dan Jabatan</th>
                                             <th>Periode Aktif</th>
                                             <th>Aksi</th>
                                         </tr>
@@ -83,27 +82,24 @@
                                                         {{ $employee->user_first_name }} {{ $employee->user_last_name }}
                                                     </a>
                                                 </td>
-                                                <td>{{ $employee->workUnits->work_unit_name }}</td>
-                                                <td>{{ $employee->jobTitle->job_title_name }}</td>
-                                                <td>{{ $employee->workPeriod() }}</td>
+                                                <td>{{ $employee->orgUnit->org_unit_name }}</td>
+                                                <td>
+                                                    {{ $employee->workPeriod() }}</td>
                                                 <td>
 
-                                                    @if (Auth::user()->jobTitle->job_title_role == 'Head of Unit' || Auth::user()->jobTitle->job_title_role == 'Employee')
-                                                        Tidak tersedia
-                                                    @else
+                                                    @if (Auth::user()->orgUnit->org_unit_name == 'Admin' || Auth::user()->orgUnit->org_unit_name == 'Sekretaris')
                                                         <a href="
                                                     {{ route('employee.edit', ['userId' => $employee->user_id]) }}
                                                     "
                                                             class="btn btn-primary btn-sm" title="Edit">
                                                             <i class="fas fa-edit"></i>
                                                         </a>
-                                                        @if ($employee->jobTitle->job_title_role == 'Admin' || $employee->jobTitle->job_title_role == 'Head of Department')
-                                                        @else
-                                                            <button class="btn btn-danger btn-sm" title="Delete"
-                                                                onclick="confirmDelete({{ $employee->user_id }}, '{{ addslashes($employee->user_first_name) }}')">
-                                                                <i class="fas fa-trash"></i>
-                                                            </button>
-                                                        @endif
+                                                        <button class="btn btn-danger btn-sm" title="Delete"
+                                                            onclick="confirmDelete({{ $employee->user_id }}, '{{ addslashes($employee->user_first_name) }}')">
+                                                            <i class="fas fa-trash"></i>
+                                                        </button>
+                                                    @else
+                                                        Tidak Tersedia
                                                     @endif
 
 
@@ -116,7 +112,6 @@
                                             <th>NIP</th>
                                             <th>Nama</th>
                                             <th>Bidang Unit</th>
-                                            <th>Jabatan</th>
                                             <th>Periode Aktif</th>
                                             <th>Aksi</th>
                                         </tr>
@@ -147,26 +142,37 @@
 
         function confirmDelete(userId, userName) {
             Swal.fire({
-                title: 'Hapus data pegawai?',
-                text: `Apakah Anda yakin ingin menghapus ${userName}? Data yang sudah terhapus tidak bisa dikembalikan!`,
+                title: 'Nonaktifkan data pegawai?',
+                text: `Apakah Anda yakin ingin nonaktifkan ${userName}? Data pegawai dapat dilihat pada halaman Pegawai Non-Aktif.`,
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#d33',
                 cancelButtonColor: '#3085d6',
-                confirmButtonText: 'Hapus Data Pegawai!',
+                confirmButtonText: 'Non-aktifkan pegawai',
                 cancelButtonText: 'Batal',
             }).then(async (result) => {
                 if (result.isConfirmed) {
+                    Swal.fire({
+                        title: 'Memproses...',
+                        text: 'Mohon tunggu sebentar.',
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        showConfirmButton: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+
                     try {
                         const response = await axios.delete(`{{ url('employee/delete') }}/${userId}`, {
                             headers: {
-                                'X-CSRF-TOKEN': csrfToken, // Add CSRF token
+                                'X-CSRF-TOKEN': csrfToken,
                             }
                         });
 
                         Swal.fire({
-                            title: 'Data sudah dihapus!',
-                            text: `${userName} sudah dihapus dari sistem.`,
+                            title: 'Operasi berhasil!',
+                            text: `${userName} sudah dinonaktifkan dari sistem.`,
                             icon: 'success',
                             timer: 5000,
                             showConfirmButton: false,
@@ -178,7 +184,7 @@
                         Swal.fire({
                             icon: 'error',
                             title: 'Oops...',
-                            text: error.response?.data?.message || `Failed to delete ${userName}!`,
+                            text: error.response?.data?.message || `Gagal menghapus ${userName}!`,
                         });
 
                         console.error('Failed to delete employee:', error.response?.data?.message || error

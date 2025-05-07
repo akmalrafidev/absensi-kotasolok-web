@@ -64,12 +64,8 @@
                                                 {{ $attendanceData->user->user_last_name }}</td>
                                         </tr>
                                         <tr>
-                                            <th><i class="fas fa-building"></i> Unit Kerja</th>
-                                            <td>{{ $attendanceData->user->workUnits->work_unit_name }}</td>
-                                        </tr>
-                                        <tr>
-                                            <th><i class="fas fa-briefcase"></i> Bagian</th>
-                                            <td>{{ $attendanceData->user->jobTitle->job_title_name }}</td>
+                                            <th><i class="fas fa-building"></i>Jabatan</th>
+                                            <td>{{ $attendanceData->user->orgUnit->org_unit_name }}</td>
                                         </tr>
                                         <tr>
                                             <th><i class="fas fa-clock"></i> Jam Masuk</th>
@@ -172,10 +168,10 @@
                                 </div>
 
                                 <!-- Form for Employees -->
-                                @if (Auth::user()->jobTitle->job_title_role == 'Secretary' ||
-                                        (Auth::user()->jobTitle->job_title_role == 'Head of Sub Unit' &&
-                                            $attendanceData->user->jobTitle->job_title_role != 'Secretary') ||
-                                        (Auth::user()->jobTitle->job_title_role == 'Head of Unit' &&
+                                @if (Auth::user()->orgUnit->org_unit_name == 'Sekretaris' ||
+                                        (Auth::user()->orgUnit->org_unit_name == 'Kasubag' &&
+                                            $attendanceData->user->orgUnit->org_unit_name != 'Sekretaris') ||
+                                        (Auth::user()->orgUnit->org_unit_name == 'Kasubag' &&
                                             Auth::user()->user_work_unit == $attendanceData->user->user_work_unit))
                                     <hr>
                                     <form method="POST" id="attendance_acceptance_form"

@@ -17,49 +17,30 @@ class DashboardController extends Controller
      */
     public function index(Request $request)
     {
-        // Get the authenticated user and their role
-        $user = $request->user()->load(['jobTitle', 'workUnits']);
-        $role = $user->jobTitle ? $user->jobTitle->job_title_role : 'Undefined Role';
+        $user = $request->user()->load('orgUnit');
+        $role = optional($user->orgUnit)->org_unit_name ?? 'Undefined Role';
 
-        // Get the date ranges
+        // dd($role);
         $today = now()->toDateString();
         $startOfMonth = now()->startOfMonth()->toDateString();
         $startOfWeek = now()->startOfWeek()->toDateString();
 
-        // Initialize counts
-        $todayAttendanceCount = 0;
-        $leaveCount = 0;
-        $lateCount = 0;
-        $earlyExitCount = 0;
-        $usersWithLeaveCount = 0;
-
-        // Initialize Chart.js data arrays
-        $employeeCounts = [];
-        $monthlyAttendance = [];
-        $weeklyAttendance = [];
-        $lateByWorkUnit = [];
-        $logbookRatings = [];
-
-        // Define the base query
         $query = Attendance::query();
 
         // Role-based filtering
-        if (in_array($role, ['Admin', 'Head of Department', 'Secretary'])) {
-            // Admin, Head of Department, and Secretary: No restrictions
-        } elseif (in_array($role, ['Head of Unit', 'Head of Sub Unit'])) {
-            // Head of Unit: Show only employees in the same unit, but exclude themselves
+        if (in_array($role, ['Admin', 'Kepala Dinas', 'Sekretaris'])) {
+            // No restriction
+        } elseif (str_starts_with($role, 'Kabid')) {
             $query->whereHas('user', function ($q) use ($user) {
-                $q->where('user_work_unit', $user->user_work_unit)
-                    ->where('user_id', '!=', $user->user_id);
+                $q->where('org_unit_id', $user->org_unit_id)->where('user_id', '!=', $user->user_id);
             });
-        } elseif ($role === 'Employee') {
-            // Employee: Only their own data
+        } elseif (in_array($role, ['Penata Layanan', 'Programmer', 'Analis Humas'])) {
             $query->where('user_id', $user->user_id);
         } else {
             return redirect()->route('unauthorized');
         }
 
-        // **Existing counts (keeping previous logic)**
+        // Counts
         $todayAttendanceCount = (clone $query)->whereDate('attendance_entry_time', $today)->count();
         $leaveCount = (clone $query)->where('attendance_entry_status', 'Leave')->count();
         $lateCount = (clone $query)->where('attendance_entry_status', 'Late')->count();
@@ -71,20 +52,29 @@ class DashboardController extends Controller
             ->distinct('user_id')
             ->count('user_id');
 
-        // **Employee count per unit including Head of Unit (rounded)**
-        if (in_array($role, ['Admin', 'Head of Department', 'Secretary', 'Head of Sub Unit'])) {
-            $employeeCounts = User::whereIn('user_work_unit', [1, 2, 3])
-                ->whereHas('jobTitle', function ($query) {
-                    $query->whereIn('job_title_role', ['Employee', 'Head of Unit']);
-                })
-                ->selectRaw('user_work_unit, COUNT(*) as total')
-                ->groupBy('user_work_unit')
-                ->pluck('total', 'user_work_unit')
-                ->map(fn($count) => round($count)) // Ensure whole numbers
+        // Employee count per unit (only visible to higher roles)
+        $employeeCounts = [];
+        $lateByWorkUnit = [];
+
+        if (in_array($role, ['Admin', 'Kepala Dinas', 'Sekretaris'])) {
+            $employeeCounts = User::with('orgUnit')
+                ->whereHas('orgUnit')
+                ->get()
+                ->groupBy(fn($user) => optional($user->orgUnit)->org_unit_name)
+                ->map(fn($group) => $group->count())
+                ->filter() // optional: remove null keys
+                ->toArray();
+
+
+            $lateByWorkUnit = User::with(['orgUnit', 'attendances' => fn($q) => $q->where('attendance_entry_status', 'Late')])
+                ->get()
+                ->groupBy(fn($user) => optional($user->orgUnit)->org_unit_name)
+                ->map(fn($group) => $group->flatMap->attendances->count())
+                ->filter()
                 ->toArray();
         }
 
-        // **Monthly Attendance Data (Pie Chart)**
+        // Monthly Attendance
         $monthlyAttendance = (clone $query)
             ->whereBetween('attendance_entry_time', [$startOfMonth, now()->endOfDay()])
             ->selectRaw('attendance_entry_status, COUNT(*) as total')
@@ -92,7 +82,7 @@ class DashboardController extends Controller
             ->pluck('total', 'attendance_entry_status')
             ->toArray();
 
-        // **Weekly Attendance Data (Pie Chart)**
+        // Weekly Attendance
         $weeklyAttendance = (clone $query)
             ->whereBetween('attendance_entry_time', [$startOfWeek, now()->endOfDay()])
             ->selectRaw('attendance_entry_status, COUNT(*) as total')
@@ -100,37 +90,17 @@ class DashboardController extends Controller
             ->pluck('total', 'attendance_entry_status')
             ->toArray();
 
-        // **Late Attendance by Work Unit (Bar Chart)**
-        if (in_array($role, ['Admin', 'Head of Department', 'Secretary', 'Head of Sub Unit'])) {
-            $lateByWorkUnit = User::whereIn('user_work_unit', [1, 2, 3])
-                ->whereHas('attendances', function ($q) {
-                    $q->where('attendance_entry_status', 'Late');
-                })
-                ->selectRaw('user_work_unit, COUNT(*) as total')
-                ->groupBy('user_work_unit')
-                ->pluck('total', 'user_work_unit')
-                ->toArray();
+        // Logbook Ratings
+        $logbookRatingsQuery = (clone $query)->whereNotNull('attendance_logbook_rating')
+            ->selectRaw('attendance_logbook_rating, COUNT(*) as total')
+            ->groupBy('attendance_logbook_rating');
+
+        if (!in_array($role, ['Admin', 'Kepala Dinas', 'Sekretaris', 'Kabid Tata Kelola', 'Kabid Informatika', 'Kabid IKP'])) {
+            $logbookRatingsQuery->where('user_id', $user->user_id);
         }
 
-        // **Logbook Ratings (Pie Chart)**
-        if (in_array($role, ['Admin', 'Head of Department', 'Secretary', 'Head of Unit', 'Head of Sub Unit'])) {
-            // Higher roles can see all employees' logbook ratings
-            $logbookRatings = (clone $query)
-                ->whereNotNull('attendance_logbook_rating')
-                ->selectRaw('attendance_logbook_rating, COUNT(*) as total')
-                ->groupBy('attendance_logbook_rating')
-                ->pluck('total', 'attendance_logbook_rating')
-                ->toArray();
-        } elseif ($role === 'Employee') {
-            // Employees can only see their own logbook ratings
-            $logbookRatings = (clone $query)
-                ->whereNotNull('attendance_logbook_rating')
-                ->where('user_id', $user->user_id)
-                ->selectRaw('attendance_logbook_rating, COUNT(*) as total')
-                ->groupBy('attendance_logbook_rating')
-                ->pluck('total', 'attendance_logbook_rating')
-                ->toArray();
-        }
+        $logbookRatings = $logbookRatingsQuery->pluck('total', 'attendance_logbook_rating')->toArray();
+
 
         return view('dashboard.index', [
             'title' => 'Dashboard',

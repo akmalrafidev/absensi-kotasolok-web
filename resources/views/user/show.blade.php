@@ -50,10 +50,10 @@
                                     <dd class="col-sm-8">{{ $employee->email }}</dd>
                                     <dt class="col-sm-4">Nomor Telepon</dt>
                                     <dd class="col-sm-8">{{ $employee->user_phone_number }}</dd>
-                                    <dt class="col-sm-4">Unit Kerja</dt>
-                                    <dd class="col-sm-8">{{ $employee->workUnits->work_unit_name }}
-                                    <dt class="col-sm-4">Bagian</dt>
-                                    <dd class="col-sm-8">{{ $employee->jobTitle->job_title_name }}
+                                    <dt class="col-sm-4">Unit dan Bagian Kerja</dt>
+                                    <dd class="col-sm-8">{{ $employee->orgUnit->org_unit_name }}
+                                    {{-- <dt class="col-sm-4">Bagian</dt>
+                                    <dd class="col-sm-8">{{ $employee->jobTitle->job_title_name }} --}}
                                     <dt class="col-sm-4">Periode Bekerja</dt>
                                     <dd class="col-sm-8">{{ $employee->workPeriod() }}
                                     </dd>

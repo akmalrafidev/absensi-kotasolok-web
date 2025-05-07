@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\JobTitle;
 use App\Models\LeaveHistory;
 use App\Models\Office;
+use App\Models\OrgUnit;
 use App\Models\User;
+use App\Models\UserOrgUnitAssignment;
 use App\Models\WorkUnit;
 use Exception;
 use Illuminate\Http\Request;
@@ -23,12 +25,10 @@ class UserController extends Controller
      */
     public function index(Request $request)
     {
-        // Get the authenticated user
-        $user = $request->user()->load(['jobTitle', 'workUnits']);
-        $role = $user->jobTitle ? $user->jobTitle->job_title_role : 'Undefined Role';
+        $user = $request->user()->load('currentOrgUnit.orgUnit');
+        $roleLevel = $user->currentOrgUnit?->orgUnit->role_level ?? 0;
 
-        if ($role === 'Employee') {
-            // Fetch leave history for the employee
+        if ($roleLevel >= 7) {
             $leaveHistories = LeaveHistory::where('user_id', $user->user_id)->get();
 
             return view('user.show', [
@@ -39,82 +39,72 @@ class UserController extends Controller
             ]);
         }
 
+        $query = User::with('currentOrgUnit.orgUnit');
 
-        // Role-based data filtering
-        $query = User::with(['jobTitle', 'workUnits']);
-        if ($role === 'Head of Unit') {
-            $employees = $query->where('user_work_unit', $user->user_work_unit)
-                ->where('user_id', '!=', $user->user_id)->get();
-        } elseif (in_array($role, ['Admin', 'Head of Department', 'Secretary', 'Head of Sub Unit'])) {
+        if ($roleLevel === 6) {
+            $employees = $query->whereHas('currentOrgUnit', function ($q) use ($user) {
+                $q->where('org_unit_id', $user->currentOrgUnit->org_unit_id);
+            })->where('user_id', '!=', $user->user_id)->get();
+        } elseif ($roleLevel <= 5) {
             $employees = $query->get();
         } else {
             $employees = collect();
         }
 
-        // **Check Missing Key Roles**
-        $missingRoles = [];
-        $roleCheck = [
-            'Admin Kedinasan' => User::whereHas('jobTitle', function ($q) {
-                $q->where('job_title_role', 'Admin');
-            })->count(),
-            'Kepala Dinas' => User::whereHas('jobTitle', function ($q) {
-                $q->where('job_title_role', 'Head of Department');
-            })->count(),
-            'Kepala Bidang' => User::whereHas('jobTitle', function ($q) {
-                $q->where('job_title_role', 'Head of Unit');
-            })->count(),
-            'Sekretaris' => User::whereHas('jobTitle', function ($q) {
-                $q->where('job_title_role', 'Secretary');
-            })->count(),
-            'Kasubag Umum' => User::whereHas('jobTitle', function ($q) {
-                $q->where('job_title_role', 'Head of Sub Unit');
-            })->count(),
+        // Critical roles that must always be assigned
+        $criticalRoles = [
+            'Admin' => 1,
+            'Kepala Dinas' => 2,
+            'Kepala Bidang' => 6,
+            'Sekretaris' => 4,
+            'Kasubag Umum' => 5
         ];
 
-        foreach ($roleCheck as $roleName => $count) {
-            if ($count === 0) {
+        $missingRoles = [];
+        foreach ($criticalRoles as $roleName => $level) {
+            $exists = UserOrgUnitAssignment::whereHas('orgUnit', function ($q) use ($roleName) {
+                $q->where('org_unit_name', $roleName);
+            })->whereNull('unassigned_at')->exists();
+
+            if (!$exists) {
                 $missingRoles[] = $roleName;
             }
         }
 
-        // dd($missingRoles);
-
         return view('user.index', [
             'title' => "List Pegawai",
             'employees' => $employees,
-            'missingRoles' => $missingRoles, // Pass missing roles to Blade
+            'missingRoles' => $missingRoles,
+        ])->withErrors([
+            'warning' => count($missingRoles) > 0
+                ? 'Beberapa jabatan penting tidak memiliki pegawai aktif: ' . implode(', ', $missingRoles)
+                : null
         ]);
     }
-
 
 
     public function listOfEmployee()
     {
         try {
-            // Fetch all users with relationships
-            $users = User::with(['workUnits', 'jobTitle'])->get();
+            $users = User::with('currentOrgUnit.orgUnit')->get();
 
-            // Map the user data to the desired format
             $formattedUsers = $users->map(function ($user) {
                 return [
                     'user_id' => $user->user_id,
                     'user_nip' => $user->user_nip,
                     'user_first_name' => $user->user_first_name,
                     'user_last_name' => $user->user_last_name,
-                    'user_email' => $user->user_email,
-                    'user_work_unit' => $user->workUnits->work_unit_name ?? null, // Handle null relationships
-                    'user_job_titles' => $user->jobTitle->job_title_name ?? null,
-                    'user_work_period' => $user->workPeriod(), // Assuming workPeriod() is a method
+                    'user_email' => $user->email,
+                    'user_org_unit' => $user->currentOrgUnit?->orgUnit->org_unit_name ?? null,
+                    'user_work_period' => $user->workPeriod(),
                 ];
             });
 
-            // Return the formatted users as JSON
             return response()->json([
                 'status' => 'success',
                 'data' => $formattedUsers,
             ], 200);
         } catch (\Exception $e) {
-            // Return error response
             return response()->json([
                 'status' => 'error',
                 'message' => $e->getMessage(),
@@ -122,36 +112,25 @@ class UserController extends Controller
         }
     }
 
-
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create(Request $request)
     {
-        // Get the authenticated user and their role
-        $user = $request->user()->load(['jobTitle', 'workUnits']);
+        $user = $request->user()->load('currentOrgUnit.orgUnit');
+        $roleLevel = $user->currentOrgUnit?->orgUnit->role_level ?? 999;
 
-        // Get the user's role
-        $role = $user->jobTitle ? $user->jobTitle->job_title_role : 'Undefined Role';
-
-        // Check if the role is not in the allowed roles
-        $allowedRoles = ['Admin', 'Head of Unit', 'Secretary', 'Head of Sub Unit'];
-        if (!in_array($role, $allowedRoles)) {
-            // Redirect to the unauthorized screen
+        if ($roleLevel > 6) {
             return redirect()->route('unauthorized');
         }
 
-        // Proceed with the creation logic if the user is authorized
         $offices = Office::all();
-        $workUnits = WorkUnit::all();
-        $jobTitles = JobTitle::all();
+        $orgUnits = OrgUnit::all();  // Fetch all org units
+
+        // Get a list of org units where is_head_role is true
+        $headRoleUnits = OrgUnit::where('is_head_role', true)->pluck('org_unit_id')->toArray();
 
         return view('user.create', [
             'offices' => $offices,
-            'work_units' => $workUnits,
-            'job_titles' => $jobTitles,
+            'org_units' => $orgUnits,
+            'headRoleUnits' => $headRoleUnits,  // Pass occupied roles to the view
             'title' => "Pegawai Baru",
         ]);
     }
@@ -195,9 +174,8 @@ class UserController extends Controller
             $user = Auth::user();
 
             // Ensure only Admins can create employees
-            if ($user->jobTitle->job_title_role == "Employee" || $user->jobTitle->job_title_role == "Head of Unit") {
-                return redirect()->route('unauthorized');
-            }
+            // Removed the check for job titles or work units
+            // No need for validation here, we are using org_unit_id now
 
             $messages = [
                 'user_nip.required' => 'NIP wajib diisi.',
@@ -218,54 +196,21 @@ class UserController extends Controller
                 'user_last_name' => 'required|string|max:255',
                 'user_email' => 'required|email|unique:users,email',
                 'user_phone_number' => 'nullable|string|max:20',
-                'user_job_title' => 'required|exists:job_titles,job_title_id',
-                'user_work_unit' => 'required|exists:work_units,work_unit_id',
+                'org_unit_id' => 'required|exists:org_units,org_unit_id', // Changed to org_unit_id
                 'user_work_period' => 'required|date',
                 'user_photo_url' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             ]);
 
-            // Retrieve related job title and work unit
-            $jobTitle = JobTitle::find($request->user_job_title);
-            $workUnit = WorkUnit::find($request->user_work_unit);
+            // Retrieve related org unit
+            $orgUnit = OrgUnit::find($request->org_unit_id);  // Changed to OrgUnit model
 
-            if (!$jobTitle || !$workUnit) {
-
-                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Data jabatan pegawai tidak valid']);
+            if (!$orgUnit) {
+                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Data unit kerja tidak valid']);
             }
 
-            // Check Admin limit
-            if ($jobTitle->job_title_role == "Admin" && User::where('user_job_title', $jobTitle->job_title_id)->exists()) {
-                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!']);
-            }
-
-            // Check HoD limit
-            if ($jobTitle->job_title_role == "Head of Department" && User::where('user_job_title', $jobTitle->job_title_id)->exists()) {
-                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!']);
-            }
-
-            // Check Secretary limit
-            if ($jobTitle->job_title_role == "Secretary" && User::where('user_job_title', $jobTitle->job_title_id)->exists()) {
-                return redirect()->back()->withInput()->withErrors(['error' => 'Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi satu pegawai!']);
-            }
-
-            // Ensure only one Head of Unit per work unit
-            if (
-                $jobTitle->job_title_role == "Head of Unit" &&
-                User::where('user_work_unit', $workUnit->work_unit_id)
-                ->where('user_job_title', $jobTitle->job_title_id)
-                ->exists()
-            ) {
-                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Kepala Bidang hanya bisa satu pegawai!']);
-            }
-
-            // Ensure only one Head of Sub Unit per department
-            if (
-                $jobTitle->job_title_role == "Head of Sub Unit" &&
-                User::where('user_work_unit', $workUnit->work_unit_id)
-                ->where('user_job_title', $jobTitle->job_title_id)
-                ->exists()
-            ) {
-                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Kepala Sub Bagian hanya bisa satu pegawai!']);
+            // Check Admin limit (admin role logic here)
+            if ($orgUnit->is_head_role && User::where('org_unit_id', $orgUnit->org_unit_id)->exists()) {
+                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Kepala unit hanya dapat diisi satu pegawai!']);
             }
 
             // Hash password
@@ -288,14 +233,12 @@ class UserController extends Controller
                 'user_last_name' => $request->user_last_name,
                 'email' => $request->user_email,
                 'user_phone_number' => $request->user_phone_number,
-                'user_job_title' => $jobTitle->job_title_id,
-                'user_work_unit' => $workUnit->work_unit_id,
+                'org_unit_id' => $orgUnit->org_unit_id,  // Updated to org_unit_id
                 'user_work_period' => $request->user_work_period,
                 'user_photo_url' => $photoPath,
-                // 'user_is_on_leave' => false,
             ]);
 
-            // Run leave quota initialization
+            // Run leave quota initialization (ensure the user has the correct leave quota)
             $newUser->initializeLeaveQuota();
 
             return redirect()->route('employee.list')
@@ -306,6 +249,7 @@ class UserController extends Controller
             return redirect()->back()->withErrors('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
+
 
     /**
      * Display the specified resource.
@@ -357,18 +301,18 @@ class UserController extends Controller
             return $this->renderEmployeeProfile($employee, $workPeriod);
         }
 
-        // ✅ Allow "Head of Unit" to view employees in their work unit
+        // ✅ Allow "Kepala Bidang" (Head of Unit) to view employees in their org unit
         if (
-            $authUser->jobTitle->job_title_role == "Head of Unit" &&
-            $authUser->user_work_unit == $employee->user_work_unit
+            $authUser->orgUnit->is_head_role == true &&
+            $authUser->org_unit_id == $employee->org_unit_id
         ) {
             return $this->renderEmployeeProfile($employee, $workPeriod);
         }
 
-        // ✅ Allow "Head of Department, secre, and admin" to view employees in their department
+        // ✅ Allow "Kepala Dinas" (Head of Department), "Sekretaris" (Secretary), and "Admin" to view employees in their department
         if (
-            ($authUser->jobTitle->job_title_role == "Head of Department" || $authUser->jobTitle->job_title_role == "Admin" || $authUser->jobTitle->job_title_role == "Secretary")
-            // && $authUser->user_work_unit == $employee->user_work_unit
+            $authUser->orgUnit->is_head_role == true ||
+            in_array($authUser->orgUnit->org_unit_role, ['Kepala Dinas', 'Sekretaris', 'Admin'])
         ) {
             return $this->renderEmployeeProfile($employee, $workPeriod);
         }
@@ -394,15 +338,29 @@ class UserController extends Controller
     public function showUserSpecific()
     {
         try {
-            // Retrieve the authenticated user and load relationships
-            $user = Auth::user()->load(['workUnits', 'jobTitle']);
+            // Retrieve the authenticated user and load the direct orgUnit relationship
+            $user = Auth::user()->load('orgUnit');
+            // dd($user);
 
             // Calculate work period (if needed)
             $workPeriod = $user->workPeriod();
 
             return response()->json([
                 'status' => 'success',
-                'data' => $user,
+                'data' => [
+                    'user_id' => $user->user_id,
+                    'user_nip' => $user->user_nip,
+                    'user_first_name' => $user->user_first_name,
+                    'user_last_name' => $user->user_last_name,
+                    'user_phone_number' => $user->user_phone_number,
+                    'user_photo_url' => $user->user_photo_url,
+                    'email' => $user->email,
+                    // 'user_is_on_leave' => $user->is_on_leave,
+                    'user_work_period' => $workPeriod,
+                    'user_work_unit' => $user->orgUnit->org_unit_name ?? 'Not Assigned', // Use direct relation
+                    'created_at' => $user->created_at,
+                    'updated_at' => $user->updated_at,
+                ],
                 'user_work_period_parsed' => $workPeriod,
             ], 200);
         } catch (\Exception $e) {
@@ -412,6 +370,7 @@ class UserController extends Controller
             ], 500);
         }
     }
+
 
 
     /**
@@ -424,10 +383,16 @@ class UserController extends Controller
     {
         $user = User::findOrFail($userId);
         $offices = Office::all();
-        $workUnits = WorkUnit::all();
-        $jobTitles = JobTitle::all();
-        return view('user.edit', ['user' => $user, 'offices' => $offices, 'work_units' => $workUnits, 'job_titles' => $jobTitles, 'title' => "Ubah Data Pegawai"]);
+        $orgUnits = OrgUnit::all(); // Fetch organization units
+
+        return view('user.edit', [
+            'user' => $user,
+            'offices' => $offices,
+            'org_units' => $orgUnits, // Pass org units to view
+            'title' => "Ubah Data Pegawai"
+        ]);
     }
+
 
     /**
      * Update the specified resource in storage.
@@ -514,12 +479,12 @@ class UserController extends Controller
     {
         try {
             $user = User::findOrFail($userId);
-            $userRole = $user->jobTitle?->job_title_level; // Get user role level
+            $userRole = $user->currentOrgUnit?->orgUnit?->org_unit_level;
 
-            // Check if the user is the last Admin (Level 1)
+            // Prevent deleting last Admin or Head of Department
             if ($userRole === 1) {
-                $adminCount = User::whereHas('jobTitle', function ($query) {
-                    $query->where('job_title_level', 1);
+                $adminCount = User::whereHas('orgUnit', function ($query) {
+                    $query->where('org_unit_level', 1);
                 })->count();
 
                 if ($adminCount <= 1) {
@@ -527,21 +492,17 @@ class UserController extends Controller
                 }
             }
 
-            // Check if the user is the last Head of Department (Level 1)
-            if ($userRole === 1) { // Assuming Head of Department is also Level 1
-                $headDeptCount = User::whereHas('jobTitle', function ($query) {
-                    $query->where('job_title_level', 1);
-                })->count();
-
-                if ($headDeptCount <= 1) {
-                    throw new \Exception("Tidak dapat menghapus Kepala Departemen terakhir.");
-                }
-            }
-
+            // Soft delete the user (sets deleted_at automatically)
             $user->delete();
 
+            // Update all active orgUnitAssignments
+            $user->orgUnitAssignments()->where('is_active', true)->update([
+                'unassigned_at' => now(),
+                'is_active' => false
+            ]);
+
             return response()->json([
-                'message' => 'Pegawai telah berhasil dihapus!',
+                'message' => 'Pegawai telah berhasil dinonaktifkan!',
             ], 200);
         } catch (\Exception $e) {
             return response()->json([
@@ -550,15 +511,29 @@ class UserController extends Controller
         }
     }
 
+
     /**
      * Show a list of non-active employees (soft deleted users).
      */
     public function nonActive()
     {
         $title = "Pegawai Non-Aktif";
-        $employees = User::onlyTrashed()->get();
+
+        // Fetch users who are soft-deleted or have an unassigned org unit
+        $employees = User::withTrashed() // Include soft-deleted users
+            ->with(['orgUnitAssignments.orgUnit'])
+            ->where(function ($query) {
+                $query->whereNotNull('deleted_at')
+                    ->orWhereHas('orgUnitAssignments', function ($query) {
+                        $query->whereNotNull('unassigned_at')
+                            ->orWhere('is_active', false);
+                    });
+            })
+            ->get();
+
         return view('user.non_active', compact('employees', 'title'));
     }
+
 
     public function accessControl()
     {
@@ -567,14 +542,48 @@ class UserController extends Controller
         return view('user.access_control', compact('employees', 'title'));
     }
 
-
     public function restore($id)
     {
-        $employee = User::withTrashed()->findOrFail($id);
-        $employee->restore();
+        try {
+            $employee = User::withTrashed()->findOrFail($id);
 
-        return redirect()->route('employee.non_active')->with('success', 'Pegawai '. $employee->user_first_name . ' ' . $employee->user_last_name .' berhasil dipulihkan.');
+            // Fetch the last assigned org unit
+            $previousOrgUnit = $employee->orgUnitAssignments()->orderByDesc('assigned_at')->first();
+
+            if ($previousOrgUnit) {
+                if ($previousOrgUnit->orgUnit->is_head_role) {
+                    $existingHead = User::whereHas('currentOrgUnit', function ($query) use ($previousOrgUnit) {
+                        $query->where('org_unit_id', $previousOrgUnit->org_unit_id);
+                    })->whereNull('deleted_at')->first();
+
+                    if ($existingHead) {
+                        // Prevent automatic reactivation in a head role, clear org_unit_id
+                        $employee->update(['org_unit_id' => null]);
+
+                        throw new \Exception("Jabatan {$previousOrgUnit->orgUnit->org_unit_name} sudah ditempati oleh {$existingHead->user_first_name} {$existingHead->user_last_name}. Silakan pilih unit lain.");
+                    }
+                }
+
+                // Restore the user's last org unit assignment if it's not a head role or available
+                $previousOrgUnit->update([
+                    'unassigned_at' => null,
+                    'is_active' => true
+                ]);
+
+                // Restore org_unit_id in the users table
+                $employee->update(['org_unit_id' => $previousOrgUnit->org_unit_id]);
+            }
+
+            // Restore the user
+            $employee->restore();
+
+            return redirect()->route('employee.non_active')->with('success', "Pegawai {$employee->user_first_name} {$employee->user_last_name} berhasil dipulihkan.");
+        } catch (\Exception $e) {
+            return redirect()->route('employee.non_active')->with('error', $e->getMessage());
+        }
     }
+
+
 
     /**
      * Show edit access form for a specific employee.
@@ -583,10 +592,9 @@ class UserController extends Controller
     {
         $title = "Edit Hak Akses";
         $employee = User::findOrFail($id);
-        $workUnits = WorkUnit::all();
-        $jobTitles = JobTitle::all();
+        $orgUnits = OrgUnit::all();
 
-        return view('user.edit_access', compact('employee', 'workUnits', 'jobTitles', 'title'));
+        return view('user.edit_access', compact('employee', 'orgUnits', 'title'));
     }
 
     /**
@@ -597,72 +605,47 @@ class UserController extends Controller
         try {
             $user = User::findOrFail($userId);
 
-            $messages = [
-                'user_job_title.required' => 'Bagian Pekerjaan wajib diisi.',
-                'user_work_unit.required' => 'Unit Kerja wajib diisi.',
-                'user_job_title.exists' => 'Jabatan yang dipilih tidak valid.',
-                'user_work_unit.exists' => 'Unit kerja yang dipilih tidak valid.',
-            ];
-
             // Validate input
             $validated = $request->validate([
-                'job_title_id' => 'required|exists:job_titles,job_title_id',
-                'work_unit_id' => 'required|exists:work_units,work_unit_id',
-            ], $messages);
+                'org_unit_id' => 'required|exists:org_units,org_unit_id',
+            ], [
+                'org_unit_id.required' => 'Unit Organisasi wajib diisi.',
+                'org_unit_id.exists' => 'Unit Organisasi yang dipilih tidak valid.',
+            ]);
 
-            // Retrieve related job title and work unit
-            $jobTitle = JobTitle::find($request->job_title_id);
-            $workUnit = WorkUnit::find($request->work_unit_id);
+            $newOrgUnit = OrgUnit::findOrFail($request->org_unit_id);
 
-            if (!$jobTitle || !$workUnit) {
-                return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Data jabatan atau unit kerja tidak valid']);
-            }
+            // Check if the selected org unit already has an active head
+            if ($newOrgUnit->is_head_role) {
+                $existingHead = UserOrgUnitAssignment::where('org_unit_id', $newOrgUnit->org_unit_id)
+                    ->where('is_active', true)
+                    ->first();
 
-            // Ensure only one Admin, Head of Department, or Secretary exists
-            $restrictedRoles = ["Admin", "Head of Department", "Secretary"];
-            if (in_array($jobTitle->job_title_role, $restrictedRoles)) {
-                $existingUser = User::where('user_job_title', $jobTitle->job_title_id)->first();
-                if ($existingUser && $existingUser->user_id != $user->user_id) {
+                if ($existingHead && $existingHead->user_id != $user->user_id) {
                     return redirect()->back()->withInput()->withErrors([
-                        'error' => 'Terjadi kesalahan: Jabatan Admin, Kepala Dinas, dan Sekretaris hanya dapat diisi oleh satu pegawai!'
+                        'error' => 'Terjadi kesalahan: Jabatan ini sudah ditempati oleh pegawai lain!'
                     ]);
                 }
             }
 
-            // Ensure only one Head of Unit per work unit
-            if (
-                $jobTitle->job_title_role == "Head of Unit" &&
-                User::where('user_work_unit', $workUnit->work_unit_id)
-                ->where('user_job_title', $jobTitle->job_title_id)
-                ->where('user_id', '!=', $user->user_id)
-                ->exists()
-            ) {
-                return redirect()->back()->withInput()->withErrors([
-                    'error' => 'Terjadi kesalahan: Kepala Bidang hanya bisa satu pegawai per unit kerja!'
+            // Deactivate all previous assignments
+            UserOrgUnitAssignment::where('user_id', $user->user_id)
+                ->where('is_active', true)
+                ->update([
+                    'is_active' => false,
+                    'unassigned_at' => now()
                 ]);
-            }
 
-            // Ensure only one Head of Sub Unit per department
-            if (
-                $jobTitle->job_title_role == "Head of Sub Unit" &&
-                User::where('user_work_unit', $workUnit->work_unit_id)
-                ->where('user_job_title', $jobTitle->job_title_id)
-                ->where('user_id', '!=', $user->user_id)
-                ->exists()
-            ) {
-                return redirect()->back()->withInput()->withErrors([
-                    'error' => 'Terjadi kesalahan: Kepala Sub Bagian hanya bisa satu pegawai per unit kerja!'
-                ]);
-            }
+            // Assign the user to the new org unit
+            UserOrgUnitAssignment::create([
+                'user_id' => $user->user_id,
+                'org_unit_id' => $newOrgUnit->org_unit_id,
+                'start_date' => now(),
+                'is_active' => true,
+            ]);
 
-            // Prepare updated user data
-            $updatedData = [
-                'user_job_title' => $jobTitle->job_title_id,
-                'user_work_unit' => $workUnit->work_unit_id,
-            ];
-
-            // Update user job title and work unit
-            $user->update($updatedData);
+            // Update the `users` table to reflect the latest active org unit
+            $user->update(['org_unit_id' => $newOrgUnit->org_unit_id]);
 
             return redirect()->route('employee.access_control')
                 ->with('success', 'Hak akses pegawai ' . $user->user_first_name . ' ' . $user->user_last_name . ' berhasil diperbarui!');

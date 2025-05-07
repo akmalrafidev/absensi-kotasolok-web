@@ -7,6 +7,7 @@ use App\Http\Requests\Attendance\AttendanceHistoryRequest;
 use App\Http\Requests\Attendance\AttendanceRequest;
 use App\Http\Requests\Attendance\AttendanceWithInterferenceRequest;
 use App\Models\Attendance;
+use App\Models\Office;
 use App\Models\QrCode;
 use App\Models\User;
 use Carbon\Carbon;
@@ -16,6 +17,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class AttendanceController extends Controller
 {
@@ -31,30 +33,30 @@ class AttendanceController extends Controller
             return redirect()->route('login')->with('error', 'Please log in to access the dashboard.');
         }
 
-        // Get the authenticated user and their role
-        $user = $request->user()->load(['jobTitle', 'workUnits']);
-        $userRole = $user->jobTitle->job_title_role ?? null;
+        // Get the authenticated user and their role based on org_unit
+        $user = $request->user()->load('orgUnit');
+        $userRole = $user->orgUnit->org_unit_name ?? null; // Retrieve role name
 
         // Base query for attendance data, ordered by latest created_at
-        $query = Attendance::with(['user', 'user.jobTitle', 'user.workUnits'])
-            ->orderBy('created_at', 'desc'); // ✅ Sort by latest attendance
+        $query = Attendance::with(['user', 'user.orgUnit'])->orderBy('created_at', 'desc');
 
-        if (in_array($userRole, ['Admin', 'Head of Department', 'Secretary', 'Head of Sub Unit'])) {
+        if (in_array($userRole, ['Admin', 'Kepala Dinas', 'Sekretaris', 'Kasubag'])) {
             // ✅ No restrictions for these roles (Fetch all attendance records)
             $attendanceHistory = $query->get();
-        } elseif ($userRole === 'Head of Unit') {
-            // ✅ Fetch attendance only for employees in the same work unit, excluding the HoU
+        } elseif ($userRole === 'Kepala Bidang') {
+            // ✅ Fetch attendance only for employees in the same unit, excluding the Kepala Bidang
             $attendanceHistory = $query->whereHas('user', function ($q) use ($user) {
-                $q->where('user_work_unit', $user->user_work_unit)
-                    ->where('user_id', '!=', $user->user_id); // Exclude the Head of Unit's own attendance
+                $q->where('org_unit_id', $user->org_unit_id)
+                    ->where('user_id', '!=', $user->user_id); // Exclude their own attendance
             })->get();
-        } elseif ($userRole === 'Employee') {
+        } else {
             // ✅ Fetch only the current user's attendance
             $attendanceHistory = $query->where('user_id', $user->user_id)->get();
-        } else {
-            // Redirect unauthorized roles to the unauthorized page
-            return redirect()->route('unauthorized');
         }
+        // else {
+        //     // Redirect unauthorized roles to the unauthorized page
+        //     return redirect()->route('unauthorized');
+        // }
 
         return view('attendance.index', [
             'title' => "List Presensi Pegawai",
@@ -66,17 +68,17 @@ class AttendanceController extends Controller
     {
         try {
             $user = Auth::user();
-            // $currentDate = Carbon::now()->format('d-m-Y');
 
-            // dd($currentDate);
+            $today = Carbon::today(); // More readable and timezone-safe
 
-            $attendanceHistoryById = $user->attendances()->with([
-                'user'
-            ])->whereDate('created_at', date('Y-m-d'))->first();
+            $attendanceToday = $user->attendances()
+                ->with('user')
+                ->whereDate('created_at', $today)
+                ->first();
 
             return response()->json([
                 'status' => 'success',
-                'today_attendance_data' => $attendanceHistoryById
+                'today_attendance_data' => $attendanceToday
             ], 200);
         } catch (\Exception $e) {
             return response()->json([
@@ -85,6 +87,7 @@ class AttendanceController extends Controller
             ], 500);
         }
     }
+
 
     /**
      * Show the form for creating a new resource.
@@ -318,7 +321,7 @@ class AttendanceController extends Controller
 
             \Log::info("Filtering attendance between: {$startDate} - {$endDate}");
 
-            $attendanceHistory = Attendance::with(['user', 'user.jobTitle', 'user.workUnits'])
+            $attendanceHistory = Attendance::with(['user', 'user.orgUnit'])
                 ->whereBetween('attendance_entry_time', [$startDate, $endDate])
                 ->where('attendance_entry_status', '!=', 'Leave')
                 ->get();
@@ -375,16 +378,27 @@ class AttendanceController extends Controller
         try {
             $user = Auth::user();
             $attendanceHistory = $user->attendances()->with([
-                // Load data berdasarkan relasi wip
-            ])->get();
+                'approver:user_id,user_first_name,user_last_name', // Load approver details
+                'user.currentOrgUnit.orgUnit:org_unit_id,org_unit_name', // Correctly load the org unit name
+            ])->orderBy('attendance_entry_time', 'desc')->get();
+
             return response()->json([
                 'status' => 'success',
                 'data' => [
                     'nip' => $user->user_nip,
                     'name' => $user->user_first_name . ' ' . $user->user_last_name,
-                    'job_title' => $user->user_job_title,
-                    'work_unit' => $user->user_work_unit,
-                    'attendance_history' => $attendanceHistory
+                    'org_unit' => $user->currentOrgUnit?->orgUnit?->org_unit_name ?? 'Tidak Diketahui', // Corrected path
+                    'attendance_history' => $attendanceHistory->map(function ($attendance) {
+                        return [
+                            'attendance_id' => $attendance->attendance_id,
+                            'date' => Carbon::parse($attendance->attendance_entry_time)->locale('id')->translatedFormat('j F Y'),
+                            'entry_time' => $attendance->formatToHour($attendance->attendance_entry_time),
+                            'exit_time' => $attendance->formatToHour($attendance->attendance_exit_time),
+                            'status' => $attendance->translated_status,
+                            'exit_status' => $attendance->translated_exit_status,
+                            'approved_by' => $attendance->approver ? ($attendance->approver->user_first_name . ' ' . $attendance->approver->user_last_name) : 'Belum Disetujui',
+                        ];
+                    }),
                 ]
             ], 200);
         } catch (\Exception $e) {
@@ -394,7 +408,6 @@ class AttendanceController extends Controller
             ], 500);
         }
     }
-
 
 
     /**
@@ -465,6 +478,28 @@ class AttendanceController extends Controller
 
     // Custom section
 
+    public function getOfficeData(Request $request)
+    {
+        try {
+            $user = Auth::user();
+            // Fetch all office data
+            $office = Office::where('office_id', $user->office_id)->get();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Office data retrieved successfully.',
+                'data' => $office
+            ], 200);
+        } catch (\Exception $e) {
+            // Log error for internal review
+            Log::error('Office data fetch failed: ' . $e->getMessage());
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan ketika mengambil data lokasi kantor. Kesalahan: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
 
     public function calendar()
     {
@@ -523,15 +558,11 @@ class AttendanceController extends Controller
         return redirect()->route('attendance.calendar')->with('success', 'Presensi berhasil diperbarui!');
     }
 
-
-
-
-
     public function approveLateAttendance(Request $request, $attendanceId)
     {
         try {
             $user = Auth::user(); // Get logged-in user
-            $attendance = Attendance::where("attendance_id", $attendanceId)->firstOrFail(); // Find the attendance record
+            $attendance = Attendance::where("attendance_id", $attendanceId)->firstOrFail(); // Find attendance record
 
             // Check if the user has permission to approve
             if (!$this->canApproveAttendance($user, $attendance)) {
@@ -543,7 +574,7 @@ class AttendanceController extends Controller
                 'attendance_entry_status' => 'required|in:On Time,Late,On Hold,Invalid',
             ]);
 
-            // Update the attendance record
+            // Update attendance record
             $attendance->update([
                 'attendance_entry_status' => $request->attendance_entry_status,
                 'attendance_approved_by' => $user->user_id,
@@ -560,47 +591,37 @@ class AttendanceController extends Controller
 
     private function canApproveAttendance(User $approver, Attendance $attendance): bool
     {
-        $approverJobLevel = (int) $approver->jobTitle?->job_title_level; // Ensure it's an integer
-        $attendanceOwner = $attendance->user; // The user whose attendance is being approved
-        $attendanceOwnerJobLevel = (int) $attendanceOwner->jobTitle?->job_title_level; // Ensure it's an integer
+        $approverUnit = $approver->orgUnit;
+        $targetUser = $attendance->user;
+        $targetUnit = $targetUser->orgUnit;
 
-        if (is_null($approverJobLevel)) {
-            return false; // Deny approval if approver has no job title
+        if (!$approverUnit || !$targetUnit) {
+            return false; // Must both belong to an org unit
         }
 
-        // ✅ Admin (Level 1) & Head of Department (Level 1) can approve any attendance
-        if ($approverJobLevel === 1) {
+        // Rule 1: Admin can approve all
+        if ($approverUnit->role_level === 1) {
             return true;
         }
 
-        // ✅ Secretary (Level 2) can approve every role's attendance, including their own
-        if ($approverJobLevel === 2) {
+        // ❌ Prevent cross-office approval (except Admin)
+        if ($approverUnit->office_id !== $targetUnit->office_id) {
+            return false;
+        }
+
+        // Rule 2: Sekretaris can approve all in the same office
+        if ($approverUnit->role_level === 4 && $approverUnit->is_head_role) {
             return true;
         }
 
-        // ✅ Head of Sub Unit (Level 3) can approve:
-        // - ✅ Head of Unit (Level 4)
-        // - ✅ Employees (Level 5)
-        // ❌ Cannot approve Secretary (Level 2)
-        // ❌ Cannot approve other Heads of Sub Units (Level 3)
-        // ❌ Cannot approve Admins or HoDs (Level 1) - disabled temp
-        if ($approverJobLevel === 3) {
-            return true;
-            // dd($attendanceOwnerJobLevel, [4, 5]);
-            // return in_array($attendanceOwnerJobLevel, [4, 5]) // Can approve HoU (4) & Employees (5)
-            //     && $approver->id !== $attendanceOwner->id; // Cannot approve own attendance
+        // Rule 3: Kepala Bidang can approve subordinates under their unit
+        if ($approverUnit->role_level === 6 && $approverUnit->is_head_role) {
+            return $targetUnit->parent_id === $approverUnit->org_unit_id;
         }
 
-        // ✅ Head of Unit (Level 4) can approve Employees (Level 5) **within their work unit**
-        if ($approverJobLevel === 4 && $attendanceOwnerJobLevel === 5) {
-            return $approver->work_unit_id === $attendanceOwner->work_unit_id; // Must be in the same unit
-        }
-
-        // ❌ Default: No approval rights
+        // ❌ Default: No rights
         return false;
     }
-
-
 
     public function qrCodeValidation($qrCodeSession, $currentDateTime)
     {

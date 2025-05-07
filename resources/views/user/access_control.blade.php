@@ -49,14 +49,13 @@
                                         </div>
                                     @endif
                                 </div>
-                                <table class="table table-bordered">
+                                <table id="table-access" class="table table-bordered table-hover">
                                     <thead>
                                         <tr>
                                             <th>NIP</th>
                                             <th>Nama</th>
                                             <th>Email</th>
                                             <th>Jabatan</th>
-                                            <th>Unit Kerja</th>
                                             <th>Aksi</th>
                                         </tr>
                                     </thead>
@@ -67,13 +66,16 @@
                                                 <td>{{ $employee->user_nip }}</td>
                                                 <td>{{ $employee->user_first_name }} {{ $employee->user_last_name }}</td>
                                                 <td>{{ $employee->email }}</td>
-                                                <td>{{ $employee->jobTitle->job_title_name ?? '-' }}</td>
-                                                <td>{{ $employee->workUnits->work_unit_name ?? '-' }}</td>
+                                                <td>{{ $employee->orgUnit->org_unit_name ?? '-' }}</td>
                                                 <td>
+                                                    @if ($employee->orgUnit->org_unit_name == "Admin")
+                                                        Tidak tersedia
+                                                    @else
                                                     <a href="{{ route('employee.edit_access', $employee->user_id) }}"
                                                         class="btn btn-primary btn-sm">
                                                         <i class="fas fa-edit"></i> Ubah Akses
                                                     </a>
+                                                    @endif
                                                 </td>
                                             </tr>
                                         @endforeach
@@ -86,4 +88,20 @@
             </div>
         </section>
     </div>
+
+    @push('scripts')
+        <script>
+            $(document).ready(function() {
+                $('#table-access').DataTable({
+                    "paging": true,
+                    "lengthChange": false,
+                    "searching": true, // ✅ Ensures search field is enabled
+                    "ordering": true,
+                    "info": true,
+                    "autoWidth": false,
+                    "responsive": true,
+                });
+            });
+        </script>
+    @endpush
 @endsection

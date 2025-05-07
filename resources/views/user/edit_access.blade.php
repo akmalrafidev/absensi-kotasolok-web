@@ -52,33 +52,19 @@
                                             disabled>
                                     </div>
 
-                                    <div class="row">
-                                        <div class="col-sm-6">
-                                            <div class="form-group">
-                                                <label for="work_unit_id">Unit Kerja</label>
-                                                <select class="custom-select rounded-0" name="work_unit_id"
-                                                    id="work_unit_id" required>
-                                                    <option disabled selected>Pilih Unit Kerja</option>
-                                                    @foreach ($workUnits as $workUnit)
-                                                        <option value="{{ $workUnit->work_unit_id }}"
-                                                            {{ $workUnit->work_unit_id == $employee->work_unit_id ? 'selected' : '' }}>
-                                                            {{ $workUnit->work_unit_name }}
-                                                        </option>
-                                                    @endforeach
-                                                </select>
-                                            </div>
-                                        </div>
+                                    <div class="form-group">
+                                        <label for="org_unit_id">Unit Kerja</label>
+                                        <select class="custom-select rounded-0" name="org_unit_id" id="org_unit_id"
+                                            required>
+                                            <option disabled selected>Pilih Unit Kerja</option>
 
-                                        <div class="col-sm-6">
-                                            <div class="form-group">
-                                                <label for="job_title_id">Bagian Pekerjaan</label>
-                                                <select class="custom-select rounded-0" name="job_title_id"
-                                                    id="job_title_id" required
-                                                    data-selected-id="{{ $employee->job_title_id }}">
-                                                    <option disabled>Select a Job Title</option>
-                                                </select>
-                                            </div>
-                                        </div>
+                                            @foreach ($orgUnits as $orgUnit)
+                                                <option value="{{ $orgUnit->org_unit_id }}"
+                                                    {{ $orgUnit->org_unit_id == $employee->org_unit_id ? 'selected' : '' }}>
+                                                    [{{ $orgUnit->org_unit_name }}]
+                                                </option>
+                                            @endforeach
+                                        </select>
                                     </div>
 
                                     <button type="submit" class="btn btn-success">
@@ -97,70 +83,70 @@
     </div>
 
     @push('scripts')
-    <script>
-        $(document).ready(function() {
-            const token = sessionStorage.getItem('auth_token');
+        <script>
+            $(document).ready(function() {
+                const token = sessionStorage.getItem('auth_token');
 
-            const jobTitleSelect = $('#job_title_id');
-            const workUnitSelect = $('#work_unit_id');
-            console.log('loading...')
+                const jobTitleSelect = $('#job_title_id');
+                const workUnitSelect = $('#work_unit_id');
+                console.log('loading...')
 
-            // Fetch and populate Job Titles based on Work Unit
-            async function fetchAndSetJobTitles(workUnitId, selectedJobTitleId = null) {
-                console.log('Work Unit Selected:', workUnitId); // Debugging Line
-                console.log('Fetching Job Titles...'); // Debugging Line
+                // Fetch and populate Job Titles based on Work Unit
+                async function fetchAndSetJobTitles(workUnitId, selectedJobTitleId = null) {
+                    console.log('Work Unit Selected:', workUnitId); // Debugging Line
+                    console.log('Fetching Job Titles...'); // Debugging Line
 
-                if (!workUnitId) {
-                    jobTitleSelect.html('<option disabled>Select Job Title</option>').prop('disabled', true);
-                    return;
-                }
+                    if (!workUnitId) {
+                        jobTitleSelect.html('<option disabled>Select Job Title</option>').prop('disabled', true);
+                        return;
+                    }
 
-                try {
-                    const response = await axios.get(`{{ url('/api/get-job-titles') }}/${workUnitId}`, {
-                        headers: {
-                            Authorization: 'Bearer ' + token
-                        },
-                    });
+                    try {
+                        const response = await axios.get(`{{ url('/api/get-job-titles') }}/${workUnitId}`, {
+                            headers: {
+                                Authorization: 'Bearer ' + token
+                            },
+                        });
 
-                    console.log('API Response:', response.data); // Debugging Line
+                        console.log('API Response:', response.data); // Debugging Line
 
-                    jobTitleSelect.html('<option disabled>Select Job Title</option>'); // Reset options
+                        jobTitleSelect.html('<option disabled>Select Job Title</option>'); // Reset options
 
-                    response.data.data.forEach((jobTitle) => {
-                        jobTitleSelect.append(
-                            `<option value="${jobTitle.job_title_id}" ${
+                        response.data.data.forEach((jobTitle) => {
+                            jobTitleSelect.append(
+                                `<option value="${jobTitle.job_title_id}" ${
                     jobTitle.job_title_id == selectedJobTitleId ? 'selected' : ''
                 }>${jobTitle.job_title_name}</option>`
-                        );
-                    });
+                            );
+                        });
 
-                    jobTitleSelect.prop('disabled', false);
-                } catch (error) {
-                    console.error('Error fetching job titles:', error); // Debugging Line
+                        jobTitleSelect.prop('disabled', false);
+                    } catch (error) {
+                        console.error('Error fetching job titles:', error); // Debugging Line
 
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Error',
-                        text: 'Failed to fetch job titles. Please try again.',
-                        confirmButtonText: 'OK',
-                    });
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'Failed to fetch job titles. Please try again.',
+                            confirmButtonText: 'OK',
+                        });
 
-                    jobTitleSelect.html('<option disabled>Select Job Title</option>').prop('disabled', true);
+                        jobTitleSelect.html('<option disabled>Select Job Title</option>').prop('disabled', true);
+                    }
                 }
-            }
 
 
-            // Handle Work Unit change
-            workUnitSelect.on('change', function() {
-                const workUnitId = $(this).val();
-                fetchAndSetJobTitles(workUnitId);
+                // Handle Work Unit change
+                workUnitSelect.on('change', function() {
+                    const workUnitId = $(this).val();
+                    fetchAndSetJobTitles(workUnitId);
+                });
+
+                // Pre-fetch job titles for the employee's current work unit
+                const userWorkUnitId = workUnitSelect.val(); // Assume the work unit dropdown has a default value
+                const selectedJobTitleId = jobTitleSelect.data('selected-id'); // Get selected job title ID
+                fetchAndSetJobTitles(userWorkUnitId, selectedJobTitleId);
             });
-
-            // Pre-fetch job titles for the employee's current work unit
-            const userWorkUnitId = workUnitSelect.val(); // Assume the work unit dropdown has a default value
-            const selectedJobTitleId = jobTitleSelect.data('selected-id'); // Get selected job title ID
-            fetchAndSetJobTitles(userWorkUnitId, selectedJobTitleId);
-        });
-    </script>
+        </script>
     @endpush
 @endsection

@@ -24,7 +24,7 @@ class QrCodeController extends Controller
 
         // Check if the user has one of the allowed roles
         $allowedRoles = ['Admin'];
-        $userRole = $user->jobTitle->job_title_role ?? null; // Assume job_title_role exists in jobTitle relationship
+        $userRole = $user->orgUnit->org_unit_name ?? null;
 
         if (!in_array($userRole, $allowedRoles)) {
             // Redirect to unauthorized page if the role is not allowed
@@ -120,7 +120,7 @@ class QrCodeController extends Controller
 
             // Set validity periods
             $validBy = $currentTimestamp;
-            $validUntil = $currentTimestamp->copy()->addMinutes(1);
+            $validUntil = $currentTimestamp->copy()->addSecond(15);
 
             // Perform database transaction
             DB::transaction(function () use ($code, $validBy, $validUntil) {

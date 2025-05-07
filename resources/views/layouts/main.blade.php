@@ -27,6 +27,8 @@
     <!-- summernote -->
     <link rel="stylesheet" href="{{ asset('plugins/summernote/summernote-bs4.min.css') }}">
 
+    <link rel="stylesheet" href="{{ asset('plugins/select2/css/select2.min.css') }}">
+
 
     <style>
         .new-row {
@@ -76,7 +78,7 @@
                 <li class="nav-item d-none d-sm-inline-block">
                     <a href="{{ route('dashboard') }}" class="nav-link">Home</a>
                 </li>
-                @if (Auth::user()->jobTitle->job_title_role === 'Admin')
+                @if (optional(Auth::user()->orgUnit)->org_unit_name === 'Admin')
                     <li class="nav-item d-none d-sm-inline-block">
                         <a href="{{ route('qr-code.generator') }}" class="nav-link" target="_blank">QR Code
                             Presensi</a>
@@ -194,13 +196,27 @@
     <script src="{{ asset('plugins/moment/moment.min.js') }}"></script>
     <script src="{{ asset('plugins/inputmask/jquery.inputmask.min.js') }}"></script>
 
+    <script src="{{ asset('plugins/select2/js/select2.min.js') }}"></script>
+
+    <!-- Include Select2 CSS and JS -->
+    {{-- <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script> --}}
+
+
     {{-- // Lottie --}}
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.9.6/lottie.min.js"></script>
+
+    <!-- Include Select2 CSS and JS -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+
 
 
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 
-    <script async defer src="https://maps.googleapis.com/maps/api/js?key={{  env('MAPS_API_KEY_EATTEND_THESIS') }}&callback=initMap"></script>
+    <script async defer
+        src="https://maps.googleapis.com/maps/api/js?key={{ env('MAPS_API_KEY_EATTEND_THESIS') }}&callback=initMap">
+    </script>
 
     <script>
         // Pass Blade routes to JS

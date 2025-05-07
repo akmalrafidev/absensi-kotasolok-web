@@ -23,7 +23,6 @@ class User extends Authenticatable
      * @var array<int, string>
      */
 
-
     protected $primaryKey = 'user_id';
 
     protected $fillable = [
@@ -34,8 +33,7 @@ class User extends Authenticatable
         'user_last_name',
         'email',
         'user_phone_number',
-        'user_job_title',
-        'user_work_unit',
+        'org_unit_id',
         'user_work_period',
         'user_photo_url',
         'user_is_on_leave',
@@ -43,6 +41,8 @@ class User extends Authenticatable
         'user_n1_leave_quota',
         'user_n0_leave_quota'
     ];
+
+    protected $dates = ['deleted_at'];
 
     /**
      * The attributes that should be hidden for serialization.
@@ -94,6 +94,11 @@ class User extends Authenticatable
         return $this->belongsTo(WorkUnit::class, 'user_work_unit', 'work_unit_id');
     }
 
+    public function orgUnit()
+    {
+        return $this->belongsTo(OrgUnit::class, 'org_unit_id', 'org_unit_id');
+    }
+
     public function workPeriod()
     {
         if (!$this->user_work_period) {
@@ -135,44 +140,17 @@ class User extends Authenticatable
         return 'email'; // Tell Laravel to use `user_email` for authentication
     }
 
-    // public function getLeaveQuota()
-    // {
-    //     $currentYear = now()->year;
-    //     $years = [$currentYear - 2, $currentYear - 1, $currentYear];
 
-    //     $yearlyQuota = 12;
-    //     $maxQuota = 24;
-
-    //     // Fetch used leave for each year
-    //     $leaveQuery = $this->leaves()
-    //         ->whereIn(DB::raw('YEAR(leave_history_from)'), $years)
-    //         ->whereIn('leave_history_status', ['In Review', 'Approved']) // Only valid leave statuses
-    //         ->selectRaw('YEAR(leave_history_from) as leave_year, SUM(DATEDIFF(leave_history_to, leave_history_from) + 1) as used_leave')
-    //         ->groupBy('leave_year')
-    //         ->get();
-
-    //     // Map used leaves
-    //     $leaveUsage = $leaveQuery->pluck('used_leave', 'leave_year')->toArray();
-
-    //     $remainingQuota = [];
-    //     $totalRemaining = $maxQuota;
-
-    //     foreach ($years as $year) {
-    //         $used = $leaveUsage[$year] ?? 0;
-    //         $yearlyRemaining = max(0, min($yearlyQuota, $totalRemaining) - $used);
-    //         $remainingQuota[$year] = $yearlyRemaining;
-    //         $totalRemaining -= ($yearlyQuota - $yearlyRemaining);
-    //     }
-
-    //     return $remainingQuota;
-    // }
-
-    public function getHeadofDepartment()
+    public function getHeadofDepartment(): ?User
     {
-        return User::whereHas('jobTitle', function ($query) {
-            $query->where('job_title_role', 'Head of Department'); // Adjust the column name if different
-        })->first(); // Returns the first Head of Department
+        return User::whereHas('orgUnitAssignments', function ($query) {
+            $query->whereHas('orgUnit', function ($q) {
+                $q->where('role_level', 2)
+                  ->where('is_head_role', true);
+            })->whereNull('unassigned_at');
+        })->latest()->first();
     }
+
 
     public function initializeLeaveQuota()
     {
@@ -237,4 +215,19 @@ class User extends Authenticatable
             now()->year => $this->user_n0_leave_quota,
         ];
     }
+
+    public function orgUnitAssignments()
+    {
+        return $this->hasMany(UserOrgUnitAssignment::class, 'user_id', 'user_id');
+    }
+
+    public function currentOrgUnit()
+    {
+        return $this->hasOne(UserOrgUnitAssignment::class, 'user_id', 'user_id')
+            ->where('is_active', true)
+            ->whereNull('unassigned_at')
+            ->latestOfMany(); // Use latestOfMany to get the most recent active assignment
+    }
+
+
 }

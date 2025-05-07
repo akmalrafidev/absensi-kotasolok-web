@@ -86,8 +86,7 @@
                     <tr>
                         <th>NIP</th>
                         <th>Nama Pegawai</th>
-                        <th>Jabatan</th>
-                        <th>Unit Kerja</th>
+                        <th>Jabatan dan Unit Kerja</th>
                         <th>Jam Masuk</th>
                         <th>Jam Keluar</th>
                         <th>Status Masuk</th>
@@ -175,7 +174,7 @@
             }
 
             if (isFinish = true) {
-                setInterval(generateQrCode, 1 * 1000);
+                setInterval(generateQrCode, 1 * 15000);
                 generateQrCode();
             }
 
@@ -214,8 +213,7 @@
                         row.innerHTML = `
                             <td>${attendance.user.user_nip}</td>
                             <td>${attendance.user.user_first_name} ${attendance.user.user_last_name}</td>
-                            <td>${attendance.user.job_title.job_title_name}</td>
-                            <td>${attendance.user.work_units.work_unit_name}</td>
+                            <td>${attendance.user.org_unit.org_unit_name}</td>
                             <td>${attendance.attendance_entry_time || 'Belum ada data'}</td>
                             <td>${attendance.attendance_exit_time || 'Belum ada data'}</td>
                             <td>${attendance.attendance_entry_status}</td>
