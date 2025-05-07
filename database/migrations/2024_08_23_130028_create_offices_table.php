@@ -21,6 +21,9 @@ return new class extends Migration
             $table->string('office_lat');
             $table->string('office_long');
             $table->string('office_geofence_radius');
+            $table->timestamps();
+
+            $table->softDeletes();
         });
     }
 

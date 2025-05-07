@@ -96,6 +96,13 @@
                                     <p>QR Code Presensi</p>
                                 </a>
                             </li>
+
+                            <li class="nav-item">
+                                <a href="{{ route('office.index') }}" class="nav-link {{ $title == 'Kantor' ? 'active' : '' }}">
+                                    <i class="fas fa-user-cog nav-icon"></i>
+                                    <p>Kantor</p>
+                                </a>
+                            </li>
                         @endif
                     </ul>
                 </li>

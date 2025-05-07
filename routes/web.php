@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordManagementController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Leave\LeaveController;
+use App\Http\Controllers\Office\OfficeController;
 use App\Http\Controllers\QrCodeController;
 use App\Http\Controllers\User\UserController;
 use Illuminate\Http\Request;
@@ -75,6 +76,15 @@ Route::middleware('auth')->group(function () {
             Route::get('/list', [AttendanceController::class, 'list'])->name('attendance.list-calendar');
             Route::post('/update', [AttendanceController::class, 'updateFromCalendar'])->name('attendance.update');
         });
+    });
+
+    Route::middleware(['checkRole:Admin'])->group(function () {
+        Route::get('/offices', [OfficeController::class, 'index'])->name('office.index');
+        Route::get('/office/{officeId}', [OfficeController::class, 'show'])->name('office.show');
+        Route::get('/office/add', [OfficeController::class, 'create'])->name('office.create');
+        Route::post('/office/add', [OfficeController::class, 'store'])->name('office.store');
+        Route::get('/office/edit/{officeId}', [OfficeController::class, 'edit'])->name('office.edit');
+        Route::put('/office/update/{officeId}', [OfficeController::class, 'update'])->name('office.update');
     });
 
     // Employee Management
