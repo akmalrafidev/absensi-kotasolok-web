@@ -73,7 +73,7 @@ class AttendanceController extends Controller
 
             $attendanceToday = $user->attendances()
                 ->with('user')
-                ->whereDate('created_at', $today)
+                ->whereDate('attendance_entry_time', $today)
                 ->first();
 
             return response()->json([
