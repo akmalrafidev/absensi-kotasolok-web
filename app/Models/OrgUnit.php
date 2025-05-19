@@ -25,7 +25,11 @@ class OrgUnit extends Model
 
     public function users()
     {
-        return $this->hasMany(User::class);
+        return $this->hasMany(User::class, 'org_unit_id');
+    }
+
+    public function offices() {
+        return $this->belongsTo(Office::class, 'office_id');
     }
 
     public function assignments()

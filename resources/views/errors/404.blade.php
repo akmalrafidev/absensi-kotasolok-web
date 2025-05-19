@@ -60,7 +60,7 @@
 
     <!-- Back to Dashboard Button -->
     <a href="{{ route('dashboard') }}" class="btn">
-        <i class="fas fa-arrow-left"></i> Kembali ke Dashboard
+        <i class="fas fa-arrow-left"></i> Kembali
     </a>
 
     <script>
