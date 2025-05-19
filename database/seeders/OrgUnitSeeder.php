@@ -19,8 +19,6 @@ class OrgUnitSeeder extends Seeder
             // Office ID 1 - Dinas Komunikasi dan Informatika Kota Solok
             ['org_unit_name' => 'Admin', 'office_id' => 1 ,'parent_id' => null, 'is_head_role' => true, 'role_level' => 1],
             ['org_unit_name' => 'Kepala Dinas', 'office_id' => 1 ,'parent_id' => null, 'is_head_role' => true, 'role_level' => 2],
-            ['org_unit_name' => 'Kepala Dinas A', 'office_id' => 1 ,'parent_id' => 2, 'is_head_role' => true, 'role_level' => 3],
-            ['org_unit_name' => 'Kepala Dinas B', 'office_id' => 1 ,'parent_id' => 2, 'is_head_role' => true, 'role_level' => 3],
             ['org_unit_name' => 'Sekretaris', 'office_id' => 1 ,'parent_id' => 5, 'is_head_role' => true, 'role_level' => 4],
             ['org_unit_name' => 'Kasubag', 'office_id' => 1 ,'parent_id' => 5, 'is_head_role' => true, 'role_level' => 5],
 

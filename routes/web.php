@@ -88,13 +88,15 @@ Route::middleware('auth')->group(function () {
         Route::put('/office/update/{officeId}', [OfficeController::class, 'update'])->name('office.update');
     });
 
+
+    Route::get('/orgunit/create', [OrgUnitController::class, 'create'])->name('orgUnit.create');
+
     Route::middleware(['checkRole:Admin'])->group(function () {
-        Route::get('/org-units', [OrgUnitController::class, 'index'])->name('orgUnit.index');
-        Route::get('/orgUnit/{orgUnitId}', [OrgUnitController::class, 'show'])->name('orgUnit.show');
-        Route::get('/orgUnit/add', [OrgUnitController::class, 'create'])->name('orgUnit.create');
-        Route::post('/orgUnit/add', [OrgUnitController::class, 'store'])->name('orgUnit.store');
-        Route::get('/orgUnit/edit/{orgUnitId}', [OrgUnitController::class, 'edit'])->name('orgUnit.edit');
-        Route::put('/orgUnit/update/{orgUnitId}', [OrgUnitController::class, 'update'])->name('orgUnit.update');
+        Route::get('/orgunits', [OrgUnitController::class, 'index'])->name('orgUnit.index');
+        Route::get('/orgunit/{orgUnitId}', [OrgUnitController::class, 'show'])->name('orgUnit.show');
+        Route::post('/orgunit/store', [OrgUnitController::class, 'store'])->name('orgUnit.store');
+        Route::get('/orgunit/edit/{orgUnitId}', [OrgUnitController::class, 'edit'])->name('orgUnit.edit');
+        Route::put('/orgunit/update/{orgUnitId}', [OrgUnitController::class, 'update'])->name('orgUnit.update');
     });
 
     // Employee Management

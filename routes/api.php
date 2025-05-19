@@ -68,7 +68,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/employees/list', [UserController::class, 'listOfEmployee'])->name('api.index.user');
     // Route::post('/employees', [UserController::class, 'store'])->name('api.create.user');
     Route::post('/employees/update/{userId}', [UserController::class, 'update'])->name('api.update.user');
-    Route::delete('/employees/{userId}', [UserController::class, 'destroy'])->name('api.delete.user');
+    // Route::delete('/employees/{userId}', [UserController::class, 'destroy'])->name('api.delete.user');
 
     // Attendance
     Route::post('/attendance/qrcode-check', [AttendanceController::class, "qrCodeValidation"]);

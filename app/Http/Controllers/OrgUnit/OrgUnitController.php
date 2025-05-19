@@ -28,7 +28,7 @@ class OrgUnitController extends Controller
 
         $headOfDepartment = OrgUnit::where('org_unit_name', 'Kepala Dinas')->first();
 
-        return view('org_units.index', compact('orgUnits', 'headOfDepartment', 'title'));
+        return view('org_unit.index', compact('orgUnits', 'headOfDepartment', 'title'));
     }
 
     /**
@@ -38,10 +38,14 @@ class OrgUnitController extends Controller
      */
     public function create()
     {
-        $ss = Office::where('is_active', true)->get();
+        $title = "Tambah Data Jabatan";
         $orgUnits = OrgUnit::all();
-
-        return view('org_units.create', compact('offices', 'orgUnits'));
+        $offices = Office::all();
+        return view('org_unit.create', [
+            'title' => $title,
+            'orgUnits' => $orgUnits,
+            'offices' => $offices,
+        ]);
     }
 
     /**
@@ -52,28 +56,43 @@ class OrgUnitController extends Controller
      */
     public function store(Request $request)
     {
-
         try {
             $request->validate([
                 'org_unit_name' => 'required|string|max:255',
-                'parent_id' => 'nullable|exists:org_units,id',
+                'office_id' => 'required|exists:offices,office_id',
+                'parent_id' => 'nullable|exists:org_units,org_unit_id',
                 'role_level' => 'required|integer',
                 'is_head_role' => 'nullable|boolean',
             ]);
 
+            $isHead = $request->has('is_head_role') && $request->is_head_role;
+
+            // if ($isHead) {
+            //     $exists = OrgUnit::where('office_id', $request->office_id)
+            //         ->where('role_level', $request->role_level)
+            //         ->where('is_head_role', true)
+            //         ->exists();
+
+            //     if ($exists) {
+            //         return back()->withErrors('Jabatan yang dipilih hanya bisa satu saja!')->withInput();
+            //     }
+            // }
+
             OrgUnit::create([
                 'org_unit_name' => $request->org_unit_name,
+                'office_id' => $request->office_id,
                 'parent_id' => $request->parent_id,
                 'role_level' => $request->role_level,
-                'is_head_role' => $request->is_head_role ?? false,
+                'is_head_role' => $isHead,
             ]);
 
-            return redirect()->route('orgUnits.index')->with('success', 'Jabatan berhasil ditambah!');
+            return redirect()->route('orgUnit.index')->with('success', 'Jabatan berhasil ditambah!');
         } catch (\Exception $e) {
             Log::error('Failed to create org unit: ' . $e->getMessage());
-            return back()->withErrors('Terjadi kesalahan ketika input data jabatan. Silahkan coba lagi!');
+            return back()->withErrors('Terjadi kesalahan ketika input data jabatan. Silahkan coba lagi! '. $e->getMessage());
         }
     }
+
 
     /**
      * Display the specified resource.
@@ -108,7 +127,7 @@ class OrgUnitController extends Controller
         $childOrgUnitIds = OrgUnit::where('parent_id', $orgUnit->id)->pluck('org_unit_id')->toArray();
         $relatedUsers = User::whereIn('org_unit_id', array_merge([$orgUnit->org_unit_id], $childOrgUnitIds))->get();
 
-        return view('org_units.edit', compact('orgUnit', 'orgUnits', 'relatedUsers', 'title'));
+        return view('org_unit.edit', compact('orgUnit', 'orgUnits', 'relatedUsers', 'title'));
     }
 
     /**
@@ -154,10 +173,10 @@ class OrgUnitController extends Controller
                     ->update(['org_unit_id' => $orgUnit->org_unit_id]);
             }
 
-            return redirect()->route('orgUnit.index')->with('success', 'Organizational unit updated successfully.');
+            return redirect()->route('orgUnit.index')->with('success', 'Jabatan ' . $orgUnit->org_unit_name . ' berhasil diperbaharui!');
         } catch (\Exception $e) {
             Log::error('Failed to update org unit: ' . $e->getMessage());
-            return back()->withErrors('Failed to update organizational unit. Please check your input and try again.');
+            return back()->withErrors('Terjadi kesalahan ketika mengubah data jabatan. Kesalahan: ' . $e->getMessage());
         }
     }
 
