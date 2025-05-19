@@ -18,4 +18,9 @@ class Office extends Model
         'office_long',
         'office_geofence_radius'
     ];
+
+    public function orgUnits()
+    {
+        return $this->hasMany(OrgUnit::class, 'org_unit_id');
+    }
 }

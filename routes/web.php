@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\PasswordManagementController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Leave\LeaveController;
 use App\Http\Controllers\Office\OfficeController;
+use App\Http\Controllers\OrgUnit\OrgUnitController;
 use App\Http\Controllers\QrCodeController;
 use App\Http\Controllers\User\UserController;
 use Illuminate\Http\Request;
@@ -85,6 +86,15 @@ Route::middleware('auth')->group(function () {
         Route::post('/office/add', [OfficeController::class, 'store'])->name('office.store');
         Route::get('/office/edit/{officeId}', [OfficeController::class, 'edit'])->name('office.edit');
         Route::put('/office/update/{officeId}', [OfficeController::class, 'update'])->name('office.update');
+    });
+
+    Route::middleware(['checkRole:Admin'])->group(function () {
+        Route::get('/org-units', [OrgUnitController::class, 'index'])->name('orgUnit.index');
+        Route::get('/orgUnit/{orgUnitId}', [OrgUnitController::class, 'show'])->name('orgUnit.show');
+        Route::get('/orgUnit/add', [OrgUnitController::class, 'create'])->name('orgUnit.create');
+        Route::post('/orgUnit/add', [OrgUnitController::class, 'store'])->name('orgUnit.store');
+        Route::get('/orgUnit/edit/{orgUnitId}', [OrgUnitController::class, 'edit'])->name('orgUnit.edit');
+        Route::put('/orgUnit/update/{orgUnitId}', [OrgUnitController::class, 'update'])->name('orgUnit.update');
     });
 
     // Employee Management
