@@ -64,96 +64,96 @@ class UserSeeder extends Seeder
         }
 
         // Add dynamic users based on subunits
-        $subUnits = [10, 11, 12];
-        $index = 201000;
+        // $subUnits = [10, 11, 12];
+        // $index = 201000;
 
-        foreach ($subUnits as $unitId) {
-            for ($i = 0; $i < 5; $i++) {
-                $first = $faker->firstName;
-                $last = $faker->lastName;
-                $start = $faker->dateTimeBetween('-5 years', '-1 year');
-                $nip = $index++;
+        // foreach ($subUnits as $unitId) {
+        //     for ($i = 0; $i < 5; $i++) {
+        //         $first = $faker->firstName;
+        //         $last = $faker->lastName;
+        //         $start = $faker->dateTimeBetween('-5 years', '-1 year');
+        //         $nip = $index++;
 
-                $workStartDate = Carbon::createFromFormat('Y-m-d', $start->format('Y-m-d'));
-                $yearsWorked = now()->year - $workStartDate->year;
-                $n2 = $yearsWorked >= 3 ? 12 : 0;
-                $n1 = $yearsWorked >= 2 ? 12 : 0;
-                $n0 = 12;
-                if (($n2 + $n1 + $n0) > 24) {
-                    $n2 = 0;
-                    $n1 = max(0, 24 - $n0);
-                }
+        //         $workStartDate = Carbon::createFromFormat('Y-m-d', $start->format('Y-m-d'));
+        //         $yearsWorked = now()->year - $workStartDate->year;
+        //         $n2 = $yearsWorked >= 3 ? 12 : 0;
+        //         $n1 = $yearsWorked >= 2 ? 12 : 0;
+        //         $n0 = 12;
+        //         if (($n2 + $n1 + $n0) > 24) {
+        //             $n2 = 0;
+        //             $n1 = max(0, 24 - $n0);
+        //         }
 
-                $userId = DB::table('users')->insertGetId([
-                    'office_id' => 1,
-                    'org_unit_id' => $unitId,
-                    'user_nip' => $nip,
-                    'user_password' => Hash::make('password123'), // Default password
-                    'user_first_name' => $first,
-                    'user_last_name' => $last,
-                    'email' => strtolower($first . '.' . $last . '@example.com'),
-                    'user_phone_number' => $faker->phoneNumber,
-                    'user_work_period' => $workStartDate->format('d/m/Y'),
-                    'user_n2_leave_quota' => $n2,
-                    'user_n1_leave_quota' => $n1,
-                    'user_n0_leave_quota' => $n0,
-                    'user_photo_url' => null,
-                    'remember_token' => null,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
+        //         $userId = DB::table('users')->insertGetId([
+        //             'office_id' => 1,
+        //             'org_unit_id' => $unitId,
+        //             'user_nip' => $nip,
+        //             'user_password' => Hash::make('password123'), // Default password
+        //             'user_first_name' => $first,
+        //             'user_last_name' => $last,
+        //             'email' => strtolower($first . '.' . $last . '@example.com'),
+        //             'user_phone_number' => $faker->phoneNumber,
+        //             'user_work_period' => $workStartDate->format('d/m/Y'),
+        //             'user_n2_leave_quota' => $n2,
+        //             'user_n1_leave_quota' => $n1,
+        //             'user_n0_leave_quota' => $n0,
+        //             'user_photo_url' => null,
+        //             'remember_token' => null,
+        //             'created_at' => now(),
+        //             'updated_at' => now(),
+        //         ]);
 
-                DB::table('user_org_unit_assignments')->insert([
-                    'user_id' => $userId,
-                    'org_unit_id' => $unitId,
-                    'assigned_at' => now()->subYears(1),
-                    'unassigned_at' => null,
-                    'is_active' => true,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-            }
-        }
+        //         DB::table('user_org_unit_assignments')->insert([
+        //             'user_id' => $userId,
+        //             'org_unit_id' => $unitId,
+        //             'assigned_at' => now()->subYears(1),
+        //             'unassigned_at' => null,
+        //             'is_active' => true,
+        //             'created_at' => now(),
+        //             'updated_at' => now(),
+        //         ]);
+        //     }
+        // }
 
-        // New office (Office of Human Resources)
-        $hrOfficeId = 2; // Assuming new office ID is 2
-        $hrPredefined = [
-            ['Sara', 'Mahendra', 'hradmin@hr.com', '20001', 6], // HR Admin
-            ['Rina', 'Setiawan', 'hrsekre@hr.com', '20002', 7],  // HR Secretary
-            ['Budi', 'Hartono', 'hrstaff1@hr.com', '20003', 8],  // HR Staff 1
-            ['Eka', 'Pratama', 'hrstaff2@hr.com', '20004', 9],    // HR Staff 2
-            ['Lia', 'Nugraha', 'hrstaff3@hr.com', '20005', 10],   // HR Staff 3
-        ];
+        // // New office (Office of Human Resources)
+        // $hrOfficeId = 2; // Assuming new office ID is 2
+        // $hrPredefined = [
+        //     ['Sara', 'Mahendra', 'hradmin@hr.com', '20001', 6], // HR Admin
+        //     ['Rina', 'Setiawan', 'hrsekre@hr.com', '20002', 7],  // HR Secretary
+        //     ['Budi', 'Hartono', 'hrstaff1@hr.com', '20003', 8],  // HR Staff 1
+        //     ['Eka', 'Pratama', 'hrstaff2@hr.com', '20004', 9],    // HR Staff 2
+        //     ['Lia', 'Nugraha', 'hrstaff3@hr.com', '20005', 10],   // HR Staff 3
+        // ];
 
-        foreach ($hrPredefined as [$first, $last, $email, $nip, $orgUnitId]) {
-            $userId = DB::table('users')->insertGetId([
-                'office_id' => $hrOfficeId,
-                'org_unit_id' => $orgUnitId,
-                'user_nip' => $nip,
-                'user_password' => Hash::make('password123'), // Default password
-                'user_first_name' => $first,
-                'user_last_name' => $last,
-                'email' => $email,
-                'user_phone_number' => $faker->phoneNumber,
-                'user_work_period' => '01/01/2020',
-                'user_n2_leave_quota' => 12,
-                'user_n1_leave_quota' => 12,
-                'user_n0_leave_quota' => 12,
-                'user_photo_url' => null,
-                'remember_token' => null,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+        // foreach ($hrPredefined as [$first, $last, $email, $nip, $orgUnitId]) {
+        //     $userId = DB::table('users')->insertGetId([
+        //         'office_id' => $hrOfficeId,
+        //         'org_unit_id' => $orgUnitId,
+        //         'user_nip' => $nip,
+        //         'user_password' => Hash::make('password123'), // Default password
+        //         'user_first_name' => $first,
+        //         'user_last_name' => $last,
+        //         'email' => $email,
+        //         'user_phone_number' => $faker->phoneNumber,
+        //         'user_work_period' => '01/01/2020',
+        //         'user_n2_leave_quota' => 12,
+        //         'user_n1_leave_quota' => 12,
+        //         'user_n0_leave_quota' => 12,
+        //         'user_photo_url' => null,
+        //         'remember_token' => null,
+        //         'created_at' => now(),
+        //         'updated_at' => now(),
+        //     ]);
 
-            DB::table('user_org_unit_assignments')->insert([
-                'user_id' => $userId,
-                'org_unit_id' => $orgUnitId,
-                'assigned_at' => now()->subYears(2),
-                'unassigned_at' => null,
-                'is_active' => true,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-        }
+        //     DB::table('user_org_unit_assignments')->insert([
+        //         'user_id' => $userId,
+        //         'org_unit_id' => $orgUnitId,
+        //         'assigned_at' => now()->subYears(2),
+        //         'unassigned_at' => null,
+        //         'is_active' => true,
+        //         'created_at' => now(),
+        //         'updated_at' => now(),
+        //     ]);
+        // }
     }
 }
