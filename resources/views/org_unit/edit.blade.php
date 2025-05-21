@@ -54,11 +54,18 @@
                                             value="{{ old('org_unit_name', $orgUnit->org_unit_name) }}" required>
                                     </div>
 
-                                    <div class="form-group">
-                                        <label for="parent_id">Unit Induk</label>
-                                        <select name="parent_id" class="form-control">
-                                            <option value="">-- Tidak Ada --</option>
-                                            @foreach ($orgUnits->where('is_head_role', true)->where('role_level', '!=', 1) as $unit)
+
+
+                                    {{-- <div class="form-group">
+                                        <label for="role_level">Tingkat Jabatan</label>
+                                        <input type="number" name="role_level" id="role_level" class="form-control" min="1" max="9999" value="{{ old('role_level', $orgUnit->role_level) }}" required>
+                                    </div> --}}
+                                    @if ($orgUnit->role_level < 7)
+                                        <div class="form-group">
+                                            <label for="parent_id">Unit Induk</label>
+                                            <select name="parent_id" class="form-control">
+                                                <option value="">-- Tidak Ada --</option>
+                                                @foreach ($orgUnits->where('is_head_role', true)->where('role_level', '!=', 1) as $unit)
 <option value="{{ $unit->org_unit_id }}" {{ $unit->org_unit_id == $orgUnit->parent_id ? 'selected' : '' }}>
                                                     {{ $unit->org_unit_name }}
                                                 </option>
@@ -66,11 +73,7 @@
                                         </select>
                                     </div>
 
-                                    <div class="form-group">
-                                        <label for="role_level">Tingkat Jabatan</label>
-                                        <input type="number" name="role_level" id="role_level" class="form-control" min="1" max="9999" value="{{ old('role_level', $orgUnit->role_level) }}" required>
-                                    </div>
-                                    @if ($orgUnit->role_level < 7)
+
 <div class="form-group">
                                         <label for="is_head_role">
                                             <input type="checkbox" name="is_head_role" id="is_head_role" value="1" {{ $orgUnit->is_head_role ? 'checked' : '' }}>
@@ -107,33 +110,33 @@
 
 @push('scripts')
     <!-- jQuery -->
-                            <script src="{{ asset('plugins/jquery/jquery.min.js') }}"></script>
-                            <!-- Bootstrap 4 -->
-                            <script src="{{ asset('plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
-                            <!-- InputMask -->
-                            <script src="{{ asset('plugins/moment/moment.min.js') }}"></script>
-                            <script src="{{ asset('plugins/inputmask/jquery.inputmask.min.js') }}"></script>
-                            <!-- Tempusdominus Bootstrap 4 -->
-                            <script src="{{ asset('plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js') }}"></script>
+                                <script src="{{ asset('plugins/jquery/jquery.min.js') }}"></script>
+                                <!-- Bootstrap 4 -->
+                                <script src="{{ asset('plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+                                <!-- InputMask -->
+                                <script src="{{ asset('plugins/moment/moment.min.js') }}"></script>
+                                <script src="{{ asset('plugins/inputmask/jquery.inputmask.min.js') }}"></script>
+                                <!-- Tempusdominus Bootstrap 4 -->
+                                <script src="{{ asset('plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js') }}"></script>
 
 
-                            <script>
-                                function toggleUserAssignment() {
-                                    const roleLevel = parseInt(document.getElementById('role_level').value);
-                                    const isHead = document.getElementById('is_head_role').checked;
-                                    const section = document.getElementById('user-assignment-section');
+                                <script>
+                                    function toggleUserAssignment() {
+                                        const roleLevel = parseInt(document.getElementById('role_level').value);
+                                        const isHead = document.getElementById('is_head_role').checked;
+                                        const section = document.getElementById('user-assignment-section');
 
-                                    if (isHead && roleLevel <= 6) {
-                                        section.style.display = 'block';
-                                    } else {
-                                        section.style.display = 'none';
+                                        if (isHead && roleLevel <= 6) {
+                                            section.style.display = 'block';
+                                        } else {
+                                            section.style.display = 'none';
+                                        }
                                     }
-                                }
 
-                                document.getElementById('role_level').addEventListener('input', toggleUserAssignment);
-                                document.getElementById('is_head_role').addEventListener('change', toggleUserAssignment);
+                                    document.getElementById('role_level').addEventListener('input', toggleUserAssignment);
+                                    document.getElementById('is_head_role').addEventListener('change', toggleUserAssignment);
 
-                                // Trigger on load
-                                window.addEventListener('DOMContentLoaded', toggleUserAssignment);
-                            </script>
+                                    // Trigger on load
+                                    window.addEventListener('DOMContentLoaded', toggleUserAssignment);
+                                </script>
 @endpush)

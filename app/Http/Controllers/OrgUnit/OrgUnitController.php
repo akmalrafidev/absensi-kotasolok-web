@@ -41,6 +41,7 @@ class OrgUnitController extends Controller
         $title = "Tambah Data Jabatan";
         $orgUnits = OrgUnit::all();
         $offices = Office::all();
+
         return view('org_unit.create', [
             'title' => $title,
             'orgUnits' => $orgUnits,
@@ -61,11 +62,11 @@ class OrgUnitController extends Controller
                 'org_unit_name' => 'required|string|max:255',
                 'office_id' => 'required|exists:offices,office_id',
                 'parent_id' => 'nullable|exists:org_units,org_unit_id',
-                'role_level' => 'required|integer',
-                'is_head_role' => 'nullable|boolean',
+                // 'role_level' => 'required|integer',
+                // 'is_head_role' => 'nullable|boolean',
             ]);
 
-            $isHead = $request->has('is_head_role') && $request->is_head_role;
+            // $isHead = $request->has('is_head_role') && $request->is_head_role;
 
             // if ($isHead) {
             //     $exists = OrgUnit::where('office_id', $request->office_id)
@@ -78,18 +79,32 @@ class OrgUnitController extends Controller
             //     }
             // }
 
-            OrgUnit::create([
-                'org_unit_name' => $request->org_unit_name,
-                'office_id' => $request->office_id,
-                'parent_id' => $request->parent_id,
-                'role_level' => $request->role_level,
-                'is_head_role' => $isHead,
-            ]);
+            $getParentId = OrgUnit::where('org_unit_id', $request->parent_id)->first();
+            // dd($getParentId)
+
+            if ($getParentId != null && $request->is_head_role == true) {
+                OrgUnit::create([
+                    'org_unit_name' => $request->org_unit_name,
+                    'office_id' => $request->office_id,
+                    'parent_id' => $request->parent_id,
+                    'role_level' => $getParentId->role_level + 1,
+                    'is_head_role' => true,
+                ]);
+            } else {
+                OrgUnit::create([
+                    'org_unit_name' => $request->org_unit_name,
+                    'office_id' => $request->office_id,
+                    'parent_id' => $request->parent_id,
+                    'role_level' => 7,
+                    'is_head_role' => false,
+                ]);
+            }
+
 
             return redirect()->route('orgUnit.index')->with('success', 'Jabatan berhasil ditambah!');
         } catch (\Exception $e) {
             Log::error('Failed to create org unit: ' . $e->getMessage());
-            return back()->withErrors('Terjadi kesalahan ketika input data jabatan. Silahkan coba lagi! '. $e->getMessage());
+            return back()->withErrors('Terjadi kesalahan ketika input data jabatan. Silahkan coba lagi! ' . $e->getMessage());
         }
     }
 
@@ -143,29 +158,37 @@ class OrgUnitController extends Controller
             $request->validate([
                 'org_unit_name' => 'required|string|max:255',
                 'parent_id' => 'nullable|exists:org_units,org_unit_id',
-                'role_level' => 'required|integer',
+                // 'office_id' => 'required|exists:offices,office_id',
                 'is_head_role' => 'nullable|boolean',
                 'user_updates' => 'nullable|array',
                 'user_updates.*' => 'integer|exists:users,user_id',
             ]);
 
             $orgUnit = OrgUnit::where('org_unit_id', $orgUnitId)->firstOrFail();
+            $getParentId = OrgUnit::where('org_unit_id', $request->parent_id)->first();
 
-            // If role level > 6, it must not be a head role
-            $isHeadRole = ($request->role_level > 6) ? false : ($request->is_head_role ?? false);
+            $newRoleLevel = $getParentId ? $getParentId->role_level + 1 : 7;
+            $isHeadRole = $request->is_head_role == true && $newRoleLevel <= 6;
+
+            if ($isHeadRole) {
+                OrgUnit::where('office_id', $request->office_id)
+                    ->where('is_head_role', true)
+                    ->where('org_unit_id', '!=', $orgUnitId)
+                    ->update(['is_head_role' => false]);
+            }
 
             $orgUnit->update([
                 'org_unit_name' => $request->org_unit_name,
+                // 'office_id' => $request->office_id,
                 'parent_id' => $request->parent_id,
-                'role_level' => $request->role_level,
+                'role_level' => $newRoleLevel,
                 'is_head_role' => $isHeadRole,
             ]);
 
-            // If it's a head role AND users were selected, reassign them to this new org unit
+            // If head role AND users are selected, reassign them to this org unit
             if ($isHeadRole && $request->has('user_updates')) {
                 $userIds = $request->input('user_updates');
 
-                // Only allow users with role_level > 6 to be reassigned
                 User::whereIn('user_id', $userIds)
                     ->whereHas('orgUnit', function ($query) {
                         $query->where('role_level', '>', 6);
