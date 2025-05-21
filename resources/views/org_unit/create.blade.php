@@ -25,12 +25,11 @@
                         <div class="card">
                             <div class="card-header">
                                 <h3 class="card-title">Tambah Data Jabatan</h3>
-                                <p>Masukkan data Jabatan baru</p>
                             </div>
                             <div class="card-body">
                                 <!-- form start -->
                                 <div class="card-body">
-                                    <div class="col-sm-12">
+                                    <div class="col-sm-6">
                                         @if ($errors->any())
                                             <div class="alert alert-danger alert-dismissible fade show" role="alert">
                                                 <i class="fas fa-exclamation-triangle"></i>
@@ -44,7 +43,7 @@
                                             </div>
                                         @endif
                                     </div>
-                                    <div class="col-sm-12">
+                                    <div class="col-sm-6">
                                         <form id="edit_org_unit_form" method="POST" action="{{ route('orgUnit.store') }}">
                                             @csrf
 
@@ -86,10 +85,10 @@
                                         </label>
                                     </div>
 
-                                    <div class="form-group">
+                                    {{-- <div class="form-group">
                                         <label for="role_level">Tingkat Jabatan</label>
                                         <input type="number" name="role_level" id="role_level" class="form-control" min="1" max="9999" value="{{ old('role_level') }}" required>
-                                    </div>
+                                    </div> --}}
                                     <!-- /.card-body -->
 
                                     <div class="card-footer">
