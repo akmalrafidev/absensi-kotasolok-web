@@ -158,9 +158,9 @@ class AttendanceController extends Controller
             $entryTime = $currentDateTime;
 
             $entryStatus = 'On Hold'; // Default status
-            if ($entryTime->between($officeStartTime, $officeEndTime)) {
-                $entryStatus = 'On Time';
-            }
+            // if ($entryTime->between($officeStartTime, $officeEndTime)) {
+            //     $entryStatus = 'On Time';
+            // }
 
             // ✅ Create attendance record
             $attendance = Attendance::create([
@@ -477,6 +477,63 @@ class AttendanceController extends Controller
     }
 
     // Custom section
+
+   public function updateStatus(Request $request)
+    {
+        try {
+            $request->validate([
+                'attendance_id' => 'required|string',
+                // IMPORTANT: Add 'Hadir' to your allowed statuses
+                'status' => 'required|string|in:On Time,On Hold,Hadir',
+                'description'=> 'string'
+            ]);
+
+            $attendanceId = $request->input('attendance_id');
+            $newStatus = $request->input('status');
+
+            $attendance = Attendance::where('attendance_id', $attendanceId)->first(); // Use 'attendance_id' as per your migration
+            if (!$attendance) {
+                Log::warning("Attendance record not found for ID: $attendanceId");
+                return response()->json(['success' => false, 'message' => 'Attendance record not found.'], 404);
+            }
+
+            // Condition 1: Check if data created at < 7:30 AM (server-side check)
+            // Ensure OFFICE_ON_TIME is correctly set in your .env (e.g., OFFICE_ON_TIME=07:30)
+            $officeOnTime = Carbon::createFromFormat('H:i', env('OFFICE_ON_TIME', '07:30'));
+            $attendanceCreatedAt = Carbon::parse($attendance->created_at);
+
+            // Only allow 'Hadir' if the created_at time is before OFFICE_ON_TIME
+            if ($newStatus === 'On Time' && $attendanceCreatedAt->greaterThanOrEqualTo($officeOnTime)) {
+                $errorMessage = "Attendance cannot be 'Hadir' because it was recorded after " . $officeOnTime->format('H:i');
+                Log::warning("Attempt to set 'Hadir' status failed for attendance ID $attendanceId: $errorMessage");
+                return response()->json([
+                    'success' => false,
+                    'message' => $errorMessage
+                ], 400);
+            }
+
+            // Before updating, let's confirm the column name.
+            // Your migration uses `attendance_entry_status` and `attendance_exit_status`.
+            // The request sends `status`.
+            // You need to decide which column `status` maps to.
+            // Assuming this `updateStatus` is for the *entry* status:
+            $attendance->attendance_entry_status = $newStatus; // Change 'status' to 'attendance_entry_status'
+            $attendance->attendance_entry_description = $request->description;
+            $attendance->save();
+
+            Log::info("Attendance status for ID $attendanceId updated to '$newStatus' successfully.");
+            return response()->json(['success' => true, 'message' => 'Attendance status updated successfully.']);
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            // Catch validation errors specifically
+            Log::error("Validation error in updateStatus: " . json_encode($e->errors()));
+            return response()->json(['success' => false, 'message' => 'Validation failed', 'errors' => $e->errors()], 422);
+        } catch (\Exception $e) {
+            // Catch any other general exceptions
+            Log::error("Failed to update attendance status: " . $e->getMessage(), ['exception' => $e]);
+            return response()->json(['success' => false, 'message' => 'An unexpected error occurred: ' . $e->getMessage()], 500);
+        }
+    }
 
     public function getOfficeData(Request $request)
     {
