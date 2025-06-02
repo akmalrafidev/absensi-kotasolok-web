@@ -478,14 +478,14 @@ class AttendanceController extends Controller
 
     // Custom section
 
-   public function updateStatus(Request $request)
+    public function updateStatus(Request $request)
     {
         try {
             $request->validate([
                 'attendance_id' => 'required|string',
                 // IMPORTANT: Add 'Hadir' to your allowed statuses
                 'status' => 'required|string|in:On Time,On Hold,Hadir',
-                'description'=> 'string'
+                'description' => 'string'
             ]);
 
             $attendanceId = $request->input('attendance_id');
@@ -504,26 +504,29 @@ class AttendanceController extends Controller
 
             // Only allow 'Hadir' if the created_at time is before OFFICE_ON_TIME
             if ($newStatus === 'On Time' && $attendanceCreatedAt->greaterThanOrEqualTo($officeOnTime)) {
-                $errorMessage = "Attendance cannot be 'Hadir' because it was recorded after " . $officeOnTime->format('H:i');
-                Log::warning("Attempt to set 'Hadir' status failed for attendance ID $attendanceId: $errorMessage");
-                return response()->json([
-                    'success' => false,
-                    'message' => $errorMessage
-                ], 400);
+                $attendance->attendance_entry_description = "Hadir terlambat pada " . $officeOnTime;
+                $attendance->attendance_entry_status = "On Hold"; // Change 'status' to 'attendance_entry_status'
+                // $errorMessage = "Attendance cannot be 'Hadir' because it was recorded after " . $officeOnTime->format('H:i');
+                // Log::warning("Attempt to set 'Hadir' status failed for attendance ID $attendanceId: $errorMessage");
+                // return response()->json([
+                //     'success' => false,
+                //     'message' => $errorMessage
+                // ], 400);
+            } else if ($newStatus === 'On Time' && $attendanceCreatedAt->lessThanOrEqualTo($officeOnTime)) {
+                $attendance->attendance_entry_description = $request->description;
+                $attendance->attendance_entry_status = $newStatus; // Change 'status' to 'attendance_entry_status'
+
+            } else {
+                $attendance->attendance_entry_description = $request->description ?? "Tidak ada deskripsi tertera";
+                $attendance->attendance_entry_status = $newStatus; // Change 'status' to 'attendance_entry_status'
             }
 
-            // Before updating, let's confirm the column name.
-            // Your migration uses `attendance_entry_status` and `attendance_exit_status`.
-            // The request sends `status`.
-            // You need to decide which column `status` maps to.
-            // Assuming this `updateStatus` is for the *entry* status:
-            $attendance->attendance_entry_status = $newStatus; // Change 'status' to 'attendance_entry_status'
-            $attendance->attendance_entry_description = $request->description;
+            // $attendance->attendance_entry_status = $newStatus; // Change 'status' to 'attendance_entry_status'
+            // $attendance->attendance_entry_description = $request->description ?? "Tidak ada deskripsi tertera";
             $attendance->save();
 
             Log::info("Attendance status for ID $attendanceId updated to '$newStatus' successfully.");
             return response()->json(['success' => true, 'message' => 'Attendance status updated successfully.']);
-
         } catch (\Illuminate\Validation\ValidationException $e) {
             // Catch validation errors specifically
             Log::error("Validation error in updateStatus: " . json_encode($e->errors()));
