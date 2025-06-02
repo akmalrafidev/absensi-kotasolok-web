@@ -505,7 +505,7 @@ class AttendanceController extends Controller
             // Only allow 'Hadir' if the created_at time is before OFFICE_ON_TIME
             if ($newStatus === 'On Time' && $attendanceCreatedAt->greaterThanOrEqualTo($officeOnTime)) {
                 $attendance->attendance_entry_description = "Hadir terlambat pada " . $officeOnTime;
-                $attendance->attendance_entry_status = "On Hold"; // Change 'status' to 'attendance_entry_status'
+                $attendance->attendance_entry_status = "Late"; // Change 'status' to 'attendance_entry_status'
                 // $errorMessage = "Attendance cannot be 'Hadir' because it was recorded after " . $officeOnTime->format('H:i');
                 // Log::warning("Attempt to set 'Hadir' status failed for attendance ID $attendanceId: $errorMessage");
                 // return response()->json([
@@ -526,7 +526,7 @@ class AttendanceController extends Controller
             $attendance->save();
 
             Log::info("Attendance status for ID $attendanceId updated to '$newStatus' successfully.");
-            return response()->json(['success' => true, 'message' => 'Attendance status updated successfully.']);
+            return response()->json(['success' => true, 'message' => 'Data presensi Anda sudah diubah berdasarkan lokasi Anda!']);
         } catch (\Illuminate\Validation\ValidationException $e) {
             // Catch validation errors specifically
             Log::error("Validation error in updateStatus: " . json_encode($e->errors()));
