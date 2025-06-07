@@ -538,6 +538,57 @@ class AttendanceController extends Controller
         }
     }
 
+    public function storeAttendanceMannuallyForm()
+    {
+        $users = User::all();
+        $entryStatuses = Attendance::statusOptions();
+        $title = "Presensi Manual";
+
+        return view('attendance.create-manual', compact('users', 'entryStatuses', 'title'));
+    }
+
+    public function storeAttendanceMannually(Request $request)
+    {
+        // 1. Validate the incoming request data
+        $validatedData = $request->validate([
+            'user_id' => ['required', 'exists:users,user_id'],
+            'attendance_date' => ['required', 'date'],
+            'attendance_entry_status' => ['required', 'string', 'in:' . implode(',', array_keys(Attendance::statusOptions()))],
+            'attendance_entry_description' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        // 2. Prepare data for insertion
+        // Combine the attendance_date with a default time for entry_time
+        // Assuming entry time is usually around morning, or you can add a time input if needed.
+        $entryTime = Carbon::parse($validatedData['attendance_date'])->setTime(8, 0, 0); // Default to 8:00 AM
+
+        // Create a new Attendance record
+        $attendance = Attendance::create([
+            'user_id' => $validatedData['user_id'],
+            'attendance_entry_time' => $entryTime,
+            'attendance_exit_time' => null, // Exit time is null initially
+            'attendance_entry_status' => $validatedData['attendance_entry_status'],
+            'attendance_exit_status' => null, // Exit status is null initially
+            'attendance_entry_description' => $validatedData['attendance_entry_description'],
+            'attendance_exit_description' => null, // Exit description is null initially
+            'qr_code_id' => null, // Placeholder
+            'leave_history_id' => null, // Placeholder
+            'attendance_is_work_outside' => false, // Placeholder
+            'attendance_entry_lat_record' => '0.0', // Placeholder
+            'attendance_exit_lat_record' => '0.0', // Placeholder
+            'attendance_entry_long_record' => '0.0', // Placeholder
+            'attendance_exit_long_record' => '0.0', // Placeholder
+            'attendance_file_evidence' => null, // Placeholder
+            'attendance_approved_by' => null, // Placeholder
+            'attendance_logbook_rating' => null, // Placeholder
+            'attendance_logbook_description' => null, // Placeholder
+            'attendance_encrypted_device_id' => null, // Placeholder
+        ]);
+
+        // 3. Redirect with a success message
+        return redirect()->route('attendance.list')->with('success', 'Data presensi berhasil ditambahkan secara manual!');
+    }
+
     public function getOfficeData(Request $request)
     {
         try {

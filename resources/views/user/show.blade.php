@@ -60,6 +60,11 @@
                                 </dl>
                                 <hr>
                                 <h3>Riwayat Presensi</h3>
+                                <div class="row">
+                                            <a href="{{ route('employee.attendance-recap', ['userId' => $employee->user_id]) }}" class="btn btn-info mr-2">
+                                                <i class="far fa-calendar-alt"></i> Print Rekap Presensi
+                                            </a>
+                                        </div>
                                 <table id="userAttendanceTable" class="table table-bordered table-striped">
                                     <thead>
                                         <tr>
@@ -74,10 +79,10 @@
 
                                         @foreach ($employee->attendances as $attendance)
                                             <tr>
-                                                <td>{{ $attendance->attendance_entry_time }}</td>
-                                                <td>{{ $attendance->attendance_entry_status }}</td>
+                                                <td>{{ $attendance->attendance_entry_time ?? "Tidak ada data" }}</td>
+                                                <td>{{ $attendance->getTranslatedStatusAttribute() }}</td>
                                                 <td>{{ $attendance->attendance_exit_time ?? 'Belum ada data' }}</td>
-                                                <td>{{ $attendance->attendance_exit_status ?? 'Belum ada data' }}</td>
+                                                <td>{{ $attendance->getTranslatedExitStatusAttribute() ?? 'Belum ada data' }}</td>
                                             </tr>
                                         @endforeach
                                     </tbody>

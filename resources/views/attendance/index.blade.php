@@ -25,8 +25,19 @@
                     <section class="col-lg-12 connectedSortable">
                         <div class="card">
                             <div class="card-header">
-                                <h3 class="card-title">Data Seluruh Presensi</h3>
+                                <div class="row justify-content-around">
+                                    <div class="col-sm-10">
+                                        <h2 class="card-title">Data Seluruh Presensi</h3>
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <a href="{{ route('attendance.manual') }}" class="btn btn-default mr-2">
+                                            <i class="far fa-calendar-alt"></i> + Tambah Data Presensi
+                                        </a>
+
+                                    </div>
+                                </div>
                             </div>
+
                             <div class="card-body">
 
                                 <div class="col-sm-12">
@@ -74,8 +85,10 @@
                                                         {{ $attendance->user->user_last_name ?? '' }}
                                                     </a>
                                                 </td>
-                                                <td>{{ $attendance->getFormattedDateAttendance('attendance_entry_time') ?? 'Belum ada data' }}</td>
-                                                <td>{{ $attendance->getFormattedDateAttendance('attendance_exit_time') ?? 'Belum ada data' }}</td>
+                                                <td>{{ $attendance->getFormattedDateAttendance('attendance_entry_time') ?? 'Belum ada data' }}
+                                                </td>
+                                                <td>{{ $attendance->getFormattedDateAttendance('attendance_exit_time') ?? 'Belum ada data' }}
+                                                </td>
                                                 <td>
                                                     @if (
                                                         $attendance->attendance_entry_status === 'On Hold' &&
@@ -88,10 +101,11 @@
                                                                 class="fas fa-edit"></i> Tinjau Presensi
                                                         </a>
                                                     @else
-                                                        {{ $attendance->attendance_entry_status ?? 'Belum ada data' }}
+                                                        {{ $attendance->getTranslatedStatusAttribute() ?? 'Belum ada data' }}
                                                     @endif
                                                 </td>
-                                                <td>{{ $attendance->attendance_exit_status ?? 'Belum ada data' }}</td>
+                                                <td>{{ $attendance->getTranslatedExitStatusAttribute() ?? 'Belum ada data' }}
+                                                </td>
                                             </tr>
                                         @endforeach
                                     </tbody>
