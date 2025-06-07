@@ -10,6 +10,8 @@ use App\Models\OrgUnit;
 use App\Models\User;
 use App\Models\UserOrgUnitAssignment;
 use App\Models\WorkUnit;
+use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -518,6 +520,96 @@ class UserController extends Controller
                 'error' => $e->getMessage(),
             ], 400);
         }
+    }
+
+     public function attendanceRecap($userId)
+    {
+        // Eager load necessary relationships for the user profile and data processing
+        $user = User::with(['orgUnit', 'attendances', 'leaves'])
+                    ->findOrFail($userId);
+
+        $attendances = $user->attendances()
+                            ->orderBy('attendance_entry_time')
+                            ->get();
+
+        $leaves = $user->leaves()
+                       ->where('leave_history_status', 'Approved') // Only consider approved leaves for display
+                       ->orderBy('leave_history_from')
+                       ->get();
+
+        $organizedData = [];
+
+        // Determine the range of years to display data for
+        // Start from the earliest record in attendances or leaves, or current year if no data
+        $minYear = Carbon::now()->year;
+        $maxYear = Carbon::now()->year;
+
+        if ($attendances->isNotEmpty()) {
+            $minAttendanceYear = Carbon::parse($attendances->first()->attendance_entry_time)->year;
+            $maxAttendanceYear = Carbon::parse($attendances->last()->attendance_entry_time)->year;
+            $minYear = min($minYear, $minAttendanceYear);
+            $maxYear = max($maxYear, $maxAttendanceYear);
+        }
+
+        if ($leaves->isNotEmpty()) {
+            $minLeaveYear = Carbon::parse($leaves->first()->leave_history_from)->year;
+            $maxLeaveYear = Carbon::parse($leaves->last()->leave_history_to)->year; // Check 'to' date for max year
+            $minYear = min($minYear, $minLeaveYear);
+            $maxYear = max($maxYear, $maxLeaveYear);
+        }
+
+        // Loop through all years and months within the determined range
+        for ($year = $minYear; $year <= $maxYear; $year++) {
+            for ($month = 1; $month <= 12; $month++) {
+                $monthStart = Carbon::create($year, $month, 1)->startOfMonth();
+                $monthEnd = Carbon::create($year, $month, 1)->endOfMonth();
+
+                // Only include months that are up to the current month if in the current year
+                if ($year == Carbon::now()->year && $month > Carbon::now()->month) {
+                    continue; // Skip future months in the current year
+                }
+                // Skip future years
+                if ($year > Carbon::now()->year) {
+                    continue;
+                }
+
+                $organizedData[$year][$month] = [
+                    'month_name' => $monthStart->locale('id')->translatedFormat('F'),
+                    'year' => $year,
+                    'days' => []
+                ];
+
+                // Create a period for each day of the current month
+                $period = CarbonPeriod::create($monthStart, '1 day', $monthEnd);
+
+                foreach ($period as $date) {
+                    $dayKey = $date->format('Y-m-d'); // Key for easy lookup
+
+                    // Find if there's an approved leave for this specific day
+                    $leaveForDay = $leaves->first(function ($leave) use ($date) {
+                        $from = Carbon::parse($leave->leave_history_from)->startOfDay();
+                        $to = Carbon::parse($leave->leave_history_to)->endOfDay();
+                        return $date->between($from, $to) && $leave->leave_history_status === 'Approved';
+                    });
+
+                    // Find attendance for this specific day
+                    $attendanceForDay = null;
+                    if (!$leaveForDay) { // Only look for attendance if there's no approved leave
+                        $attendanceForDay = $attendances->first(function ($att) use ($dayKey) {
+                            return Carbon::parse($att->attendance_entry_time)->format('Y-m-d') === $dayKey;
+                        });
+                    }
+
+                    $organizedData[$year][$month]['days'][$dayKey] = [
+                        'date' => $date->locale('id')->translatedFormat('d F Y'),
+                        'attendance' => $attendanceForDay,
+                        'leave' => $leaveForDay, // Add leave info for the day
+                    ];
+                }
+            }
+        }
+
+        return view('user.recap', compact('user', 'organizedData'));
     }
 
 

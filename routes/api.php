@@ -81,6 +81,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/attendance-history-by-id/{attendanceId}', [AttendanceController::class, "attendanceHistoryById"])->name('api.attendance-history-by-id');
     Route::get('/attendance/get-attendance-today', [AttendanceController::class, "showAttendanceForToday"])->name('api.attendance-today');
     Route::post('/attendance/check-out', [AttendanceController::class, "checkOut"]);
+    Route::post('/attendance/update-status', [AttendanceController::class, "updateStatus"]);
 
 
     // Leave

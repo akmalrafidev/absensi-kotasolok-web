@@ -162,7 +162,7 @@ class OrgUnitController extends Controller
                 'parent_id' => 'nullable|exists:org_units,org_unit_id',
                 'is_head_role' => 'nullable|boolean',
                 'user_updates' => 'nullable|array',
-                'user_updates.*' => 'nullable|integer|exists:org_units,org_unit_id', // updated to validate org_unit_id per user
+                'user_updates.*' => 'nullable|integer|exists:org_units,org_unit_id',
             ]);
 
             $orgUnit = OrgUnit::where('org_unit_id', $orgUnitId)->firstOrFail();
@@ -172,7 +172,7 @@ class OrgUnitController extends Controller
             $isHeadRole = $request->is_head_role == true && $newRoleLevel <= 6;
 
             if ($isHeadRole) {
-                OrgUnit::where('office_id', $orgUnit->office_id) // use existing orgUnit's office_id
+                OrgUnit::where('office_id', $orgUnit->office_id)
                     ->where('is_head_role', true)
                     ->where('org_unit_id', '!=', $orgUnitId)
                     ->update(['is_head_role' => false]);
@@ -185,7 +185,6 @@ class OrgUnitController extends Controller
                 'is_head_role' => $isHeadRole,
             ]);
 
-            // 🔁 Update each selected user with their new org_unit_id
             if ($request->has('user_updates')) {
                 foreach ($request->input('user_updates') as $userId => $newOrgUnitId) {
                     if ($newOrgUnitId) {

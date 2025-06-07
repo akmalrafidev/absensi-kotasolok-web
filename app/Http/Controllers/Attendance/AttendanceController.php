@@ -158,9 +158,9 @@ class AttendanceController extends Controller
             $entryTime = $currentDateTime;
 
             $entryStatus = 'On Hold'; // Default status
-            if ($entryTime->between($officeStartTime, $officeEndTime)) {
-                $entryStatus = 'On Time';
-            }
+            // if ($entryTime->between($officeStartTime, $officeEndTime)) {
+            //     $entryStatus = 'On Time';
+            // }
 
             // ✅ Create attendance record
             $attendance = Attendance::create([
@@ -477,6 +477,117 @@ class AttendanceController extends Controller
     }
 
     // Custom section
+
+    public function updateStatus(Request $request)
+    {
+        try {
+            $request->validate([
+                'attendance_id' => 'required|string',
+                // IMPORTANT: Add 'Hadir' to your allowed statuses
+                'status' => 'required|string|in:On Time,On Hold,Hadir',
+                'description' => 'string'
+            ]);
+
+            $attendanceId = $request->input('attendance_id');
+            $newStatus = $request->input('status');
+
+            $attendance = Attendance::where('attendance_id', $attendanceId)->first(); // Use 'attendance_id' as per your migration
+            if (!$attendance) {
+                Log::warning("Attendance record not found for ID: $attendanceId");
+                return response()->json(['success' => false, 'message' => 'Attendance record not found.'], 404);
+            }
+
+            // Condition 1: Check if data created at < 7:30 AM (server-side check)
+            // Ensure OFFICE_ON_TIME is correctly set in your .env (e.g., OFFICE_ON_TIME=07:30)
+            $officeOnTime = Carbon::createFromFormat('H:i', env('OFFICE_ON_TIME', '07:30'));
+            $attendanceCreatedAt = Carbon::parse($attendance->created_at);
+
+            // Only allow 'Hadir' if the created_at time is before OFFICE_ON_TIME
+            if ($newStatus === 'On Time' && $attendanceCreatedAt->greaterThanOrEqualTo($officeOnTime)) {
+                $attendance->attendance_entry_description = "Hadir terlambat pada " . $officeOnTime;
+                $attendance->attendance_entry_status = "Late"; // Change 'status' to 'attendance_entry_status'
+                // $errorMessage = "Attendance cannot be 'Hadir' because it was recorded after " . $officeOnTime->format('H:i');
+                // Log::warning("Attempt to set 'Hadir' status failed for attendance ID $attendanceId: $errorMessage");
+                // return response()->json([
+                //     'success' => false,
+                //     'message' => $errorMessage
+                // ], 400);
+            } else if ($newStatus === 'On Time' && $attendanceCreatedAt->lessThanOrEqualTo($officeOnTime)) {
+                $attendance->attendance_entry_description = $request->description;
+                $attendance->attendance_entry_status = $newStatus; // Change 'status' to 'attendance_entry_status'
+
+            } else {
+                $attendance->attendance_entry_description = $request->description ?? "Tidak ada deskripsi tertera";
+                $attendance->attendance_entry_status = $newStatus; // Change 'status' to 'attendance_entry_status'
+            }
+
+            // $attendance->attendance_entry_status = $newStatus; // Change 'status' to 'attendance_entry_status'
+            // $attendance->attendance_entry_description = $request->description ?? "Tidak ada deskripsi tertera";
+            $attendance->save();
+
+            Log::info("Attendance status for ID $attendanceId updated to '$newStatus' successfully.");
+            return response()->json(['success' => true, 'message' => 'Data presensi Anda sudah diubah berdasarkan lokasi Anda!']);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            // Catch validation errors specifically
+            Log::error("Validation error in updateStatus: " . json_encode($e->errors()));
+            return response()->json(['success' => false, 'message' => 'Validation failed', 'errors' => $e->errors()], 422);
+        } catch (\Exception $e) {
+            // Catch any other general exceptions
+            Log::error("Failed to update attendance status: " . $e->getMessage(), ['exception' => $e]);
+            return response()->json(['success' => false, 'message' => 'An unexpected error occurred: ' . $e->getMessage()], 500);
+        }
+    }
+
+    public function storeAttendanceMannuallyForm()
+    {
+        $users = User::all();
+        $entryStatuses = Attendance::statusOptions();
+        $title = "Presensi Manual";
+
+        return view('attendance.create-manual', compact('users', 'entryStatuses', 'title'));
+    }
+
+    public function storeAttendanceMannually(Request $request)
+    {
+        // 1. Validate the incoming request data
+        $validatedData = $request->validate([
+            'user_id' => ['required', 'exists:users,user_id'],
+            'attendance_date' => ['required', 'date'],
+            'attendance_entry_status' => ['required', 'string', 'in:' . implode(',', array_keys(Attendance::statusOptions()))],
+            'attendance_entry_description' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        // 2. Prepare data for insertion
+        // Combine the attendance_date with a default time for entry_time
+        // Assuming entry time is usually around morning, or you can add a time input if needed.
+        $entryTime = Carbon::parse($validatedData['attendance_date'])->setTime(8, 0, 0); // Default to 8:00 AM
+
+        // Create a new Attendance record
+        $attendance = Attendance::create([
+            'user_id' => $validatedData['user_id'],
+            'attendance_entry_time' => $entryTime,
+            'attendance_exit_time' => null, // Exit time is null initially
+            'attendance_entry_status' => $validatedData['attendance_entry_status'],
+            'attendance_exit_status' => null, // Exit status is null initially
+            'attendance_entry_description' => $validatedData['attendance_entry_description'],
+            'attendance_exit_description' => null, // Exit description is null initially
+            'qr_code_id' => null, // Placeholder
+            'leave_history_id' => null, // Placeholder
+            'attendance_is_work_outside' => false, // Placeholder
+            'attendance_entry_lat_record' => '0.0', // Placeholder
+            'attendance_exit_lat_record' => '0.0', // Placeholder
+            'attendance_entry_long_record' => '0.0', // Placeholder
+            'attendance_exit_long_record' => '0.0', // Placeholder
+            'attendance_file_evidence' => null, // Placeholder
+            'attendance_approved_by' => null, // Placeholder
+            'attendance_logbook_rating' => null, // Placeholder
+            'attendance_logbook_description' => null, // Placeholder
+            'attendance_encrypted_device_id' => null, // Placeholder
+        ]);
+
+        // 3. Redirect with a success message
+        return redirect()->route('attendance.list')->with('success', 'Data presensi berhasil ditambahkan secara manual!');
+    }
 
     public function getOfficeData(Request $request)
     {

@@ -71,6 +71,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/show/{attendanceId}', [UserController::class, 'showEmployee'])->name('attendance.show');
         Route::get('/create', [UserController::class, 'create'])->name('attendance.create');
         Route::get('/edit/{attendanceId}', [AttendanceController::class, 'edit'])->name('attendance.edit');
+        Route::get('/create/manual', [AttendanceController::class, 'storeAttendanceMannuallyForm'])->name('attendance.manual');
+        Route::post('/store/manual', [AttendanceController::class, 'storeAttendanceMannually'])->name('attendance.manual.store');
         Route::middleware(['auth', 'checkRole:Admin,Sekretaris,Kasubag,Kepala Bidang'])->group(function () {
             Route::get('/calendar', [AttendanceController::class, 'calendar'])->name('attendance.calendar');
             Route::get('/events', [AttendanceController::class, 'fetchAttendanceEvents'])->name('attendance.events');
@@ -114,6 +116,7 @@ Route::middleware('auth')->group(function () {
         Route::patch('/restore/{id}', [UserController::class, 'restore'])->middleware('auth', 'checkRole:Admin,Kepala Dinas,Sekretaris')->name('employee.restore');
         Route::get('/access-control/{id}/edit', [UserController::class, 'editAccess'])->middleware('auth', 'checkRole:Admin,Kepala Dinas,Sekretaris')->name('employee.edit_access');
         Route::patch('/access-control/{id}/update', [UserController::class, 'updateAccess'])->middleware('auth', 'checkRole:Admin,Kepala Dinas,Sekretaris')->name('employee.update_access');
+        Route::get('/attendance-recap/{userId}', [UserController::class, 'attendanceRecap'])->name("employee.attendance-recap");
     });
 
     // Presence Management
