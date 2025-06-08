@@ -29,7 +29,7 @@
                                 <p>Masukkan data presensi baru</p>
                             </div>
                             <div class="card-body">
-                                {{-- Success/Error Message Display --}}
+                                {{-- Success Message Display --}}
                                 <div class="col-sm-12">
                                     @if (session('success'))
                                         <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -40,10 +40,26 @@
                                         </div>
                                     @endif
 
+                                    {{-- Custom Error Message with Link Display --}}
+                                    @if (session('error'))
+                                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                            <i class="fas fa-exclamation-triangle"></i>
+                                            <p>{{ session('error') }}
+                                                @if (session('existing_data_link'))
+                                                    <a href="{{ session('existing_data_link') }}" class="alert-link">Lihat data yang sudah ada di sini.</a>
+                                                @endif
+                                            </p>
+                                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                        </div>
+                                    @endif
+
+                                    {{-- Validation Errors Display --}}
                                     @if ($errors->any())
                                         <div class="alert alert-danger alert-dismissible fade show" role="alert">
                                             <i class="fas fa-exclamation-triangle"></i>
-                                            <h5>Terjadi Kesalahan:</h5>
+                                            <h5>Terjadi Kesalahan Validasi:</h5>
                                             <ul>
                                                 @foreach ($errors->all() as $error)
                                                     <li>{{ $error }}</li>
@@ -77,7 +93,8 @@
 
                                         <div class="mb-3">
                                             <label for="attendance_date" class="form-label">Tanggal Presensi:</label>
-                                            <input type="date" class="form-control @error('attendance_date') is-invalid @enderror" id="attendance_date" name="attendance_date" value="{{ old('attendance_date', Carbon\Carbon::now()->format('Y-m-d')) }}" required>
+                                            {{-- Max attribute added to disable future dates --}}
+                                            <input type="date" class="form-control @error('attendance_date') is-invalid @enderror" id="attendance_date" name="attendance_date" value="{{ old('attendance_date', Carbon\Carbon::now()->format('Y-m-d')) }}" max="{{ Carbon\Carbon::now()->format('Y-m-d') }}" required>
                                             @error('attendance_date')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror

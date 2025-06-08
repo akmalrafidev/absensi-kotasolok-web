@@ -549,44 +549,66 @@ class AttendanceController extends Controller
 
     public function storeAttendanceMannually(Request $request)
     {
-        // 1. Validate the incoming request data
         $validatedData = $request->validate([
             'user_id' => ['required', 'exists:users,user_id'],
-            'attendance_date' => ['required', 'date'],
+            'attendance_date' => ['required', 'date', 'before_or_equal:today'], // Added 'before_or_equal:today'
             'attendance_entry_status' => ['required', 'string', 'in:' . implode(',', array_keys(Attendance::statusOptions()))],
             'attendance_entry_description' => ['nullable', 'string', 'max:255'],
         ]);
 
-        // 2. Prepare data for insertion
-        // Combine the attendance_date with a default time for entry_time
-        // Assuming entry time is usually around morning, or you can add a time input if needed.
-        $entryTime = Carbon::parse($validatedData['attendance_date'])->setTime(8, 0, 0); // Default to 8:00 AM
+        try {
+            // Convert the attendance_date to a Carbon instance for comparison
+            $checkDate = Carbon::parse($validatedData['attendance_date'])->toDateString();
 
-        // Create a new Attendance record
-        $attendance = Attendance::create([
-            'user_id' => $validatedData['user_id'],
-            'attendance_entry_time' => $entryTime,
-            'attendance_exit_time' => null, // Exit time is null initially
-            'attendance_entry_status' => $validatedData['attendance_entry_status'],
-            'attendance_exit_status' => null, // Exit status is null initially
-            'attendance_entry_description' => $validatedData['attendance_entry_description'],
-            'attendance_exit_description' => null, // Exit description is null initially
-            'qr_code_id' => null, // Placeholder
-            'leave_history_id' => null, // Placeholder
-            'attendance_is_work_outside' => false, // Placeholder
-            'attendance_entry_lat_record' => '0.0', // Placeholder
-            'attendance_exit_lat_record' => '0.0', // Placeholder
-            'attendance_entry_long_record' => '0.0', // Placeholder
-            'attendance_exit_long_record' => '0.0', // Placeholder
-            'attendance_file_evidence' => null, // Placeholder
-            'attendance_approved_by' => null, // Placeholder
-            'attendance_logbook_rating' => null, // Placeholder
-            'attendance_logbook_description' => null, // Placeholder
-            'attendance_encrypted_device_id' => null, // Placeholder
-        ]);
+            // Check if an attendance record already exists for this user on this specific date
+            $existingAttendance = Attendance::where('user_id', $validatedData['user_id'])
+                ->whereDate('attendance_entry_time', $checkDate)
+                ->first();
 
-        // 3. Redirect with a success message
-        return redirect()->route('attendance.list')->with('success', 'Data presensi berhasil ditambahkan secara manual!');
+            // dd($existingAttendance);
+
+            if ($existingAttendance) {
+                // If data exists, redirect back with an error and a link to the user's recap page
+                return redirect()->route('attendance.manual')->with('error', 'Data presensi untuk tanggal ' . $validatedData['attendance_date'] . ' dan pegawai ini sudah tersedia.')->with('existing_data_link', route('attendance.edit', ['attendanceId' => $validatedData['user_id']]))->withInput();
+            }
+
+            $entryTime = Carbon::parse($validatedData['attendance_date'])->setTime(8, 0, 0);
+
+            Attendance::create([
+                'user_id' => $validatedData['user_id'],
+                'attendance_entry_time' => $entryTime,
+                'attendance_exit_time' => null, // Exit time is null initially for manual entry
+                'attendance_entry_status' => $validatedData['attendance_entry_status'],
+                'attendance_exit_status' => null, // Exit status is null initially
+                'attendance_entry_description' => $validatedData['attendance_entry_description'],
+                'attendance_exit_description' => null, // Exit description is null initially
+
+                // Placeholder values for potentially non-nullable columns in your `attendances` table
+                'qr_code_id' => null,
+                'leave_history_id' => null,
+                'attendance_is_work_outside' => false,
+                'attendance_entry_lat_record' => '0.0',
+                'attendance_exit_lat_record' => '0.0',
+                'attendance_entry_long_record' => '0.0',
+                'attendance_exit_long_record' => '0.0',
+                'attendance_file_evidence' => null,
+                'attendance_approved_by' => null,
+                'attendance_logbook_rating' => null,
+                'attendance_logbook_description' => null,
+                'attendance_encrypted_device_id' => null,
+            ]);
+            return redirect()->route('attendance.manual')->with('success', 'Data presensi berhasil ditambahkan secara manual!');
+        } catch (\Exception $e) {
+            // Log the detailed error for debugging
+            Log::error('Failed to store attendance data: ' . $e->getMessage(), [
+                'user_id' => $request->input('user_id'),
+                'attendance_date' => $request->input('attendance_date'),
+                'error_trace' => $e->getTraceAsString()
+            ]);
+
+            // Redirect back with a generic error message
+            return redirect()->route('attendance.manual')->with('error', 'Gagal menambahkan data presensi karena kesalahan sistem. Silakan coba lagi.')->withInput();
+        }
     }
 
     public function getOfficeData(Request $request)
