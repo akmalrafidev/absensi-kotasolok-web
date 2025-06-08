@@ -75,9 +75,9 @@
         <p><strong>Berlaku dari:</strong> <span id="validBy">Loading...</span></p>
         <p><strong>Berlaku sampai:</strong> <span id="validUntil">Loading...</span></p>
 
-        <div class="alert alert-warning" role="alert">
+        {{-- <div class="alert alert-warning" role="alert">
             <span id="countdown"></span>
-        </div>
+        </div> --}}
 
 
         <div class="table-container mt-3">
