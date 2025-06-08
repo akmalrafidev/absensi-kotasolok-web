@@ -32,7 +32,7 @@
                             <div class="inner">
                                 <h3>{{ $todayAttendanceCount }}</h3>
 
-                                <p>Total Presensi</p>
+                                <p>Total Presensi Hari Ini</p>
                             </div>
                             <div class="icon">
                                 <i class="ion ion-person"></i>
