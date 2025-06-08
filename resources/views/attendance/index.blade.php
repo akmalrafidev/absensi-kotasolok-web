@@ -30,14 +30,13 @@
                                         <h2 class="card-title">Data Seluruh Presensi</h3>
                                     </div>
                                     @if (Auth::user()->orgUnit->role_level < 6)
+                                        <div class="col-sm-2">
+                                            <a href="{{ route('attendance.manual') }}" class="btn btn-default mr-2">
+                                                <i class="far fa-calendar-alt"></i> + Tambah Data Presensi
+                                            </a>
 
+                                        </div>
                                     @endif
-                                    <div class="col-sm-2">
-                                        <a href="{{ route('attendance.manual') }}" class="btn btn-default mr-2">
-                                            <i class="far fa-calendar-alt"></i> + Tambah Data Presensi
-                                        </a>
-
-                                    </div>
                                 </div>
                             </div>
 

@@ -61,7 +61,7 @@
                                 <hr>
                                 <h3>Riwayat Presensi</h3>
                                 <div class="row">
-                                            <a href="{{ route('employee.attendance-recap', ['userId' => $employee->user_id]) }}" class="btn btn-info mr-2">
+                                            <a href="{{ route('employee.attendance-recap', ['userId' => $employee->user_id]) }}" target="_blank" class="btn btn-info mr-2">
                                                 <i class="far fa-calendar-alt"></i> Print Rekap Presensi
                                             </a>
                                         </div>

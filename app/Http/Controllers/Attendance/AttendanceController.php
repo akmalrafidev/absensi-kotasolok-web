@@ -483,56 +483,67 @@ class AttendanceController extends Controller
         try {
             $request->validate([
                 'attendance_id' => 'required|string',
-                // IMPORTANT: Add 'Hadir' to your allowed statuses
                 'status' => 'required|string|in:On Time,On Hold,Hadir',
-                'description' => 'string'
+                'description' => 'nullable|string'
             ]);
 
             $attendanceId = $request->input('attendance_id');
             $newStatus = $request->input('status');
+            $description = $request->input('description');
 
-            $attendance = Attendance::where('attendance_id', $attendanceId)->first(); // Use 'attendance_id' as per your migration
+            $attendance = Attendance::where('attendance_id', $attendanceId)->first();
             if (!$attendance) {
                 Log::warning("Attendance record not found for ID: $attendanceId");
                 return response()->json(['success' => false, 'message' => 'Attendance record not found.'], 404);
             }
 
-            // Condition 1: Check if data created at < 7:30 AM (server-side check)
-            // Ensure OFFICE_ON_TIME is correctly set in your .env (e.g., OFFICE_ON_TIME=07:30)
+            // --- Define office time boundaries ---
             $officeOnTime = Carbon::createFromFormat('H:i', env('OFFICE_ON_TIME', '07:30'));
-            $attendanceCreatedAt = Carbon::parse($attendance->created_at);
+            $oneHourBeforeOfficeOnTime = $officeOnTime->copy()->subHour();
 
-            // Only allow 'Hadir' if the created_at time is before OFFICE_ON_TIME
-            if ($newStatus === 'On Time' && $attendanceCreatedAt->greaterThanOrEqualTo($officeOnTime)) {
-                $attendance->attendance_entry_description = "Hadir terlambat pada " . $officeOnTime;
-                $attendance->attendance_entry_status = "Late"; // Change 'status' to 'attendance_entry_status'
-                // $errorMessage = "Attendance cannot be 'Hadir' because it was recorded after " . $officeOnTime->format('H:i');
-                // Log::warning("Attempt to set 'Hadir' status failed for attendance ID $attendanceId: $errorMessage");
-                // return response()->json([
-                //     'success' => false,
-                //     'message' => $errorMessage
-                // ], 400);
-            } else if ($newStatus === 'On Time' && $attendanceCreatedAt->lessThanOrEqualTo($officeOnTime)) {
-                $attendance->attendance_entry_description = $request->description;
-                $attendance->attendance_entry_status = $newStatus; // Change 'status' to 'attendance_entry_status'
+            // *** REVERTED: Using created_at for time comparisons ***
+            // Eloquent's `created_at` and `updated_at` are automatically cast to Carbon
+            // instances by Laravel, so no explicit Carbon::parse() is needed here.
+            $attendanceTimestamp = $attendance->created_at; // Use created_at
 
+            // Log the entry time for debugging
+            Log::info("Attendance ID $attendanceId created_at time: " . $attendanceTimestamp->toDateTimeString());
+            Log::info("Office On Time: " . $officeOnTime->format('H:i') . ", One Hour Before: " . $oneHourBeforeOfficeOnTime->format('H:i'));
+
+
+            // --- Apply new logic based on *calculated* status and the received description ---
+            if ($newStatus === 'On Time') {
+                if ($attendanceTimestamp->lessThan($oneHourBeforeOfficeOnTime)) {
+                    // Rule 1: Attendance entry (created_at) is more than 1 hour before OFFICE_ON_TIME
+                    $attendance->attendance_entry_description = $description ?? "Pegawai datang terlalu awal. Status diubah menjadi On Hold.";
+                    $attendance->attendance_entry_status = "On Hold";
+                    Log::info("Attendance ID $attendanceId set to 'On Hold' (arrived too early based on created_at).");
+                } elseif ($attendanceTimestamp->greaterThan($officeOnTime)) {
+                    // Rule 2: Attendance entry (created_at) is after OFFICE_ON_TIME
+                    $attendance->attendance_entry_description = $description ?? "Hadir terlambat pada " . $attendanceTimestamp->format('H:i');
+                    $attendance->attendance_entry_status = "Late";
+                    Log::info("Attendance ID $attendanceId set to 'Late' (arrived after OFFICE_ON_TIME based on created_at).");
+                } else {
+                    // Rule 3: Attendance entry (created_at) is within 1 hour before or at OFFICE_ON_TIME
+                    $attendance->attendance_entry_description = $description ?? "Pegawai hadir tepat waktu.";
+                    $attendance->attendance_entry_status = "On Time";
+                    Log::info("Attendance ID $attendanceId set to 'On Time' (within 1-hour window based on created_at).");
+                }
             } else {
-                $attendance->attendance_entry_description = $request->description ?? "Tidak ada deskripsi tertera";
-                $attendance->attendance_entry_status = $newStatus; // Change 'status' to 'attendance_entry_status'
+                // If the app requested 'On Hold' or 'Hadir', apply it directly
+                $attendance->attendance_entry_description = $description ?? "Tidak ada deskripsi tertera";
+                $attendance->attendance_entry_status = $newStatus;
+                Log::info("Attendance ID $attendanceId set to '$newStatus' as requested by app (not 'On Time').");
             }
 
-            // $attendance->attendance_entry_status = $newStatus; // Change 'status' to 'attendance_entry_status'
-            // $attendance->attendance_entry_description = $request->description ?? "Tidak ada deskripsi tertera";
             $attendance->save();
 
-            Log::info("Attendance status for ID $attendanceId updated to '$newStatus' successfully.");
+            Log::info("Attendance status for ID $attendanceId updated to '" . $attendance->attendance_entry_status . "' successfully.");
             return response()->json(['success' => true, 'message' => 'Data presensi Anda sudah diubah berdasarkan lokasi Anda!']);
         } catch (\Illuminate\Validation\ValidationException $e) {
-            // Catch validation errors specifically
             Log::error("Validation error in updateStatus: " . json_encode($e->errors()));
             return response()->json(['success' => false, 'message' => 'Validation failed', 'errors' => $e->errors()], 422);
         } catch (\Exception $e) {
-            // Catch any other general exceptions
             Log::error("Failed to update attendance status: " . $e->getMessage(), ['exception' => $e]);
             return response()->json(['success' => false, 'message' => 'An unexpected error occurred: ' . $e->getMessage()], 500);
         }
