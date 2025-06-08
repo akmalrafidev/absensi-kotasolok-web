@@ -15,7 +15,7 @@ class AttendanceSeeder extends Seeder
      *
      * @return void
      */
-   public function run(): void
+    public function run(): void
     {
         // Define possible statuses for regular attendance
         $entryStatuses = ['On Time', 'On Hold', 'Invalid']; // Exclude 'Late' from random pool for better control
@@ -26,15 +26,16 @@ class AttendanceSeeder extends Seeder
         // Fetch all user IDs EXCLUDING the user with user_id = 1 (Admin)
         $userIds = DB::table('users')->where('user_id', '!=', 1)->pluck('user_id')->toArray();
 
-        // Define the date range for seeding (January 1st to June 30th of the current year)
+        // --- CHANGE 3: Define the date range for seeding up to D-2 of today ---
         $currentYear = Carbon::now()->year;
-        $startDate = Carbon::create($currentYear, 1, 1);
-        $endDate = Carbon::create($currentYear, 6, 30);
+        $startDate = Carbon::create($currentYear, 1, 1); // Start from January 1st of current year
+        $endDate = Carbon::now()->subDays(2)->endOfDay(); // Set end date to D-2 of today, end of the day
 
         // --- CHANGE 2: Control 'Late' attendance count ---
         $maxLateAttendances = 75; // Target around 75 'Late' records
         $lateCount = 0; // Initialize counter for 'Late' attendances
         $lateChancePercentage = 10; // % chance for an attendance to be 'Late' if max not reached
+
 
         // Loop through each user
         foreach ($userIds as $userId) {
