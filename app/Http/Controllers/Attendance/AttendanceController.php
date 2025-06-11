@@ -38,7 +38,7 @@ class AttendanceController extends Controller
         $userRole = $user->orgUnit->org_unit_name ?? null; // Retrieve role name
 
         // Base query for attendance data, ordered by latest created_at
-        $query = Attendance::with(['user', 'user.orgUnit'])->orderBy('created_at', 'desc');
+        $query = Attendance::with(['user', 'user.orgUnit'])->orderBy('attendance_entry_time', 'desc');
 
         if (in_array($userRole, ['Admin', 'Kepala Dinas', 'Sekretaris', 'Kasubag'])) {
             // ✅ No restrictions for these roles (Fetch all attendance records)

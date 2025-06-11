@@ -205,7 +205,7 @@ class LeaveController extends Controller
                 $data['leave_history_status'] = 'Approved';
                 $data['leave_history_head_of_department_approval'] = 'Approved';
                 $data['leave_history_head_of_department_approval_reason'] = 'Kepala Dinas otomatis disetujui oleh sistem';
-            } elseif ($orgUnitLevel == 4) { // Secretary
+            } elseif ($orgUnitLevel < 5) { // Secretary and so on
                 $data['leave_history_status'] = 'Approved';
                 $data['leave_history_approval_reason'] = 'Sekretaris otomatis disetujui oleh sistem. Menunggu konfirmasi Kepala Dinas';
             } else {

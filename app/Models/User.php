@@ -67,6 +67,8 @@ class User extends Authenticatable
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'user_work_period' => 'datetime'
+
     ];
 
     public function username()
@@ -99,41 +101,70 @@ class User extends Authenticatable
         return $this->belongsTo(OrgUnit::class, 'org_unit_id', 'org_unit_id');
     }
 
+    // In model User.php
     public function workPeriod()
     {
-        if (!$this->user_work_period) {
-            return 'N/A'; // Handle cases where the start date is not set
+        // If user_work_period is nullable in DB and null in model, return N/A
+        if (!$this->user_work_period instanceof Carbon) { // Check if it's a Carbon instance
+            return 'N/A';
         }
 
-        try {
-            // Parse the date using the specified format
-            $startDate = Carbon::createFromFormat('d/m/Y', $this->user_work_period);
-        } catch (\Exception $e) {
-            return 'Invalid Date Format'; // Handle parsing errors
-        }
+        $startDate = $this->user_work_period; // <<-- DIRECTLY USE IT, IT'S ALREADY CARBON
 
         $now = Carbon::now();
 
         // Calculate the difference
         $years = $startDate->diffInYears($now);
-        $months = $startDate->diffInMonths($now) % 12;
-        $days = $startDate->diffInDays($now) % 30; // Approximate remaining days
+        $months = $startDate->diffInMonths($now); // Total months difference
+        $remainingMonths = $months % 12; // Months within the last year
+        $days = $startDate->diffInDays($now); // Total days difference
+        $remainingDays = $days % 30; // Approximate remaining days after full months
 
         // Format the result dynamically
         $result = [];
         if ($years > 0) {
             $result[] = "$years Tahun";
         }
+        if ($remainingMonths > 0) { // Use remainingMonths for display
+            $result[] = "$remainingMonths Bulan";
+        }
+        // Only show days if there are no years or months, or if you want it always granular
+        // For 'X Tahun Y Bulan Z Hari', adjust logic. For 'X Tahun Y Bulan', simplify.
+        // I'll stick to closest full units for simplicity, only showing days if no years/months
+        if ($years == 0 && $remainingMonths == 0 && $days > 0) {
+            $result[] = "$days Hari";
+        } elseif ($days > 0 && ($years > 0 || $remainingMonths > 0)) {
+            // Optional: if you want to show days even with years/months,
+            // calculate days remaining AFTER full years and months
+            $tempStartDate = $startDate->copy()->addYears($years)->addMonths($remainingMonths);
+            $remainingDaysExact = $tempStartDate->diffInDays($now);
+            if ($remainingDaysExact > 0) {
+                $result[] = "$remainingDaysExact Hari";
+            }
+        }
+
+
+        // Let's refine the days calculation for better precision for the remaining part
+        // Example: 1 year, 3 months, 5 days
+        $diff = $startDate->diff($now);
+        $years = $diff->y;
+        $months = $diff->m;
+        $days = $diff->d;
+
+        $readableResult = [];
+        if ($years > 0) {
+            $readableResult[] = "$years Tahun";
+        }
         if ($months > 0) {
-            $result[] = "$months Bulan";
+            $readableResult[] = "$months Bulan";
         }
         if ($days > 0) {
-            $result[] = "$days Hari";
+            $readableResult[] = "$days Hari";
         }
 
-        return !empty($result) ? implode(' ', $result) : '0 Hari';
-    }
 
+        return !empty($readableResult) ? implode(' ', $readableResult) : '0 Hari';
+    }
 
     public function getAuthIdentifierName()
     {
@@ -146,7 +177,7 @@ class User extends Authenticatable
         return User::whereHas('orgUnitAssignments', function ($query) {
             $query->whereHas('orgUnit', function ($q) {
                 $q->where('role_level', 2)
-                  ->where('is_head_role', true);
+                    ->where('is_head_role', true);
             })->whereNull('unassigned_at');
         })->latest()->first();
     }
@@ -228,6 +259,4 @@ class User extends Authenticatable
             ->whereNull('unassigned_at')
             ->latestOfMany(); // Use latestOfMany to get the most recent active assignment
     }
-
-
 }

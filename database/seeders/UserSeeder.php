@@ -42,7 +42,10 @@ class UserSeeder extends Seeder
                 'user_last_name' => $last,
                 'email' => $email,
                 'user_phone_number' => $faker->phoneNumber,
-                'user_work_period' => '11/01/2016',
+                'user_work_period' => Carbon::now()
+                    ->subYears(rand(3, 5))
+                    ->subDays(rand(0, 364))
+                    ->format('Y-m-d'),
                 'user_n2_leave_quota' => 12,
                 'user_n1_leave_quota' => 12,
                 'user_n0_leave_quota' => 12,

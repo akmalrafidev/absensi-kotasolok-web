@@ -143,7 +143,7 @@
                                                 <div class="form-group">
                                                     <label for="kedinasan">Unit Kerja</label>
                                                     <select id="kedinasan" name="org_unit_id"
-                                                        class="form-control select2" style="width: 100%;">
+                                                        class="form-control select2" style="width: 100%;" required>
                                                         <option value="" disabled selected>Pilih Unit Kerja</option>
                                                         @foreach ($org_units as $orgUnit)
                                                             <option value="{{ $orgUnit->org_unit_id }}"
@@ -160,18 +160,21 @@
                                             <div class="col-sm-6">
 
                                                 <div class="form-group">
-                                                    <label>Masa Aktif Kerja</label>
-                                                    <div class="input-group date" id="user_work_period"
+                                                    <label for="user_work_period" class="form-label">Masa Aktif
+                                                        Kerja:</label>
+                                                    <div class="input-group date" id="user_work_period_datepicker"
                                                         data-target-input="nearest">
-                                                        <input type="text" name="user_work_period"
+                                                        <input type="date" id="user_work_period"
+                                                            name="user_work_period"
                                                             value="{{ old('user_work_period') }}"
-                                                            class="form-control datetimepicker-input"
-                                                            data-target="#user_work_period" />
-                                                        <div class="input-group-append" data-target="#user_work_period"
+                                                            max="{{ Carbon\Carbon::now()->format('Y-m-d') }}" required>
+                                                        {{-- Added required for consistency --}}
+                                                        {{-- <div class="input-group-append"
+                                                            data-target="#user_work_period_datepicker"
                                                             data-toggle="datetimepicker">
                                                             <div class="input-group-text"><i class="fa fa-calendar"></i>
                                                             </div>
-                                                        </div>
+                                                        </div> --}}
                                                     </div>
                                                 </div>
 
@@ -217,38 +220,45 @@
         });
 
         $(function() {
-            // Get today's date in the required format
-            const today = new Date();
-            const formattedToday =
-                today.getFullYear() +
-                '-' +
-                (today.getMonth() + 1).toString().padStart(2, '0') +
-                '-' +
-                today.getDate().toString().padStart(2, '0');
-
-            // TempusDominus date picker configuration
-            $('#user_work_period').datetimepicker({
-                format: 'MM/DD/YYYY',
-                maxDate: formattedToday, // Disable future dates
-                icons: {
-                    time: 'far fa-clock',
-                    date: 'far fa-calendar',
-                    up: 'fas fa-chevron-up',
-                    down: 'fas fa-chevron-down',
-                    previous: 'fas fa-chevron-left',
-                    next: 'fas fa-chevron-right',
-                    today: 'far fa-calendar-check',
-                    clear: 'fas fa-trash-alt',
-                    close: 'fas fa-times',
-                },
-            });
-
-            // Handle date selection and update input value
-            $('#user_work_period').on('dp.change', function(e) {
-                const selectedDate = e.date ? e.date.format('MM/DD/YYYY') : '';
-                $(this).find('input').val(selectedDate);
+            $('#user_work_period_datepicker').datetimepicker({
+                format: 'DD/MM/YYYY', // Specify the format to match your model and seeder
+                // Add other options as needed, e.g., to disable future dates:
+                maxDate: moment() // Requires moment.js, typically comes with Tempus Dominus
             });
         });
+        // $(function() {
+        //     // Get today's date in the required format
+        //     const today = new Date();
+        //     const formattedToday =
+        //         today.getFullYear() +
+        //         '-' +
+        //         (today.getMonth() + 1).toString().padStart(2, '0') +
+        //         '-' +
+        //         today.getDate().toString().padStart(2, '0');
+
+        //     // TempusDominus date picker configuration
+        //     $('#user_work_period').datetimepicker({
+        //         format: 'MM/DD/YYYY',
+        //         maxDate: formattedToday, // Disable future dates
+        //         icons: {
+        //             time: 'far fa-clock',
+        //             date: 'far fa-calendar',
+        //             up: 'fas fa-chevron-up',
+        //             down: 'fas fa-chevron-down',
+        //             previous: 'fas fa-chevron-left',
+        //             next: 'fas fa-chevron-right',
+        //             today: 'far fa-calendar-check',
+        //             clear: 'fas fa-trash-alt',
+        //             close: 'fas fa-times',
+        //         },
+        //     });
+
+        //     // Handle date selection and update input value
+        //     $('#user_work_period').on('dp.change', function(e) {
+        //         const selectedDate = e.date ? e.date.format('MM/DD/YYYY') : '';
+        //         $(this).find('input').val(selectedDate);
+        //     });
+        // });
 
         document.addEventListener("DOMContentLoaded", function() {
             function enforceNumericInput(input) {
