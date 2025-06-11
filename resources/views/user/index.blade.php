@@ -87,7 +87,10 @@
                                                     {{ $employee->workPeriod() }}</td>
                                                 <td>
 
-                                                    @if (Auth::user()->orgUnit->org_unit_name == 'Admin' || Auth::user()->orgUnit->org_unit_name == 'Sekretaris')
+                                                    @if ($employee->orgUnit->role_level == 1)
+                                                    {{-- || $employee->orgUnit->org_unit_name == 'Sekretaris' --}}
+                                                        Tidak Tersedia
+                                                    @else
                                                         <a href="
                                                     {{ route('employee.edit', ['userId' => $employee->user_id]) }}
                                                     "
@@ -98,8 +101,6 @@
                                                             onclick="confirmDelete({{ $employee->user_id }}, '{{ addslashes($employee->user_first_name) }}')">
                                                             <i class="fas fa-trash"></i>
                                                         </button>
-                                                    @else
-                                                        Tidak Tersedia
                                                     @endif
 
 

@@ -175,17 +175,14 @@ class UserController extends Controller
         try {
             $user = Auth::user();
 
-            // Ensure only Admins can create employees
-            // Removed the check for job titles or work units
-            // No need for validation here, we are using org_unit_id now
-
             $messages = [
                 'user_nip.required' => 'NIP wajib diisi.',
                 'user_nip.unique' => 'NIP sudah digunakan.',
                 'user_password.required' => 'Password wajib diisi.',
                 'user_password.min' => 'Password minimal 8 karakter.',
                 'user_email.unique' => 'Email sudah digunakan.',
-                'user_work_period.date' => 'Format tanggal tidak valid.',
+                // 'user_work_period.date' => 'Format tanggal tidak valid.', // This message is for 'date' rule, but we use 'date_format'
+                'user_work_period.date_format' => 'Format masa aktif kerja tidak valid. Gunakan format YYYY-MM-DD.', // Updated message
                 'user_photo_url.image' => 'Foto harus berupa file gambar.',
             ];
 
@@ -198,13 +195,13 @@ class UserController extends Controller
                 'user_last_name' => 'required|string|max:255',
                 'user_email' => 'required|email|unique:users,email',
                 'user_phone_number' => 'nullable|string|max:20',
-                'org_unit_id' => 'required|exists:org_units,org_unit_id', // Changed to org_unit_id
-                'user_work_period' => 'required|date',
+                'org_unit_id' => 'required|exists:org_units,org_unit_id',
+                'user_work_period' => 'required|date_format:Y-m-d', // <-- FIX: Changed from d/m/Y to Y-m-d
                 'user_photo_url' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
-            ]);
+            ], $messages); // Pass messages array as second argument
 
             // Retrieve related org unit
-            $orgUnit = OrgUnit::find($request->org_unit_id);  // Changed to OrgUnit model
+            $orgUnit = OrgUnit::find($request->org_unit_id);
 
             if (!$orgUnit) {
                 return redirect()->back()->withInput()->withErrors(['error' => 'Terjadi kesalahan: Data unit kerja tidak valid']);
@@ -226,7 +223,6 @@ class UserController extends Controller
             }
 
             // Create new user using associative array
-            // After creating the user, initialize their leave quota
             $newUser = User::create([
                 'office_id' => $request->office_id,
                 'user_nip' => $request->user_nip,
@@ -235,8 +231,8 @@ class UserController extends Controller
                 'user_last_name' => $request->user_last_name,
                 'email' => $request->user_email,
                 'user_phone_number' => $request->user_phone_number,
-                'org_unit_id' => $orgUnit->org_unit_id,  // Updated to org_unit_id
-                'user_work_period' => $request->user_work_period,
+                'org_unit_id' => $orgUnit->org_unit_id,
+                'user_work_period' => $request->user_work_period, // Stored as YYYY-MM-DD string or Carbon automatically
                 'user_photo_url' => $photoPath,
             ]);
 
@@ -251,16 +247,16 @@ class UserController extends Controller
                 'assignment_notes' => 'Initial assignment upon user creation'
             ]);
 
-
             return redirect()->route('employee.list')
                 ->with('success', 'Data pegawai ' . $request->user_first_name . ' ' . $request->user_last_name . ' berhasil ditambahkan!');
         } catch (\Illuminate\Validation\ValidationException $e) {
-            return redirect()->back()->withInput()->withErrors($e->errors());
+            // It's better to pass $e->validator->errors() directly to withErrors
+            return redirect()->back()->withInput()->withErrors($e->validator->errors());
         } catch (Exception $e) {
-            return redirect()->back()->withErrors('error', 'Terjadi kesalahan: ' . $e->getMessage());
+            // Consistent error key 'error'
+            return redirect()->back()->withErrors(['error' => 'Terjadi kesalahan: ' . $e->getMessage()]);
         }
     }
-
 
     /**
      * Display the specified resource.
@@ -522,20 +518,20 @@ class UserController extends Controller
         }
     }
 
-     public function attendanceRecap($userId)
+    public function attendanceRecap($userId)
     {
         // Eager load necessary relationships for the user profile and data processing
         $user = User::with(['orgUnit', 'attendances', 'leaves'])
-                    ->findOrFail($userId);
+            ->findOrFail($userId);
 
         $attendances = $user->attendances()
-                            ->orderBy('attendance_entry_time')
-                            ->get();
+            ->orderBy('attendance_entry_time')
+            ->get();
 
         $leaves = $user->leaves()
-                       ->where('leave_history_status', 'Approved') // Only consider approved leaves for display
-                       ->orderBy('leave_history_from')
-                       ->get();
+            ->where('leave_history_status', 'Approved') // Only consider approved leaves for display
+            ->orderBy('leave_history_from')
+            ->get();
 
         $organizedData = [];
 
